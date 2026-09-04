@@ -1,0 +1,118 @@
+--- Starting server at 8/10/2026 12:26:52 AM ---
+[route-builder] Registering GET /__create/check-social-secrets
+[route-builder] Registering DELETE /patients/:id/xrays/:xrayId
+[route-builder] Registering PUT /users/:id/attendance-config
+[route-builder] Registering POST /attendance/force-clock-out
+[route-builder] Registering PUT /procedures/bundles/:id
+[route-builder] Registering DELETE /procedures/bundles/:id
+[route-builder] Registering PUT /procedures/pricing/:id
+[route-builder] Registering DELETE /procedures/pricing/:id
+[route-builder] Registering GET /patients/:id/unbilled
+[route-builder] Registering GET /auth/expo-web-success
+[route-builder] Registering GET /system/license-status
+[route-builder] Registering POST /attendance/clock-out
+[route-builder] Registering PUT /attendance/logs/:id
+[route-builder] Registering GET /procedures/analytics
+[route-builder] Registering POST /attendance/clock-in
+[route-builder] Registering GET /patients/:id/xrays
+[route-builder] Registering POST /patients/:id/xrays
+[route-builder] Registering GET /system/network-info
+[route-builder] Registering GET /financial/invoices
+[route-builder] Registering POST /financial/invoices
+[route-builder] Registering GET /financial/payments
+[route-builder] Registering POST /financial/payments
+[route-builder] Registering GET /procedures/bundles
+[route-builder] Registering POST /procedures/bundles
+[route-builder] Registering PUT /procedures/bundles
+[route-builder] Registering GET /procedures/catalog
+[route-builder] Registering GET /procedures/pricing
+[route-builder] Registering POST /procedures/pricing
+[route-builder] Registering GET /procedures/recalls
+[route-builder] Registering POST /procedures/recalls
+[route-builder] Registering PUT /procedures/recalls
+[route-builder] Registering GET /appointments/:id
+[route-builder] Registering PUT /appointments/:id
+[route-builder] Registering DELETE /appointments/:id
+[route-builder] Registering GET /attendance/status
+[route-builder] Registering GET /financial/summary
+[route-builder] Registering GET /settings/database
+[route-builder] Registering POST /settings/database
+[route-builder] Registering DELETE /commissions/:id
+[route-builder] Registering POST /commissions/sync
+[route-builder] Registering GET /files/xrays/:id
+[route-builder] Registering POST /license/activate
+[route-builder] Registering GET /license/validate
+[route-builder] Registering GET /attendance/logs
+[route-builder] Registering GET /procedures/:id
+[route-builder] Registering PUT /procedures/:id
+[route-builder] Registering DELETE /procedures/:id
+[route-builder] Registering GET /treatment-plans
+[route-builder] Registering POST /treatment-plans
+[route-builder] Registering PUT /treatment-plans
+[route-builder] Registering DELETE /treatment-plans
+[route-builder] Registering GET /inventory/:id
+[route-builder] Registering PUT /inventory/:id
+[route-builder] Registering DELETE /inventory/:id
+[route-builder] Registering POST /settings/reset
+[route-builder] Registering GET /license/check
+[route-builder] Registering POST /license/check
+[route-builder] Registering GET /patients/:id
+[route-builder] Registering PUT /patients/:id
+[route-builder] Registering DELETE /patients/:id
+[route-builder] Registering GET /appointments
+[route-builder] Registering POST /appointments
+[route-builder] Registering GET /dental-chart
+[route-builder] Registering POST /dental-chart
+[route-builder] Registering PUT /dental-chart
+[route-builder] Registering DELETE /dental-chart
+[route-builder] Registering POST /payroll/sync
+[route-builder] Registering POST /auth/logout
+[route-builder] Registering GET /commissions
+[route-builder] Registering POST /commissions
+[route-builder] Registering POST /auth/login
+[route-builder] Registering GET /auth/setup
+[route-builder] Registering POST /auth/setup
+[route-builder] Registering GET /auth/token
+[route-builder] Registering GET /procedures
+[route-builder] Registering POST /procedures
+[route-builder] Registering PUT /users/:id
+[route-builder] Registering DELETE /users/:id
+[route-builder] Registering GET /inventory
+[route-builder] Registering POST /inventory
+[route-builder] Registering GET /labs/:id
+[route-builder] Registering PUT /labs/:id
+[route-builder] Registering DELETE /labs/:id
+[route-builder] Registering POST /families
+[route-builder] Registering PUT /families
+[route-builder] Registering GET /patients
+[route-builder] Registering POST /patients
+[route-builder] Registering GET /settings
+[route-builder] Registering POST /settings
+[route-builder] Registering GET /auth/me
+[route-builder] Registering GET /payroll
+[route-builder] Registering POST /payroll
+[route-builder] Registering GET /reports
+[route-builder] Registering GET /search
+[route-builder] Registering GET /audit
+[route-builder] Registering GET /files
+[route-builder] Registering GET /roles
+[route-builder] Registering POST /roles
+[route-builder] Registering PUT /roles
+[route-builder] Registering GET /users
+[route-builder] Registering POST /users
+[route-builder] Registering GET /labs
+[route-builder] Registering POST /labs
+[mDNS] Broadcasting dreamdental.local at 192.168.1.13
+ERR: 10 |       if (isServerConfig(entryNamespace?.default))  {
+ERR: 11 |         const server = Bun.serve(entryNamespace.default);
+ERR: 12 |         console.debug(`Started ${server.development ? 'development ' : ''}server: ${server.protocol}://${server.hostname}:${server.port}`);
+ERR: 13 |       }
+ERR: 14 |    }, reportError);
+ERR: 15 |    const server = Bun.serve(entryNamespace.default);
+ERR:                                 ^
+ERR: error: Failed to start server. Is port 4000 in use?
+ERR:  syscall: "listen",
+ERR:    errno: 0,
+ERR:     code: "EADDRINUSE"
+ERR:       at bun:main:15:28
+ERR: Bun v1.3.14 (Windows x64)
