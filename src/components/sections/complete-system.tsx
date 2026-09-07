@@ -8,7 +8,7 @@ export function CompleteSystem() {
         { name: "Appointments", detail: "Multi-operatory chair scheduling and live queue tracking" },
         { name: "Procedures", detail: "Standardized dental procedure codes and chair duration" },
         { name: "Treatment Plans", detail: "Phased restorative plans with itemized patient estimates" },
-        { name: "Dental Chart", detail: "Interactive adult & pediatric odontogram with surface mapping" },
+        { name: "Dental Chart", detail: "Quadrant (1–8 / A–E) & FDI clinical odontogram with 5-surface mapping & 12 condition states" },
         { name: "X-Ray Viewer", detail: "High-resolution radiographic diagnostic inspection" },
       ],
     },

@@ -3,19 +3,24 @@ import Image from "next/image";
 export function DentalChartSection() {
   const highlights = [
     {
-      title: "Interactive Odontogram",
+      title: "Permanent & Primary Dentition Modes",
       description:
-        "Switch effortlessly between adult 32-tooth and primary 20-tooth charts with full Universal numbering support.",
+        "Switch effortlessly between permanent teeth (1–8) and primary teeth (A–E) across all four quadrants (TR, TL, BL, BR). Includes real-time FDI notation and dynamic anatomical tooth naming.",
     },
     {
-      title: "Surface-Level Condition Mapping",
+      title: "5-Surface Mapping & 12 Clinical Conditions",
       description:
-        "Color-coded clinical mapping for mesial, occlusal, distal, buccal, and lingual surfaces, plus endodontics and implants.",
+        "Anatomical tracking across Mesial, Occlusal, Distal, Buccal, and Lingual surfaces with automatic quadrant orientation. Dedicated visual overlays for Caries, Restorations, Crowns, Root Canals, Implants, Bridges, Fractures, Missing, and Watch states.",
     },
     {
-      title: "Immediate Treatment Plan Sync",
+      title: "Glove-Friendly Fast Chairside Workflow",
       description:
-        "Every diagnosed tooth condition directly populates the patient's multi-stage treatment plan and chairside procedure fee quote.",
+        "One-click tooth selection paired with a rapid side panel for instant condition and surface tagging. Launch the full multi-state editor modal for complex multi-condition staging, clinical notes, and single-tap 'Mark Healthy' resets.",
+    },
+    {
+      title: "Immutable Real-Time Clinical Audit Trail",
+      description:
+        "Every condition recorded, surface altered, or status cleared logs an immutable event with clinician attribution, quadrant label, surface tags, and timestamps—ensuring complete clinical governance.",
     },
   ];
 
@@ -51,7 +56,7 @@ export function DentalChartSection() {
             data-r=""
             className="text-lg sm:text-xl text-[#DCEBE7]/90 leading-relaxed font-light text-balance"
           >
-            Dentistry is an anatomical specialty. Dream Dental provides an ultra-fast, interactive dental chart designed for the dentist sitting chairside with gloves on—fast tooth selection, intuitive condition mapping, and instant treatment translation.
+            Dentistry is an anatomical specialty. Dream Dental provides an ultra-fast clinical odontogram built for chairside speed—instant quadrant tooth selection (1–8 permanent, A–E primary), 5-surface anatomical precision, FDI notation, and an immutable real-time clinical audit trail.
           </p>
         </div>
 
@@ -64,9 +69,9 @@ export function DentalChartSection() {
             <div className="relative rounded-[14px] overflow-hidden bg-[#18252B] border border-white/10">
               <Image
                 src="/screenshots/Dental chart.png"
-                alt="Dream Dental interactive dental charting odontogram showing adult teeth map, surface condition markers, and planned procedures"
-                width={2560}
-                height={1440}
+                alt="Dream Dental interactive clinical odontogram showing permanent teeth (1-8), quadrant notation (TR, TL, BL, BR), FDI notation, surface-level condition mapping for BL 4, and real-time clinical audit history"
+                width={3834}
+                height={2160}
                 quality={95}
                 className="w-full h-auto object-cover rounded-[14px] block"
               />
@@ -74,15 +79,15 @@ export function DentalChartSection() {
           </div>
 
           <div className="flex items-center justify-between text-xs text-[#DCEBE7]/70 mt-4 px-2">
-            <span>Anatomical Odontogram · Surface-Level Charting & Clinical Diagnostics</span>
-            <span className="font-mono text-[11px] text-[#DCEBE7]/50">Universal Numbering System</span>
+            <span>Clinical Odontogram · Surface-Level Anatomical Mapping & Quick Chairside Editor</span>
+            <span className="font-mono text-[11px] text-[#DCEBE7]/50">Quadrant Notation (1–8 / A–E) · FDI World Dental</span>
           </div>
         </div>
 
         {/* Feature Highlights Grid */}
         <div
           data-r=""
-          className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-12 pt-12 border-t border-white/15"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pt-12 border-t border-white/15"
         >
           {highlights.map((item, idx) => (
             <div key={idx} className="flex flex-col">
