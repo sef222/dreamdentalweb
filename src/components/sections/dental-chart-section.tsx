@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ArrowRightLeft, CheckCircle2 } from "lucide-react";
 
-type SystemKey = "fdi" | "palmer" | "universal";
+type SystemKey = "palmer" | "universal" | "fdi";
 
 interface SystemInfo {
   id: SystemKey;
@@ -22,63 +22,63 @@ interface SystemInfo {
 
 const SYSTEMS: SystemInfo[] = [
   {
-    id: "fdi",
-    name: "FDI World Dental",
-    tag: "ISO 3950",
-    badge: "International Standard",
-    adultRange: "11–18 · 21–28 · 31–38 · 41–48",
-    primaryRange: "51–55 · 61–65 · 71–75 · 81–85",
-    adultFormat: "Two-Digit Quadrants 1–4",
-    primaryFormat: "Two-Digit Quadrants 5–8",
-    sampleAdult: { label: "UR 1st Molar", notation: "16" },
-    samplePrimary: { label: "UR 2nd Primary Molar", notation: "55" },
-    description:
-      "Global standard ISO 3950 used worldwide. Encodes quadrant (1–4 permanent, 5–8 primary) and tooth position from midline.",
-  },
-  {
     id: "palmer",
-    name: "Palmer Notation",
-    tag: "Quadrant Grid",
-    badge: "Surgical & Orthodontic",
-    adultRange: "UR 1–8 · UL 1–8 · LL 1–8 · LR 1–8",
-    primaryRange: "UR A–E · UL A–E · LL A–E · LR A–E",
-    adultFormat: "Quadrant Numbers 1–8",
+    name: "Palmer / Quadrant",
+    tag: "TR · TL · BL · BR",
+    badge: "Chairside & Orthodontic",
+    adultRange: "TR 1–8 · TL 1–8 · BL 1–8 · BR 1–8",
+    primaryRange: "TR A–E · TL A–E · BL A–E · BR A–E",
+    adultFormat: "Quadrant Notation 1–8",
     primaryFormat: "Quadrant Letters A–E",
-    sampleAdult: { label: "UR 1st Molar", notation: "┘6 (UR 6)" },
-    samplePrimary: { label: "UR 2nd Primary Molar", notation: "┘E (UR E)" },
+    sampleAdult: { label: "Selected in Screenshot (LL 1st Premolar)", notation: "BL 4" },
+    samplePrimary: { label: "Logged in Audit History (UL Central Incisor)", notation: "TL A" },
     description:
-      "Favored across orthodontics and oral surgery. Uses quadrant brackets with numbers 1–8 for permanent teeth and letters A–E for primary counterparts.",
+      "Chairside quadrant system (Top Right, Top Left, Bottom Left, Bottom Right). Uses numbers 1–8 for permanent teeth and letters A–E for primary counterparts.",
   },
   {
     id: "universal",
     name: "Universal Numbering",
-    tag: "ADA / UNS",
+    tag: "ADA / UNS #1–32",
     badge: "North American Standard",
-    adultRange: "1–16 (Maxillary) · 17–32 (Mandibular)",
-    primaryRange: "A–J (Maxillary) · K–T (Mandibular)",
+    adultRange: "Maxillary 1–16 · Mandibular 17–32",
+    primaryRange: "Maxillary A–J · Mandibular K–T",
     adultFormat: "Sequential Numbers 1–32",
     primaryFormat: "Sequential Letters A–T",
-    sampleAdult: { label: "UR 1st Molar", notation: "#3" },
-    samplePrimary: { label: "UR 2nd Primary Molar", notation: "#A" },
+    sampleAdult: { label: "Cross-Reference for BL 4", notation: "#21" },
+    samplePrimary: { label: "Cross-Reference for TL A", notation: "#D" },
     description:
       "Standard ADA system. Continuous sequential numbering 1–32 for permanent dentition and sequential letters A–T for primary teeth.",
+  },
+  {
+    id: "fdi",
+    name: "FDI World Dental",
+    tag: "ISO 3950 #11–48",
+    badge: "International Standard",
+    adultRange: "Q1: 11–18 · Q2: 21–28 · Q3: 31–38 · Q4: 41–48",
+    primaryRange: "Q5: 51–55 · Q6: 61–65 · Q7: 71–75 · Q8: 81–85",
+    adultFormat: "Two-Digit Quadrants 1–4",
+    primaryFormat: "Two-Digit Quadrants 5–8",
+    sampleAdult: { label: "Cross-Reference for BL 4", notation: "#34" },
+    samplePrimary: { label: "Cross-Reference for TL A", notation: "#61" },
+    description:
+      "Global standard ISO 3950. Encodes quadrant (1–4 permanent, 5–8 primary) and tooth position from midline.",
   },
 ];
 
 export function DentalChartSection() {
-  const [activeSystem, setActiveSystem] = useState<SystemKey>("fdi");
+  const [activeSystem, setActiveSystem] = useState<SystemKey>("palmer");
   const currentSys = SYSTEMS.find((s) => s.id === activeSystem) ?? SYSTEMS[0];
 
   const highlights = [
     {
-      title: "FDI, Palmer & Universal Notations",
+      title: "Palmer, Universal & FDI Notations",
       description:
-        "Full native support for all three major global charting systems: FDI World Dental (11–48), Palmer Notation (1–8), and the Universal Numbering System (1–32). Toggle systems chairside with instant automatic translation.",
+        "Full native support for all three major global charting systems: Palmer Quadrant (1–8), Universal Numbering (#1–32), and FDI World Dental (#11–48). Toggle systems chairside with instant automatic translation.",
     },
     {
       title: "Full Primary Dentition Counterparts",
       description:
-        "Dedicated pediatric and mixed-dentition charting with primary counterparts across all three systems: FDI deciduous (51–85), Palmer letters (A–E per quadrant), and Universal letters (A–T)—switchable in one click.",
+        "Dedicated pediatric and mixed-dentition charting with primary counterparts across all three systems: Palmer letters (A–E per quadrant), Universal letters (A–T), and FDI deciduous (#51–85)—switchable in one click.",
     },
     {
       title: "5-Surface Mapping & 12 Clinical Conditions",
@@ -106,7 +106,7 @@ export function DentalChartSection() {
           >
             <span>SIGNATURE CLINICAL MODULE</span>
             <span className="text-white/40">·</span>
-            <span>FDI · PALMER · UNIVERSAL CHARTING</span>
+            <span>PALMER · UNIVERSAL · FDI CHARTING</span>
           </div>
 
           <h2
@@ -124,7 +124,7 @@ export function DentalChartSection() {
             data-r=""
             className="text-lg sm:text-xl text-[#DCEBE7]/90 leading-relaxed font-light text-balance"
           >
-            Dentistry is an anatomical specialty practiced across distinct global standards. Dream Dental provides an ultra-fast clinical odontogram with native support for FDI World Dental, Palmer Notation, and Universal numbering—complete with their full primary dentition counterparts, 5-surface anatomical precision, and an immutable real-time audit trail.
+            Dentistry is an anatomical specialty practiced across distinct global standards. Dream Dental provides an ultra-fast clinical odontogram with native support for Palmer Notation, Universal numbering, and FDI World Dental—complete with their full primary dentition counterparts, 5-surface anatomical precision, and an immutable real-time audit trail.
           </p>
         </div>
 
@@ -206,7 +206,7 @@ export function DentalChartSection() {
                   {currentSys.adultRange}
                 </div>
                 <div className="flex items-center justify-between text-xs text-white/70">
-                  <span>Sample ({currentSys.sampleAdult.label}):</span>
+                  <span>{currentSys.sampleAdult.label}:</span>
                   <span className="font-mono font-bold text-[#DCEBE7] text-sm">
                     {currentSys.sampleAdult.notation}
                   </span>
@@ -227,7 +227,7 @@ export function DentalChartSection() {
                   {currentSys.primaryRange}
                 </div>
                 <div className="flex items-center justify-between text-xs text-white/70">
-                  <span>Sample ({currentSys.samplePrimary.label}):</span>
+                  <span>{currentSys.samplePrimary.label}:</span>
                   <span className="font-mono font-bold text-[#DCEBE7] text-sm">
                     {currentSys.samplePrimary.notation}
                   </span>
@@ -240,15 +240,15 @@ export function DentalChartSection() {
           <div className="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#DCEBE7]/80">
             <div className="flex items-center gap-2">
               <ArrowRightLeft className="w-3.5 h-3.5 text-[#DCEBE7]" />
-              <span className="font-medium text-white">Instant Cross-System Conversion:</span>
+              <span className="font-medium text-white">Live Chairside Cross-Reference (as shown below):</span>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
               <span>
-                Adult UR 1st Molar: <strong className="text-white">FDI 16</strong> = <strong className="text-white">Palmer ┘6</strong> = <strong className="text-white">Universal #3</strong>
+                Adult BL 4: <strong className="text-white">Palmer BL 4</strong> = <strong className="text-white">Universal #21</strong> = <strong className="text-white">FDI #34</strong>
               </span>
               <span className="text-white/30 hidden sm:inline">|</span>
               <span>
-                Primary UR 2nd Molar: <strong className="text-white">FDI 55</strong> = <strong className="text-white">Palmer ┘E</strong> = <strong className="text-white">Universal #A</strong>
+                Primary TL A: <strong className="text-white">Palmer TL A</strong> = <strong className="text-white">Universal #D</strong> = <strong className="text-white">FDI #61</strong>
               </span>
             </div>
           </div>
@@ -263,8 +263,8 @@ export function DentalChartSection() {
             <div className="relative rounded-[14px] overflow-hidden bg-[#18252B] border border-white/10">
               <Image
                 src="/screenshots/Dental chart.png"
-                alt="Dream Dental interactive clinical odontogram supporting FDI (11-48 / 51-85), Palmer (1-8 / A-E), and Universal (1-32 / A-T) tooth charting with primary counterparts, 5-surface mapping, and real-time clinical audit history"
-                width={3834}
+                alt="Dream Dental interactive clinical odontogram with Palmer (TR, TL, BL, BR 1-8 / A-E), Universal (#1-32 / A-T), and FDI (#11-48 / #51-85) support, showing selected tooth BL 4 with cross-notation Univ #21 and FDI #34, surface condition mapping [M, B, L], and real-time clinical audit log"
+                width={3840}
                 height={2160}
                 quality={95}
                 className="w-full h-auto object-cover rounded-[14px] block"
@@ -275,7 +275,7 @@ export function DentalChartSection() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#DCEBE7]/70 mt-4 px-2">
             <span>Clinical Odontogram · Surface-Level Anatomical Mapping & Quick Chairside Editor</span>
             <span className="font-mono text-[11px] text-[#DCEBE7]/50">
-              FDI (11–48 / 51–85) · Palmer (1–8 / A–E) · Universal (1–32 / A–T)
+              Palmer (TR/TL/BL/BR 1–8 · A–E) · Universal (#1–32 · A–T) · FDI (#11–48 · #51–85)
             </span>
           </div>
         </div>
