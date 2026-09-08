@@ -1,5 +1,5 @@
-import { TestTube, Building2, CircleUser, UserCog, Calendar, Lock, Pencil, Trash2, X, CheckCircle2 } from "lucide-react";
 "use client";
+import { TestTube, Building2, CircleUser, UserCog, Calendar, Lock, Pencil, Trash2, X, CheckCircle2 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
 import { Button, Input, Select, Badge, Card } from "@/components/ui";
@@ -224,7 +224,7 @@ export default function LabsPage() {
 
   return (
     <AppLayout>
-      <div style={{ padding: "24px 32px", minHeight: "100vh" }}>
+      <div className="p-4 md:p-8 min-h-screen">
         {/* Header */}
         <div
           style={{

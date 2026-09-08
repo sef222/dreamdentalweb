@@ -297,19 +297,18 @@ export default function AttendancePage() {
   const tabStyle = (isActive) => ({
     padding: "8px 16px",
     borderRadius: "var(--radius-md)",
-    border: isActive ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid transparent",
-    background: isActive ? "rgba(16, 185, 129, 0.1)" : "transparent",
-    color: isActive ? "#10B981" : "var(--text-muted)",
+    border: isActive ? "1px solid var(--primary-border)" : "1px solid transparent",
+    background: isActive ? "var(--primary-bg)" : "transparent",
+    color: isActive ? "var(--primary)" : "var(--text-secondary)",
     fontWeight: isActive ? 600 : 500,
     fontSize: 14,
     cursor: "pointer",
     transition: "all 0.2s",
-    boxShadow: isActive ? "0 0 12px rgba(16, 185, 129, 0.15)" : "none"
   });
 
   return (
     <AppLayout>
-      <div className="p-4 md:p-7 min-h-screen">
+      <div className="p-4 md:p-8 min-h-screen">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:justify-between md:align-bottom mb-8 gap-4">

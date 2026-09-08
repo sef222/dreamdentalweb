@@ -8,28 +8,41 @@ import {
 
 export async function GET(request) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, "user_management");
-  if (denied) return denied;
+  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
+  const denied = requirePermission(user, "user_management");
+  if (denied) {
+    // Return sanitized active staff list for non-management users (for scheduling, treatment plans, labs)
     const users = await sql`
-      SELECT u.id, u.email, u.first_name, u.last_name, u.phone, u.is_active, u.last_login, u.created_at, u.role_id,
-        u.employment_type, u.hourly_rate, u.work_days, u.visiting_dates, u.shift_start, u.shift_end, u.grace_period_minutes, u.commission_rate, u.commission_mode,
-        r.name as role_name, r.description as role_description, r.is_custom as role_is_custom,
-        COALESCE(array_remove(array_agg(DISTINCT p.id ORDER BY p.id), NULL), '{}') as permission_ids,
-        (SELECT jsonb_agg(row_to_json(ds)) FROM dental_doctor_schedules ds WHERE ds.doctor_id = u.id) as visiting_schedules
+      SELECT u.id, u.first_name, u.last_name, u.phone, u.is_active, u.role_id,
+        r.name as role_name, LOWER(r.name) as role, r.description as role_description
       FROM dental_users u
       LEFT JOIN dental_roles r ON u.role_id = r.id
-      LEFT JOIN dental_role_permissions rp ON rp.role_id = u.role_id
-      LEFT JOIN dental_permissions p ON p.id = rp.permission_id
-      GROUP BY u.id, r.id
-      ORDER BY u.created_at DESC
+      WHERE u.is_active = true
+      ORDER BY u.first_name ASC, u.last_name ASC
     `;
-    const roles = await sql`SELECT * FROM dental_roles ORDER BY name`;
-    const permissions = await sql`SELECT * FROM dental_permissions ORDER BY category, name`;
-    const role_permissions = await sql`SELECT * FROM dental_role_permissions`;
-    
-    return Response.json({ users, roles, permissions, role_permissions });
+    return Response.json({ users, roles: [], permissions: [], role_permissions: [] });
   }
+
+  const users = await sql`
+    SELECT u.id, u.email, u.first_name, u.last_name, u.phone, u.is_active, u.last_login, u.created_at, u.role_id,
+      u.employment_type, u.hourly_rate, u.work_days, u.visiting_dates, u.shift_start, u.shift_end, u.grace_period_minutes, u.commission_rate, u.commission_mode,
+      r.name as role_name, LOWER(r.name) as role, r.description as role_description, r.is_custom as role_is_custom,
+      COALESCE(array_remove(array_agg(DISTINCT p.id ORDER BY p.id), NULL), '{}') as permission_ids,
+      (SELECT jsonb_agg(row_to_json(ds)) FROM dental_doctor_schedules ds WHERE ds.doctor_id = u.id) as visiting_schedules
+    FROM dental_users u
+    LEFT JOIN dental_roles r ON u.role_id = r.id
+    LEFT JOIN dental_role_permissions rp ON rp.role_id = u.role_id
+    LEFT JOIN dental_permissions p ON p.id = rp.permission_id
+    GROUP BY u.id, r.id
+    ORDER BY u.created_at DESC
+  `;
+  const roles = await sql`SELECT * FROM dental_roles ORDER BY name`;
+  const permissions = await sql`SELECT * FROM dental_permissions ORDER BY category, name`;
+  const role_permissions = await sql`SELECT * FROM dental_role_permissions`;
+  
+  return Response.json({ users, roles, permissions, role_permissions });
+}
   
   export async function POST(request) {
     const user = await getAuthUser(request);

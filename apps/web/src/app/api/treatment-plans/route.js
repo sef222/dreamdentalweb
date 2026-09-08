@@ -5,6 +5,7 @@ import {
   logAudit,
 } from "../utils/auth-helper.js";
 import { ensureBundleWorkflowSchema } from "../utils/procedure-pricing.js";
+import { ensureTreatmentPlanSchema, syncAppointmentProceduresToTreatmentPlan, updatePlanEstimatedCost } from "../utils/treatment-plan-schema.js";
 
 function procedureIdFromValue(value) {
   const raw = String(value || "");
@@ -15,6 +16,8 @@ export async function GET(request) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "view_treatment_plans");
   if (denied) return denied;
+
+  await ensureTreatmentPlanSchema();
 
   const url = new URL(request.url);
   const patient_id = url.searchParams.get("patient_id");
@@ -69,7 +72,7 @@ export async function GET(request) {
 
     const [allAppointments, allLabOrders, allItems] = await Promise.all([
       sql`
-        SELECT id, scheduled_at, status, duration_minutes, treatment_type, treatment_plan_id
+        SELECT id, scheduled_at, status, duration_minutes, treatment_type, treatment_plan_id, patient_id
         FROM dental_appointments
         WHERE treatment_plan_id = ANY(${planIds})
         ORDER BY scheduled_at ASC
@@ -96,18 +99,6 @@ export async function GET(request) {
       itemsByPlan.set(item.plan_id, list);
     }
 
-    const apptsByPlan = new Map();
-    for (const appt of allAppointments) {
-      const list = apptsByPlan.get(appt.treatment_plan_id) || [];
-      list.push(appt);
-      apptsByPlan.set(appt.treatment_plan_id, list);
-    }
-
-    const apptIdsByPlan = new Map();
-    for (const [planId, appts] of apptsByPlan.entries()) {
-      apptIdsByPlan.set(planId, new Set(appts.map(a => a.id)));
-    }
-
     const labsByPatient = new Map();
     for (const lo of allLabOrders) {
       const list = labsByPatient.get(lo.patient_id) || [];
@@ -117,12 +108,37 @@ export async function GET(request) {
 
     for (const plan of plans) {
       plan.items = itemsByPlan.get(plan.id) || [];
-      plan.appointments = apptsByPlan.get(plan.id) || [];
+      // Appointments matching this plan specifically
+      const planAppts = allAppointments.filter((a) => a.treatment_plan_id === plan.id);
+      plan.appointments = planAppts;
       const patientLabs = labsByPatient.get(plan.patient_id) || [];
-      const planApptIds = apptIdsByPlan.get(plan.id) || new Set();
+      const planApptIds = new Set(planAppts.map(a => a.id));
       plan.lab_orders = patientLabs.filter(
-        lo => !lo.appointment_id || planApptIds.has(lo.appointment_id)
+        lo => lo.appointment_id && planApptIds.has(lo.appointment_id)
       );
+
+      // Card-level summary statistics
+      const procedure_count = plan.items.length;
+      const completed_count = plan.items.filter((i) => i.status === "completed").length;
+      const in_progress_count = plan.items.filter((i) => i.status === "in_progress").length;
+      const planned_count = plan.items.filter((i) => !i.status || i.status === "planned").length;
+      const cancelled_count = plan.items.filter((i) => i.status === "cancelled").length;
+      const active_denom = procedure_count - cancelled_count;
+      const progress_percent = active_denom > 0 ? Math.round((completed_count / active_denom) * 100) : 0;
+
+      const now = new Date();
+      const upcoming = plan.appointments.find(
+        (a) => new Date(a.scheduled_at) >= now && a.status !== "cancelled" && a.status !== "completed"
+      );
+
+      plan.procedure_count = procedure_count;
+      plan.completed_count = completed_count;
+      plan.in_progress_count = in_progress_count;
+      plan.planned_count = planned_count;
+      plan.cancelled_count = cancelled_count;
+      plan.progress_percent = progress_percent;
+      plan.appointments_count = plan.appointments.length;
+      plan.upcoming_appointment = upcoming ? upcoming.scheduled_at : null;
     }
   }
 
@@ -135,6 +151,7 @@ export async function POST(request) {
   if (denied) return denied;
 
   await ensureBundleWorkflowSchema();
+  await ensureTreatmentPlanSchema();
   const body = await request.json();
   const {
     patient_id,
@@ -142,11 +159,14 @@ export async function POST(request) {
     title,
     description,
     estimated_cost,
+    discount,
+    discount_type,
     notes,
     items,
     scheduled_at,
     duration_minutes,
     chair_id,
+    appointment_notes,
   } = body;
   if (!patient_id || !title)
     return Response.json(
@@ -154,133 +174,157 @@ export async function POST(request) {
       { status: 400 },
     );
 
+  const planDiscount = Number(discount || 0);
+  const planDiscountType = discount_type || "fixed";
+  const calculatedCost = Number(estimated_cost || 0);
+
   const plan = await sql`
-    INSERT INTO dental_treatment_plans (patient_id, dentist_id, title, description, estimated_cost, notes)
-    VALUES (${patient_id}, ${dentist_id || user.id}, ${title}, ${description || null}, ${estimated_cost || 0}, ${notes || null})
+    INSERT INTO dental_treatment_plans (
+      patient_id, dentist_id, title, description, estimated_cost, total_cost, discount, discount_type, notes
+    )
+    VALUES (
+      ${patient_id},
+      ${dentist_id ? parseInt(dentist_id, 10) : user.id},
+      ${title},
+      ${description || null},
+      ${calculatedCost},
+      ${calculatedCost},
+      ${planDiscount},
+      ${planDiscountType},
+      ${notes || null}
+    )
     RETURNING *
   `;
 
-  if (items && items.length) {
-    if (items.length > 0) {
-      const itemsToInsert = [];
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        itemsToInsert.push([
-          plan[0].id,
-          item.template_id || null,
-          item.procedure_name,
-          item.source_bundle_id || null,
-          item.source_bundle_name || null,
-          item.bundle_instance_id || null,
-          item.bundle_sort_order ?? i,
-          item.original_unit_price || item.unit_price || item.cost || null,
-          item.discounted_unit_price || null,
-          item.bundle_discount_amount || 0,
-          item.bundle_discount_type || null,
-          item.manual_price_override || item.manual_override || false,
-          item.pricing_rule_id || null,
-          item.pricing_rule_name || null,
-          item.tooth_numbers || [],
-          item.discounted_unit_price || item.unit_price || item.cost || 0,
-          item.notes || null,
-          i
-        ]);
-      }
-
-      const cols = 18;
-      const valuesStr = itemsToInsert.map((_, i) =>
-        `(${Array.from({length: cols}, (_, j) => `$${i * cols + j + 1}`).join(', ')})`
-      ).join(', ');
-
-      const flatValues = itemsToInsert.flat();
-
-      const insertQuery = `
-        INSERT INTO dental_treatment_plan_items (
-          plan_id, template_id, procedure_name, source_bundle_id, source_bundle_name,
-          bundle_instance_id, bundle_sort_order, original_unit_price, discounted_unit_price,
-          bundle_discount_amount, bundle_discount_type, manual_price_override,
-          pricing_rule_id, pricing_rule_name, tooth_numbers, cost, notes, sort_order
+  // 1. If first appointment is requested, create it linked to the new treatment plan
+  let appointment = null;
+  if (scheduled_at) {
+    const scheduledDate = new Date(scheduled_at);
+    if (!isNaN(scheduledDate.getTime())) {
+      const appt = await sql`
+        INSERT INTO dental_appointments (
+          patient_id,
+          dentist_id,
+          chair_id,
+          scheduled_at,
+          duration_minutes,
+          treatment_type,
+          treatment_plan_id,
+          notes,
+          status,
+          created_by
         )
-        VALUES ${valuesStr}
+        VALUES (
+          ${patient_id},
+          ${dentist_id ? parseInt(dentist_id, 10) : user.id},
+          ${chair_id ? parseInt(chair_id, 10) : null},
+          ${scheduledDate.toISOString()},
+          ${duration_minutes || 60},
+          ${(items && items.length > 0) ? items.map(it => it.procedure_name).filter(Boolean).join(', ') || title : title},
+          ${plan[0].id},
+          ${appointment_notes || notes || null},
+          'scheduled',
+          ${user.id}
+        )
+        RETURNING *
       `;
-
-      await sql(insertQuery, flatValues);
+      appointment = appt[0];
     }
   }
 
-  let appointment = null;
-  if (scheduled_at) {
-    const appt = await sql`
-      INSERT INTO dental_appointments (
-        patient_id,
-        dentist_id,
-        chair_id,
-        scheduled_at,
-        duration_minutes,
-        treatment_type,
-        treatment_plan_id,
-        notes,
-        status,
-        created_by
-      )
-      VALUES (
-        ${patient_id},
-        ${dentist_id || user.id},
-        ${chair_id || null},
-        ${scheduled_at},
-        ${duration_minutes || 60},
-        ${title},
-        ${plan[0].id},
-        ${notes || null},
-        'scheduled',
-        ${user.id}
-      )
-      RETURNING *
-    `;
-    appointment = appt[0];
+  // 2. Insert plan items and link them directly to the appointment & procedures if scheduled
+  if (items && Array.isArray(items) && items.length > 0) {
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const qty = Number(item.quantity || 1);
+      const unitPrice = Number(item.discounted_unit_price ?? item.unit_price ?? item.cost ?? 0);
+      const totalPrice = item.total_price != null && Number(item.total_price) > 0 ? Number(item.total_price) : qty * unitPrice;
+      const itemStatus = item.status || "planned";
 
-    if (items && items.length > 0 && appointment) {
-      const itemsToInsert = [];
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (!item.template_id) continue;
-        itemsToInsert.push([
-          appointment.id,
-          item.template_id,
-          item.source_bundle_id || null,
-          item.source_bundle_name || null,
-          item.bundle_instance_id || null,
-          item.bundle_sort_order ?? i,
-          item.original_unit_price || item.unit_price || item.cost || null,
-          item.discounted_unit_price || null,
-          item.bundle_discount_amount || 0,
-          item.bundle_discount_type || null,
-          item.manual_price_override || item.manual_override || false,
-          item.pricing_rule_id || null,
-          item.pricing_rule_name || null,
-          item.discounted_unit_price || item.unit_price || item.cost || null,
-          'pending'
-        ]);
+      let toothArr = [];
+      if (Array.isArray(item.tooth_numbers)) {
+        toothArr = item.tooth_numbers.map(s => String(s).trim().replace(/^#/, '')).filter(Boolean);
+      } else if (typeof item.tooth_numbers === 'string' && item.tooth_numbers.trim()) {
+        toothArr = item.tooth_numbers.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean);
       }
-      if (itemsToInsert.length > 0) {
-        const cols = 15;
-        const valuesStr = itemsToInsert.map((_, i) =>
-          `(${Array.from({length: cols}, (_, j) => `$${i * cols + j + 1}`).join(', ')})`
-        ).join(', ');
-        const flatValues = itemsToInsert.flat();
-        const insertQuery = `
+
+      let apptProcId = null;
+      if (appointment && item.template_id) {
+        const ap = await sql`
           INSERT INTO dental_appointment_procedures (
             appointment_id, template_id, source_bundle_id, source_bundle_name,
             bundle_instance_id, bundle_sort_order, original_unit_price, discounted_unit_price,
             bundle_discount_amount, bundle_discount_type, manual_price_override,
             pricing_rule_id, pricing_rule_name, cost_override, status
           )
-          VALUES ${valuesStr}
+          VALUES (
+            ${appointment.id},
+            ${item.template_id},
+            ${item.source_bundle_id || null},
+            ${item.source_bundle_name || null},
+            ${item.bundle_instance_id || null},
+            ${item.bundle_sort_order ?? i},
+            ${item.original_unit_price || unitPrice},
+            ${item.discounted_unit_price || null},
+            ${Number(item.bundle_discount_amount || 0)},
+            ${item.bundle_discount_type || null},
+            ${item.manual_price_override || false},
+            ${item.pricing_rule_id || null},
+            ${item.pricing_rule_name || null},
+            ${unitPrice},
+            'pending'
+          )
+          RETURNING id
         `;
-        await sql(insertQuery, flatValues);
+        apptProcId = ap[0]?.id || null;
       }
+
+      await sql`
+        INSERT INTO dental_treatment_plan_items (
+          plan_id, appointment_id, appointment_procedure_id, template_id, procedure_name, description, tooth_numbers, quantity, unit_price, total_price, cost, status, notes, sort_order,
+          source_bundle_id, source_bundle_name, bundle_instance_id, original_unit_price, discounted_unit_price, bundle_discount_amount, bundle_discount_type
+        )
+        VALUES (
+          ${plan[0].id},
+          ${appointment ? appointment.id : null},
+          ${apptProcId},
+          ${item.template_id || null},
+          ${item.procedure_name || "General Procedure"},
+          ${item.description || null},
+          ${toothArr},
+          ${qty},
+          ${unitPrice},
+          ${totalPrice},
+          ${totalPrice},
+          ${itemStatus},
+          ${item.notes || null},
+          ${item.sort_order ?? (i + 1)},
+          ${item.source_bundle_id || null},
+          ${item.source_bundle_name || null},
+          ${item.bundle_instance_id || null},
+          ${item.original_unit_price || null},
+          ${item.discounted_unit_price || null},
+          ${Number(item.bundle_discount_amount || 0)},
+          ${item.bundle_discount_type || null}
+        )
+      `;
     }
+    await updatePlanEstimatedCost(plan[0].id);
   }
+
+  // Record plan creation in history
+  const userName = user.first_name ? `${user.first_name} ${user.last_name}` : user.username || "Staff";
+  await sql`
+    INSERT INTO dental_treatment_plan_history (plan_id, user_id, user_name, change_type, description, details)
+    VALUES (
+      ${plan[0].id},
+      ${user.id},
+      ${userName},
+      'plan_created',
+      ${`Treatment plan created with ${items ? items.length : 0} procedure(s)${appointment ? " and initial appointment scheduled" : ""}`},
+      ${JSON.stringify({ title, items_count: items?.length || 0, appointment_id: appointment?.id || null })}::jsonb
+    )
+  `.catch(err => console.error("Error writing plan history:", err));
 
   if (body.lab_order_id && appointment) {
     await sql`
@@ -433,6 +477,8 @@ export async function PUT(request) {
         `, flatValues);
       }
     }
+
+    await syncAppointmentProceduresToTreatmentPlan(appointment[0].id, id, 'scheduled');
 
     await logAudit(
       user.id,

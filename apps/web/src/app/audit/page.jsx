@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
+import { Button } from "@/components/ui";
 import { useTime } from "@/utils/useTime";
 
 const ACTION_THEME = {
@@ -97,23 +98,16 @@ export default function AuditPage() {
               fontFamily: "Inter, sans-serif",
             }}
           />
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               setActionFilter("");
               setPage(1);
             }}
-            style={{
-              padding: "9px 14px",
-              border: "1px solid var(--border-color)",
-              borderRadius: 8,
-              fontSize: 13,
-              color: "var(--text-main)",
-              backgroundColor: "var(--bg-surface)",
-              cursor: "pointer",
-            }}
           >
             Clear
-          </button>
+          </Button>
         </div>
 
         {error && (

@@ -118,22 +118,42 @@ export async function GET(request, { params }) {
     }
   }
 
-  // Approved treatment plan items that have not been invoiced yet.
+  // Approved treatment plan items that have not been invoiced yet AND whose linked appointment is completed
   const tpItems = await sql`
     SELECT tpi.id, tpi.template_id, tpi.procedure_name, tpi.cost, tpi.tooth_numbers, tpi.is_invoiced,
+           tpi.appointment_id, tpi.appointment_procedure_id,
            tpi.source_bundle_id, tpi.source_bundle_name, tpi.bundle_instance_id, tpi.bundle_sort_order,
            tpi.original_unit_price, tpi.discounted_unit_price, tpi.bundle_discount_amount, tpi.bundle_discount_type,
            tpi.manual_price_override, tpi.pricing_rule_id, tpi.pricing_rule_name,
            tp.title as plan_title, tp.id as plan_id
     FROM dental_treatment_plan_items tpi
     JOIN dental_treatment_plans tp ON tpi.plan_id = tp.id
+    JOIN dental_appointments a ON tpi.appointment_id = a.id
     WHERE tp.patient_id = ${id}
       AND tp.status = 'approved'
       AND tpi.is_invoiced = false
+      AND a.status = 'completed'
     ORDER BY tp.created_at DESC, tpi.sort_order ASC
   `;
 
+  // Track procedures already included in the unbilled list or already invoiced in DB
+  const includedProcIds = new Set(allProcs.map((p) => Number(p.id)));
+  const alreadyInvoicedProcRows = await sql`
+    SELECT ap.id FROM dental_appointment_procedures ap
+    JOIN dental_appointments a ON ap.appointment_id = a.id
+    WHERE a.patient_id = ${id} AND ap.is_invoiced = true
+  `;
+  const alreadyInvoicedProcIds = new Set(alreadyInvoicedProcRows.map((r) => Number(r.id)));
+
   for (const ti of tpItems) {
+    // If this treatment plan procedure was already performed in an appointment that is included or already billed, skip to prevent double-billing!
+    if (ti.appointment_procedure_id) {
+      const apId = Number(ti.appointment_procedure_id);
+      if (includedProcIds.has(apId) || alreadyInvoicedProcIds.has(apId)) {
+        continue;
+      }
+    }
+
     const teeth =
       ti.tooth_numbers && ti.tooth_numbers.length
         ? ` [Teeth: ${ti.tooth_numbers.join(", ")}]`

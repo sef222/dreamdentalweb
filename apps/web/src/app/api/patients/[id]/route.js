@@ -10,12 +10,24 @@ export async function GET(request, { params }) {
   const denied = requirePermission(user, "view_patients");
   if (denied) return denied;
 
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid patient ID" }, { status: 400 });
+  }
+  const id = numericId;
   const patients = await sql`
     SELECT p.*,
-      COALESCE((SELECT SUM(CASE WHEN i.status IN ('paid', 'cancelled') THEN 0 ELSE GREATEST(0, i.total - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0)) END) FROM dental_invoices i WHERE i.patient_id = p.id), 0) as total_outstanding,
+      GREATEST(0, 
+        COALESCE((SELECT SUM(CASE WHEN i.status IN ('paid', 'cancelled') THEN 0 ELSE GREATEST(0, i.total - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0)) END) FROM dental_invoices i WHERE i.patient_id = p.id), 0)
+        - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.patient_id = p.id AND dp.invoice_id IS NULL), 0)
+      ) as total_outstanding,
       COALESCE((SELECT SUM(CASE WHEN i.status = 'cancelled' THEN 0 ELSE i.total END) FROM dental_invoices i WHERE i.patient_id = p.id), 0) as total_billed,
-      COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp JOIN dental_invoices i ON dp.invoice_id = i.id WHERE i.patient_id = p.id AND i.status != 'cancelled'), 0) as total_paid
+      COALESCE((
+        SELECT SUM(dp.amount) 
+        FROM dental_payments dp 
+        WHERE dp.patient_id = p.id 
+          AND (dp.invoice_id IS NULL OR EXISTS (SELECT 1 FROM dental_invoices i WHERE i.id = dp.invoice_id AND i.status != 'cancelled'))
+      ), 0) as total_paid
     FROM dental_patients p WHERE p.id = ${id}
   `;
   if (!patients.length)
@@ -32,6 +44,7 @@ export async function GET(request, { params }) {
     timeline,
     appointments,
     chart_entries,
+    tooth_states,
   ] = await Promise.all([
     sql`SELECT * FROM dental_patient_phones WHERE patient_id = ${id} ORDER BY is_primary DESC`,
     sql`SELECT * FROM dental_patient_addresses WHERE patient_id = ${id} ORDER BY is_primary DESC`,
@@ -50,7 +63,20 @@ export async function GET(request, { params }) {
       EXISTS (SELECT 1 FROM dental_lab_orders lo WHERE lo.appointment_id = a.id) as has_lab_order,
       EXISTS (SELECT 1 FROM dental_lab_orders lo WHERE lo.appointment_id = a.id AND lo.status = 'received') as has_lab_ready
       FROM dental_appointments a LEFT JOIN dental_users u ON a.dentist_id = u.id LEFT JOIN dental_chairs c ON a.chair_id = c.id WHERE a.patient_id = ${id} ORDER BY a.scheduled_at DESC LIMIT 10`,
-    sql`SELECT * FROM dental_chart_entries WHERE patient_id = ${id} ORDER BY recorded_at ASC`,
+    sql`SELECT h.id, h.tooth_number, 
+               COALESCE(h.new_state->>'state_type', h.previous_state->>'state_type', 'unknown') as condition,
+               COALESCE(h.new_state->>'notes', h.previous_state->>'notes', h.change_reason) as notes,
+               h.changed_at as recorded_at,
+               u.first_name || ' ' || u.last_name as recorded_by_name
+        FROM dental_tooth_state_history h
+        LEFT JOIN dental_users u ON h.changed_by = u.id
+        WHERE h.patient_id = ${id}
+        ORDER BY h.changed_at DESC`,
+    sql`SELECT s.*, d.label as state_label, d.color as state_color, d.supports_surfaces, d.visual_marker
+        FROM dental_tooth_states s
+        LEFT JOIN dental_tooth_state_definitions d ON s.state_type = d.key
+        WHERE s.patient_id = ${id} AND s.is_active = true
+        ORDER BY s.created_at ASC`,
   ]);
 
   let family = null;
@@ -97,6 +123,7 @@ export async function GET(request, { params }) {
     timeline,
     appointments,
     chart_entries,
+    tooth_states,
   });
 }
 
@@ -105,7 +132,11 @@ export async function PUT(request, { params }) {
   const denied = requirePermission(user, "edit_patients");
   if (denied) return denied;
 
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid patient ID" }, { status: 400 });
+  }
+  const id = numericId;
   const old = await sql`SELECT * FROM dental_patients WHERE id = ${id}`;
   if (!old.length)
     return Response.json({ error: "Patient not found" }, { status: 404 });
@@ -216,7 +247,11 @@ export async function DELETE(request, { params }) {
   const denied = requirePermission(user, "delete_patients");
   if (denied) return denied;
 
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid patient ID" }, { status: 400 });
+  }
+  const id = numericId;
   const old = await sql`SELECT * FROM dental_patients WHERE id = ${id}`;
   if (!old.length)
     return Response.json({ error: "Patient not found" }, { status: 404 });

@@ -341,7 +341,7 @@ export default function AppLayout({ children }) {
             style={{
               width: 52, height: 52, borderRadius: "50%",
               backgroundColor: "var(--primary)", color: "#fff", border: "none", cursor: "pointer",
-              boxShadow: "0 8px 24px rgba(37, 99, 235, 0.45)",
+              boxShadow: "0 8px 24px rgba(47, 111, 106, 0.40)",
               display: "flex", alignItems: "center", justifyContent: "center",
               transition: "transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
               transform: isQuickActionsOpen ? "rotate(45deg) scale(1.08)" : "rotate(0deg) scale(1)",

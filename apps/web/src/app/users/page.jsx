@@ -1,7 +1,8 @@
-import { CircleDollarSign } from "lucide-react";
 "use client";
+import { CircleDollarSign } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
+import { Button } from "@/components/ui";
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -345,28 +346,20 @@ export default function UsersPage() {
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             {tab === "roles" && (
-              <button
+              <Button
+                variant="outline"
                 onClick={() => {
                   setEditRole(null);
                   setRoleForm({ name: "", description: "", permissions: [] });
                   setShowRoleForm(true);
                 }}
-                style={{
-                  padding: "9px 16px",
-                  backgroundColor: "var(--bg-surface)",
-                  color: "var(--primary)",
-                  border: "1px solid var(--primary-border)",
-                  borderRadius: 8,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
               >
                 + New Role
-              </button>
+              </Button>
             )}
             {tab === "users" && (
-              <button
+              <Button
+                variant="primary"
                 onClick={() => {
                   setEditUser(null);
                   setUserForm({
@@ -379,19 +372,9 @@ export default function UsersPage() {
                   });
                   setShowUserForm(true);
                 }}
-                style={{
-                  padding: "9px 16px",
-                  backgroundColor: "var(--primary)",
-                  color: "var(--bg-surface)",
-                  border: "none",
-                  borderRadius: 8,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
               >
                 + New User
-              </button>
+              </Button>
             )}
           </div>
         </div>

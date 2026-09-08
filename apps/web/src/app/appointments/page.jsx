@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import AppLayout from "@/components/AppLayout";
 import { Card, Badge, Button, Input, Select, SearchableSelect } from "@/components/ui";
@@ -13,6 +14,7 @@ import {
   UserCog,
   Armchair,
   FileText,
+  ClipboardList,
   Trash2,
   TestTube,
   Pencil,
@@ -76,15 +78,57 @@ const STATUS_LABELS = {
 function StatusPickerPill({ currentStatus, onSelectStatus, compact = false }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState("down");
+  const pillRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (e) => {
+      if (pillRef.current && !pillRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [open]);
+
+  const handleToggle = (e) => {
+    e.stopPropagation();
+    if (!open && pillRef.current) {
+      const rect = pillRef.current.getBoundingClientRect();
+      const spaceAbove = rect.top;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      // Dropdown menu is ~240px tall.
+      // If within 260px of the top of the viewport or if there is ample space below, open downward.
+      if (spaceAbove < 260 || spaceBelow >= 260) {
+        setPlacement("down");
+      } else {
+        setPlacement("up");
+      }
+    }
+    setOpen((prev) => !prev);
+  };
 
   const color = STATUS_COLORS[currentStatus] || "var(--primary)";
   const label = t(STATUS_LABELS[currentStatus] || currentStatus);
 
   return (
-    <div style={{ position: "relative", display: "inline-block" }} onClick={(e) => e.stopPropagation()}>
+    <div
+      ref={pillRef}
+      style={{
+        position: "relative",
+        display: "inline-block",
+        zIndex: open ? 9999 : "auto",
+      }}
+      onClick={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={handleToggle}
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -102,17 +146,18 @@ function StatusPickerPill({ currentStatus, onSelectStatus, compact = false }) {
       >
         <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: currentStatus === "no-show" ? "#EF4444" : color, flexShrink: 0 }} />
         <span style={{ whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 9, opacity: 0.7 }}>{open ? "▲" : "▼"}</span>
+        <span style={{ fontSize: 9, opacity: 0.7 }}>{open ? (placement === "up" ? "▲" : "▼") : (placement === "up" ? "▲" : "▼")}</span>
       </button>
 
       {open && (
         <div
           style={{
             position: "absolute",
-            bottom: "100%",
+            ...(placement === "up"
+              ? { bottom: "100%", marginBottom: 6 }
+              : { top: "100%", marginTop: 6 }),
             right: 0,
-            marginBottom: 6,
-            zIndex: 9999,
+            zIndex: 99999,
             backgroundColor: "var(--bg-card)",
             border: "1px solid var(--border-color)",
             borderRadius: 12,
@@ -122,6 +167,8 @@ function StatusPickerPill({ currentStatus, onSelectStatus, compact = false }) {
             flexDirection: "column",
             gap: 4,
             minWidth: 165,
+            maxHeight: "80vh",
+            overflowY: "auto",
           }}
         >
           <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-muted)", padding: "2px 6px 4px" }}>
@@ -205,6 +252,8 @@ function formatHour(hour, locale = "en-US", timezone = "Africa/Cairo") {
 }
 
 export default function AppointmentsPage() {
+  const routerNavigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t, language, isRTL } = useLanguage();
   const { format } = useCurrency();
   const { timezone, todayDate } = useTime();
@@ -259,6 +308,7 @@ export default function AppointmentsPage() {
   const [unassignedLabOrders, setUnassignedLabOrders] = useState([]);
   const [form, setForm] = useState({
     patient_id: "",
+    treatment_plan_id: null,
     dentist_id: "",
     chair_id: "",
     scheduled_at: "",
@@ -291,6 +341,23 @@ export default function AppointmentsPage() {
         setUnassignedLabOrders(data.orders || []);
       })
       .catch(() => setUnassignedLabOrders([]));
+  }, [form.patient_id]);
+
+  const [patientPlans, setPatientPlans] = useState([]);
+  useEffect(() => {
+    if (!form.patient_id) {
+      setPatientPlans([]);
+      return;
+    }
+    const token = sessionStorage.getItem("dental_token");
+    fetch(`/api/treatment-plans?patient_id=${form.patient_id}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then((res) => res.json())
+      .then((d) => {
+        setPatientPlans(d.plans || []);
+      })
+      .catch(() => setPatientPlans([]));
   }, [form.patient_id]);
 
   const handleViewAppointment = useCallback((appt) => {
@@ -347,6 +414,7 @@ export default function AppointmentsPage() {
     setEditingApptId(null);
     setForm({
       patient_id: "",
+      treatment_plan_id: null,
       dentist_id: "",
       chair_id: "",
       scheduled_at: "",
@@ -371,6 +439,7 @@ export default function AppointmentsPage() {
     const template_ids = procList.map(p => optionValueForProcedure(p.template_id));
     setForm({
       patient_id: appt.patient_id,
+      treatment_plan_id: appt.treatment_plan_id || null,
       dentist_id: appt.dentist_id || "",
       chair_id: appt.chair_id || "",
       scheduled_at: appt.scheduled_at ? utcToLocalDatetimeInput(appt.scheduled_at, timezone) : "",
@@ -405,7 +474,94 @@ export default function AppointmentsPage() {
   }, [view, currentDate]);
 
   const { data, isLoading: loading, error, mutate: load } = useCachedFetch(queryUrl);
-  
+  useEffect(() => {
+    const isNew = searchParams.get("new") === "true" || searchParams.get("new") === "1";
+    const patientId = searchParams.get("patient_id");
+    const treatmentPlanId = searchParams.get("treatment_plan_id");
+    const dentistId = searchParams.get("dentist_id");
+    const chairId = searchParams.get("chair_id");
+    const treatmentType = searchParams.get("treatment_type");
+
+    if (isNew || patientId || treatmentPlanId) {
+      setEditingApptId(null);
+      setShowForm(true);
+
+      setForm((prev) => ({
+        ...prev,
+        patient_id: patientId || prev.patient_id,
+        treatment_plan_id: treatmentPlanId ? parseInt(treatmentPlanId, 10) : prev.treatment_plan_id,
+        dentist_id: dentistId || prev.dentist_id,
+        chair_id: chairId || prev.chair_id,
+        treatment_type: treatmentType ? decodeURIComponent(treatmentType) : prev.treatment_type,
+      }));
+
+      if (patientId) {
+        cachedFetch(`/api/patients/${patientId}`, 60 * 1000)
+          .then((d) => {
+            if (d?.patient) {
+              setPatientSearch(`${d.patient.first_name} ${d.patient.last_name} (${d.patient.file_number || ""})`);
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (treatmentPlanId) {
+        cachedFetch(`/api/treatment-plans/${treatmentPlanId}`, 30 * 1000)
+          .then((planData) => {
+            if (planData?.items && planData.items.length > 0) {
+              const unlinked = planData.items.filter((it) => !it.appointment_id || it.status === "planned");
+              const targetItems = unlinked.length > 0 ? unlinked : planData.items;
+
+              const templateOpts = [];
+              targetItems.forEach((it) => {
+                if (it.source_bundle_id) {
+                  const bVal = optionValueForBundle(it.source_bundle_id);
+                  if (!templateOpts.includes(bVal)) templateOpts.push(bVal);
+                } else if (it.template_id) {
+                  const tVal = optionValueForProcedure(it.template_id);
+                  if (!templateOpts.includes(tVal)) templateOpts.push(tVal);
+                }
+              });
+
+              setForm((prev) => {
+                const procNames = targetItems.map((it) => it.procedure_name).filter(Boolean).join(", ");
+                return {
+                  ...prev,
+                  treatment_plan_id: parseInt(treatmentPlanId, 10),
+                  template_ids: templateOpts.length > 0 ? templateOpts : prev.template_ids,
+                  template_id: templateOpts[0] || prev.template_id,
+                  treatment_type: procNames || prev.treatment_type,
+                };
+              });
+            }
+          })
+          .catch(() => {});
+      }
+    }
+  }, [searchParams]);
+
+  // Auto-expand template_ids into form.items and duration when catalog is ready
+  useEffect(() => {
+    if (!catalog || !form.template_ids || form.template_ids.length === 0) return;
+    if (form.items && form.items.length > 0) return;
+
+    const items = expandProcedureSelections(form.template_ids, catalog);
+    const calculation = calculateProcedurePricing({ items, catalog, bundles, taxRate: 0 });
+    const evaluatedItems = calculation.items;
+    const duration_minutes = evaluatedItems.reduce(
+      (sum, t) => sum + (t.estimated_duration_minutes || 0),
+      0
+    ) || 30;
+    const { total } = calculation.totals;
+
+    setForm((f) => ({
+      ...f,
+      duration_minutes: f.duration_minutes || duration_minutes,
+      items: evaluatedItems,
+      total_cost: total,
+    }));
+  }, [catalog, form.template_ids, bundles]);
+
   useEffect(() => {
     if (data?.appointments) {
       setAppointments(data.appointments);
@@ -554,7 +710,15 @@ export default function AppointmentsPage() {
       setEditingApptId(null);
       setShowMaterialWarning(false);
       setMaterialShortages([]);
+      invalidateCache("/api/appointments");
+      invalidateCache("/api/treatment-plans");
       load();
+
+      const returnTo = searchParams.get("return_to");
+      if (returnTo) {
+        toast.success(t("Appointment booked successfully"));
+        routerNavigate(returnTo);
+      }
     } catch (e) {
       setFormError("Failed to save");
     } finally {
@@ -716,6 +880,41 @@ export default function AppointmentsPage() {
           </Button>
         </div>
 
+        {searchParams.get("return_to") && (
+          <div
+            style={{
+              backgroundColor: "var(--primary-bg)",
+              border: "1px solid var(--primary-border)",
+              borderRadius: 10,
+              padding: "10px 16px",
+              marginBottom: 16,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--primary)", fontWeight: 600 }}>
+              <Calendar className="h-4 w-4" />
+              <span>{t("Booking appointment for treatment plan")}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => routerNavigate(searchParams.get("return_to"))}
+              style={{
+                border: "none",
+                background: "none",
+                color: "var(--primary)",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                textDecoration: "underline",
+              }}
+            >
+              ← {t("Back to Treatment Plan")}
+            </button>
+          </div>
+        )}
+
         {/* Controls */}
         <div
           className="mobile-stack mobile-gap-3"
@@ -801,7 +1000,7 @@ export default function AppointmentsPage() {
               backgroundColor: "var(--bg-surface)",
               border: "1px solid var(--border-color)",
               borderRadius: 12,
-              overflow: "hidden",
+              overflow: "visible",
             }}
           >
             {workingHours.map((hour) => {
@@ -1346,6 +1545,71 @@ export default function AppointmentsPage() {
                   )}
                 </div>
 
+                {patientPlans.length > 0 && (
+                  <div style={{ marginBottom: 14 }}>
+                    <label style={lStyle}>{t("Linked Treatment Plan")}</label>
+                    <select
+                      value={form.treatment_plan_id || ""}
+                      onChange={(e) => {
+                        const planId = e.target.value ? parseInt(e.target.value, 10) : null;
+                        setForm((f) => ({ ...f, treatment_plan_id: planId }));
+                        if (planId) {
+                          const selected = patientPlans.find((p) => p.id === planId);
+                          if (selected?.items && selected.items.length > 0) {
+                            const unlinked = selected.items.filter((it) => !it.appointment_id || it.status === "planned");
+                            const targetItems = unlinked.length > 0 ? unlinked : selected.items;
+                            const templateOpts = [];
+                            targetItems.forEach((it) => {
+                              if (it.source_bundle_id) {
+                                const bVal = optionValueForBundle(it.source_bundle_id);
+                                if (!templateOpts.includes(bVal)) templateOpts.push(bVal);
+                              } else if (it.template_id) {
+                                const tVal = optionValueForProcedure(it.template_id);
+                                if (!templateOpts.includes(tVal)) templateOpts.push(tVal);
+                              }
+                            });
+                            const procNames = targetItems.map((it) => it.procedure_name).filter(Boolean).join(", ");
+                            if (templateOpts.length > 0 && catalog) {
+                              const items = expandProcedureSelections(templateOpts, catalog);
+                              const calculation = calculateProcedurePricing({ items, catalog, bundles, taxRate: 0 });
+                              const duration_minutes = calculation.items.reduce(
+                                (sum, t) => sum + (t.estimated_duration_minutes || 0),
+                                0
+                              ) || 30;
+                              setForm((f) => ({
+                                ...f,
+                                treatment_plan_id: planId,
+                                template_ids: templateOpts,
+                                template_id: templateOpts[0] || "",
+                                treatment_type: procNames || f.treatment_type,
+                                items: calculation.items,
+                                duration_minutes: f.duration_minutes || duration_minutes,
+                                total_cost: calculation.totals.total,
+                              }));
+                            } else {
+                              setForm((f) => ({
+                                ...f,
+                                treatment_plan_id: planId,
+                                template_ids: templateOpts,
+                                template_id: templateOpts[0] || "",
+                                treatment_type: procNames || f.treatment_type,
+                              }));
+                            }
+                          }
+                        }
+                      }}
+                      style={iStyle}
+                    >
+                      <option value="">-- {t("None (Standalone Appointment)")} --</option>
+                      {patientPlans.map((pl) => (
+                        <option key={pl.id} value={pl.id}>
+                          {pl.title} (#{pl.id}) &mdash; {t(pl.status)} ({pl.items?.length || 0} {t("procedures")})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 {unassignedLabOrders.length > 0 && (
                   <div style={{
                     backgroundColor: "rgba(16, 185, 129, 0.08)",
@@ -1472,6 +1736,26 @@ export default function AppointmentsPage() {
                       options={chairs.filter((c) => c.is_active).map((c) => ({ label: `${c.name} - ${c.room}`, value: c.id }))}
                     />
                   </div>
+                  {form.treatment_plan_id && (
+                    <div style={{
+                      gridColumn: "1 / -1",
+                      padding: "10px 14px",
+                      backgroundColor: "rgba(37, 99, 235, 0.08)",
+                      border: "1px solid rgba(37, 99, 235, 0.25)",
+                      borderRadius: 8,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: 13,
+                      color: "var(--primary)",
+                      fontWeight: 600,
+                    }}>
+                      <ClipboardList className="h-4 w-4 flex-shrink-0" />
+                      <span>
+                        {t("Linked to Treatment Plan")} #{form.treatment_plan_id} &mdash; {t("Procedures added here will automatically link to the treatment plan.")}
+                      </span>
+                    </div>
+                  )}
                   <div style={{ gridColumn: "1 / -1" }}>
                     <label style={lStyle}>{t("Treatment Template (Procedure)")}</label>
                     <SearchableSelect
@@ -2036,7 +2320,7 @@ export default function AppointmentsPage() {
                   </Button>
                   <Button
                     variant="secondary"
-                    onClick={() => window.location.href = `/financial/`}
+                    onClick={() => routerNavigate(selectedAppt?.patient_id ? `/financial?patient_id=${selectedAppt.patient_id}&new=true` : `/financial`)}
                     style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                   >
                     <CircleDollarSign size={14} /> {t("Create Invoice")}

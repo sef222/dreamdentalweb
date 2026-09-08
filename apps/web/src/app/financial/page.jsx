@@ -17,10 +17,10 @@ const STATUS_COLORS = {
   cancelled: "var(--danger)",
 };
 const STATUS_BG = {
-  draft: "var(--bg-app)",
-  pending: "var(--bg-surface)BEB",
+  draft: "var(--bg-surface)",
+  pending: "var(--warning-bg)",
   partial: "var(--primary-bg)",
-  paid: "#F0FDF4",
+  paid: "var(--success-bg)",
   cancelled: "var(--danger-bg)",
 };
 
@@ -60,6 +60,9 @@ export default function FinancialPage() {
   const [showInvForm, setShowInvForm] = useState(false);
   const [showPayForm, setShowPayForm] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const [payPatientSearch, setPayPatientSearch] = useState("");
+  const [payPatients, setPayPatients] = useState([]);
+  const [selectedPayPatient, setSelectedPayPatient] = useState(null);
   const [patientSearch, setPatientSearch] = useState("");
   const [patients, setPatients] = useState([]);
   const [procedureCatalog, setProcedureCatalog] = useState(() => normalizeProcedureCatalog());
@@ -140,6 +143,23 @@ export default function FinancialPage() {
       setPatients(d.patients || []);
     } catch {
       setPatients([]);
+    }
+  };
+
+  const searchPayPatients = async (q) => {
+    setPayPatientSearch(q);
+    if (!q) {
+      setPayPatients([]);
+      return;
+    }
+    try {
+      const d = await cachedFetch(
+        `/api/patients?search=${encodeURIComponent(q)}&limit=8`,
+        2 * 60 * 1000,
+      );
+      setPayPatients(d.patients || []);
+    } catch {
+      setPayPatients([]);
     }
   };
 
@@ -323,6 +343,9 @@ export default function FinancialPage() {
       invalidateCache("/api/financial/payments");
       setShowPayForm(false);
       setSelectedInvoice(null);
+      setSelectedPayPatient(null);
+      setPayPatientSearch("");
+      setPayPatients([]);
       setPayForm({
         invoice_id: "",
         patient_id: "",
@@ -341,6 +364,9 @@ export default function FinancialPage() {
 
   const openPayment = (inv) => {
     setSelectedInvoice(inv);
+    setSelectedPayPatient(null);
+    setPayPatientSearch("");
+    setPayPatients([]);
     const invOutstanding = inv.status === 'paid' || inv.status === 'cancelled'
       ? 0
       : (inv.outstanding !== undefined
@@ -355,6 +381,46 @@ export default function FinancialPage() {
       notes: "",
     });
     setShowPayForm(true);
+  };
+
+  const openNewPayment = () => {
+    setSelectedInvoice(null);
+    setSelectedPayPatient(null);
+    setPayPatientSearch("");
+    setPayPatients([]);
+    setPayForm({
+      invoice_id: "",
+      patient_id: "",
+      amount: "",
+      method: "cash",
+      reference_number: "",
+      notes: "",
+    });
+    setShowPayForm(true);
+  };
+
+  const handleCancelInvoice = async (invoiceId, invoiceNumber) => {
+    if (!window.confirm(`Are you sure you want to void/cancel invoice ${invoiceNumber}? Linked procedures will be returned to unbilled.`)) return;
+    try {
+      const token = sessionStorage.getItem("dental_token");
+      const res = await fetch("/api/financial/invoices", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: invoiceId, action: "cancel" }),
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        alert(d.error || "Failed to cancel invoice");
+        return;
+      }
+      invalidateCache("/api/financial/invoices");
+      load();
+    } catch (e) {
+      alert("Failed to cancel invoice");
+    }
   };
 
   const fmt = (n) => money.format(n);
@@ -389,7 +455,7 @@ export default function FinancialPage() {
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button
-              onClick={() => setShowPayForm(true)}
+              onClick={openNewPayment}
               style={{
                 padding: "9px 16px",
                 backgroundColor: "var(--bg-surface)",
@@ -831,21 +897,39 @@ export default function FinancialPage() {
                           <td data-label="Actions" style={{ padding: "11px 14px" }}>
                             {inv.status !== "paid" &&
                               inv.status !== "cancelled" && (
-                                <button
-                                  onClick={() => openPayment(inv)}
-                                  style={{
-                                    color: "var(--success)",
-                                    border: "1px solid #BBF7D0",
-                                    backgroundColor: "#F0FDF4",
-                                    borderRadius: 6,
-                                    padding: "4px 10px",
-                                    fontSize: 12,
-                                    cursor: "pointer",
-                                    fontWeight: 500,
-                                  }}
-                                >
-                                  Record Payment
-                                </button>
+                                <div style={{ display: "flex", gap: 6 }}>
+                                  <button
+                                    onClick={() => openPayment(inv)}
+                                    style={{
+                                      color: "var(--success)",
+                                      border: "1px solid #BBF7D0",
+                                      backgroundColor: "#F0FDF4",
+                                      borderRadius: 6,
+                                      padding: "4px 10px",
+                                      fontSize: 12,
+                                      cursor: "pointer",
+                                      fontWeight: 500,
+                                    }}
+                                  >
+                                    Record Payment
+                                  </button>
+                                  <button
+                                    onClick={() => handleCancelInvoice(inv.id, inv.invoice_number)}
+                                    style={{
+                                      color: "var(--danger)",
+                                      border: "1px solid var(--danger-border, #FECACA)",
+                                      backgroundColor: "var(--danger-bg, #FEF2F2)",
+                                      borderRadius: 6,
+                                      padding: "4px 8px",
+                                      fontSize: 12,
+                                      cursor: "pointer",
+                                      fontWeight: 500,
+                                    }}
+                                    title="Void / Cancel Invoice"
+                                  >
+                                    Void
+                                  </button>
+                                </div>
                               )}
                           </td>
                         </tr>
@@ -1517,6 +1601,9 @@ export default function FinancialPage() {
                   onClick={() => {
                     setShowPayForm(false);
                     setSelectedInvoice(null);
+                    setSelectedPayPatient(null);
+                    setPayPatientSearch("");
+                    setPayPatients([]);
                   }}
                   style={{
                     border: "none",
@@ -1530,7 +1617,7 @@ export default function FinancialPage() {
                 </button>
               </div>
               <form onSubmit={handleCreatePayment} style={{ padding: 24 }}>
-                {selectedInvoice && (() => {
+                {selectedInvoice ? (() => {
                   const currentInvOutstanding = selectedInvoice.status === 'paid' || selectedInvoice.status === 'cancelled'
                     ? 0
                     : (selectedInvoice.outstanding !== undefined
@@ -1549,19 +1636,40 @@ export default function FinancialPage() {
                         marginBottom: 16,
                       }}
                     >
-                      <div
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: "var(--text-main)",
-                        }}
-                      >
-                        Invoice {selectedInvoice.invoice_number}
-                        {selectedInvoice.patient_name ? ` — ${selectedInvoice.patient_name}` : ""}
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <div
+                          style={{
+                            fontSize: 14,
+                            fontWeight: 600,
+                            color: "var(--text-main)",
+                          }}
+                        >
+                          Invoice {selectedInvoice.invoice_number || `INV-${selectedInvoice.id}`}
+                          {selectedInvoice.patient_name ? ` — ${selectedInvoice.patient_name}` : ""}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedInvoice(null);
+                            setPayForm((f) => ({ ...f, invoice_id: "", patient_id: "", amount: "" }));
+                          }}
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 600,
+                            color: "var(--primary)",
+                            background: "none",
+                            border: "1px solid var(--primary-border)",
+                            borderRadius: 6,
+                            padding: "2px 8px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Change
+                        </button>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8, fontSize: 13 }}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                          <span style={{ color: "var(--text-secondary)" }}>Current Invoice:</span>
+                          <span style={{ color: "var(--text-secondary)" }}>Current Invoice Due:</span>
                           <span style={{ fontWeight: 600 }}>{fmt(currentInvOutstanding)}</span>
                         </div>
                         {oldOutstanding > 0 && (
@@ -1575,7 +1683,7 @@ export default function FinancialPage() {
                           <span style={{ color: totalPatientOutstanding > 0 ? "var(--danger)" : "var(--success)" }}>{fmt(totalPatientOutstanding)}</span>
                         </div>
                       </div>
-                      {oldOutstanding > 0 && (
+                      {oldOutstanding > 0 ? (
                         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                           <button
                             type="button"
@@ -1612,24 +1720,234 @@ export default function FinancialPage() {
                             Pay Total ({fmt(totalPatientOutstanding)})
                           </button>
                         </div>
+                      ) : (
+                        <div style={{ marginTop: 10 }}>
+                          <button
+                            type="button"
+                            onClick={() => setPayForm((f) => ({ ...f, amount: currentInvOutstanding.toFixed(2) }))}
+                            style={{
+                              width: "100%",
+                              padding: "6px 8px",
+                              fontSize: 11,
+                              fontWeight: 600,
+                              borderRadius: 6,
+                              border: "1px solid var(--primary)",
+                              color: "var(--primary)",
+                              backgroundColor: "var(--bg-surface)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            Pay Full Balance ({fmt(currentInvOutstanding)})
+                          </button>
+                        </div>
                       )}
                     </div>
                   );
-                })()}
-                {!selectedInvoice && (
-                  <div style={{ marginBottom: 14 }}>
-                    <label style={fl}>Invoice Number</label>
-                    <input
-                      value={payForm.invoice_id}
-                      onChange={(e) =>
-                        setPayForm((f) => ({
-                          ...f,
-                          invoice_id: e.target.value,
-                        }))
-                      }
-                      style={fi}
-                      placeholder="Invoice ID or leave blank"
-                    />
+                })() : selectedPayPatient ? (() => {
+                  const patInvoices = invoices.filter(
+                    (i) => Number(i.patient_id) === Number(selectedPayPatient.id) && i.status !== "paid" && i.status !== "cancelled"
+                  );
+                  const patTotalDue = patInvoices.reduce((sum, inv) => {
+                    const out = inv.outstanding !== undefined
+                      ? parseFloat(inv.outstanding || 0)
+                      : Math.max(0, parseFloat(inv.total || 0) - parseFloat(inv.paid_amount || 0));
+                    return sum + out;
+                  }, 0);
+
+                  return (
+                    <div
+                      style={{
+                        backgroundColor: "var(--bg-app)",
+                        border: "1px solid var(--border-color)",
+                        borderRadius: 8,
+                        padding: "12px 14px",
+                        marginBottom: 16,
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-main)" }}>
+                          {selectedPayPatient.first_name} {selectedPayPatient.last_name} ({selectedPayPatient.file_number})
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPayPatient(null);
+                            setPayPatientSearch("");
+                            setPayForm((f) => ({ ...f, patient_id: "", amount: "" }));
+                          }}
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 600,
+                            color: "var(--primary)",
+                            background: "none",
+                            border: "1px solid var(--primary-border)",
+                            borderRadius: 6,
+                            padding: "2px 8px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Change
+                        </button>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 13 }}>
+                        <span style={{ color: "var(--text-secondary)" }}>Total Outstanding Due:</span>
+                        <span style={{ fontWeight: 700, color: patTotalDue > 0 ? "var(--danger)" : "var(--success)" }}>
+                          {fmt(patTotalDue)}
+                        </span>
+                      </div>
+                      {patTotalDue > 0 && (
+                        <div style={{ marginTop: 10 }}>
+                          <button
+                            type="button"
+                            onClick={() => setPayForm((f) => ({ ...f, amount: patTotalDue.toFixed(2) }))}
+                            style={{
+                              width: "100%",
+                              padding: "6px 8px",
+                              fontSize: 11,
+                              fontWeight: 600,
+                              borderRadius: 6,
+                              border: "1px solid var(--primary)",
+                              color: "var(--primary)",
+                              backgroundColor: "var(--bg-surface)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            Pay Full Patient Balance ({fmt(patTotalDue)})
+                          </button>
+                        </div>
+                      )}
+                      {patInvoices.length > 0 && (
+                        <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px dashed var(--border-color)" }}>
+                          <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, fontWeight: 600 }}>
+                            Open Invoices ({patInvoices.length}) — Click to Link:
+                          </div>
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            {patInvoices.map((inv) => {
+                              const out = inv.outstanding !== undefined
+                                ? parseFloat(inv.outstanding || 0)
+                                : Math.max(0, parseFloat(inv.total || 0) - parseFloat(inv.paid_amount || 0));
+                              return (
+                                <div
+                                  key={inv.id}
+                                  onClick={() => openPayment(inv)}
+                                  style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    padding: "6px 10px",
+                                    backgroundColor: "var(--bg-surface)",
+                                    border: "1px solid var(--border-color)",
+                                    borderRadius: 6,
+                                    fontSize: 12,
+                                    cursor: "pointer",
+                                  }}
+                                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--primary)")}
+                                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border-color)")}
+                                >
+                                  <span>{inv.invoice_number || `INV-${inv.id}`}</span>
+                                  <span style={{ fontWeight: 700, color: "var(--primary)" }}>{fmt(out)}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })() : (
+                  <div style={{ marginBottom: 16 }}>
+                    <div style={{ marginBottom: 12 }}>
+                      <label style={fl}>Select Invoice (Direct Payment)</label>
+                      <select
+                        value={payForm.invoice_id || ""}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          if (!id) {
+                            setSelectedInvoice(null);
+                            setPayForm((f) => ({ ...f, invoice_id: "", amount: "" }));
+                            return;
+                          }
+                          const inv = invoices.find((i) => String(i.id) === String(id));
+                          if (inv) openPayment(inv);
+                        }}
+                        style={fi}
+                      >
+                        <option value="">-- Choose an open invoice ({invoices.filter((i) => i.status !== "paid" && i.status !== "cancelled").length} available) --</option>
+                        {invoices
+                          .filter((i) => i.status !== "paid" && i.status !== "cancelled")
+                          .map((inv) => {
+                            const out = inv.outstanding !== undefined
+                              ? parseFloat(inv.outstanding || 0)
+                              : Math.max(0, parseFloat(inv.total || 0) - parseFloat(inv.paid_amount || 0));
+                            return (
+                              <option key={inv.id} value={inv.id}>
+                                {inv.invoice_number || `INV-${inv.id}`} — {inv.patient_name || "Patient"} ({fmt(out)} due)
+                              </option>
+                            );
+                          })}
+                      </select>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "12px 0" }}>
+                      <div style={{ flex: 1, height: 1, backgroundColor: "var(--border-color)" }} />
+                      <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase" }}>OR</span>
+                      <div style={{ flex: 1, height: 1, backgroundColor: "var(--border-color)" }} />
+                    </div>
+
+                    <div style={{ position: "relative" }}>
+                      <label style={fl}>Search Patient (Account Payment)</label>
+                      <input
+                        value={payPatientSearch}
+                        onChange={(e) => searchPayPatients(e.target.value)}
+                        style={fi}
+                        placeholder="Search patient by name, phone or file #"
+                      />
+                      {payPatients.length > 0 && (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "100%",
+                            left: 0,
+                            right: 0,
+                            zIndex: 10,
+                            backgroundColor: "var(--bg-surface)",
+                            border: "1px solid var(--border-color)",
+                            borderRadius: 8,
+                            marginTop: 4,
+                            maxHeight: 180,
+                            overflowY: "auto",
+                            boxShadow: "0 10px 25px -5px rgba(0,0,0,0.2)",
+                          }}
+                        >
+                          {payPatients.map((p) => (
+                            <div
+                              key={p.id}
+                              onClick={() => {
+                                setSelectedPayPatient(p);
+                                setPayForm((f) => ({ ...f, patient_id: p.id, invoice_id: "" }));
+                                setPayPatients([]);
+                                setPayPatientSearch(`${p.first_name} ${p.last_name} (${p.file_number})`);
+                              }}
+                              style={{
+                                padding: "8px 12px",
+                                cursor: "pointer",
+                                fontSize: 13,
+                                borderBottom: "1px solid var(--bg-subtle)",
+                                display: "flex",
+                                justifyContent: "space-between",
+                              }}
+                              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--bg-app)")}
+                              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                            >
+                              <span style={{ fontWeight: 600, color: "var(--text-main)" }}>
+                                {p.first_name} {p.last_name}
+                              </span>
+                              <span style={{ color: "var(--text-muted)" }}>{p.file_number}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
                 <div style={{ marginBottom: 14 }}>

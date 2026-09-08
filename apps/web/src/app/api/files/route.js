@@ -15,6 +15,7 @@ export async function GET(request) {
     return new Response("Forbidden: insufficient permissions", { status: 403 });
   }
 
+  const url = new URL(request.url);
   const filePath = url.searchParams.get("path");
 
   if (!filePath) {

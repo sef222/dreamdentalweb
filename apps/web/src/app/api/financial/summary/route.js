@@ -72,11 +72,12 @@ export async function GET(request) {
     const labCosts = parseFloat(labRes[0].lab_costs || 0);
     const labNetMargin = labPatientFees - labCosts;
 
-    const netProfit = (totalRevenue + labPatientFees) - (totalPayroll + totalExpenses + labCosts);
+    // totalRevenue (from dental_payments) already includes paid invoice revenue (including any billed lab fees)
+    const netProfit = totalRevenue - (totalPayroll + totalExpenses + labCosts);
 
     return Response.json({
       summary: {
-        totalRevenue: totalRevenue + labPatientFees,
+        totalRevenue,
         paymentRevenue: totalRevenue,
         labPatientFees,
         labCosts,

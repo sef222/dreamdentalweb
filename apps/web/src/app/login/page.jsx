@@ -353,8 +353,9 @@ const titleStyle = {
 const cardStyle = {
   backgroundColor: "var(--bg-card)",
   border: "1px solid var(--border-color)",
-  borderRadius: 12,
+  borderRadius: "var(--radius-lg)",
   padding: 32,
+  boxShadow: "var(--shadow-md)",
 };
 
 const twoColumnStyle = {
@@ -375,13 +376,14 @@ const inputStyle = {
   width: "100%",
   padding: "9px 12px",
   border: "1px solid var(--border-color)",
-  borderRadius: 8,
+  borderRadius: "var(--radius-md)",
   fontSize: 14,
   color: "var(--text-main)",
   backgroundColor: "var(--bg-app)",
   outline: "none",
   boxSizing: "border-box",
   fontFamily: "inherit",
+  transition: "border-color 0.15s ease",
 };
 
 const btnStyle = {
@@ -390,17 +392,18 @@ const btnStyle = {
   backgroundColor: "var(--primary)",
   color: "#FFFFFF",
   border: "none",
-  borderRadius: 8,
+  borderRadius: "var(--radius-md)",
   fontSize: 14,
   fontWeight: 600,
   cursor: "pointer",
   fontFamily: "inherit",
+  transition: "background-color 0.15s ease",
 };
 
 const errorStyle = {
   backgroundColor: "var(--danger-bg)",
   border: "1px solid var(--danger-border)",
-  borderRadius: 8,
+  borderRadius: "var(--radius-md)",
   padding: "10px 14px",
   color: "var(--danger)",
   fontSize: 13,

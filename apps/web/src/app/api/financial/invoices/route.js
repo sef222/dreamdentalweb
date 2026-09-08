@@ -162,7 +162,7 @@ export async function POST(request) {
         procedureIdsToUpdate.push(item.source_id);
       } else if (item.source_type === "appointment" && item.appointment_id) {
         appointmentIds.add(item.appointment_id);
-      } else if (item.source_type === "treatment_plan_item" && item.source_id) {
+      } else if ((item.source_type === "treatment_plan_item" || item.source_type === "treatment_plan") && item.source_id) {
         treatmentPlanItemIdsToUpdate.push(item.source_id);
       } else if ((item.source_type === "lab_order" || item.lab_order_id) && (item.lab_order_id || item.source_id)) {
         labOrderIdsToUpdate.push(item.lab_order_id || item.source_id);
@@ -170,6 +170,25 @@ export async function POST(request) {
     }
 
     if (appointment_id) appointmentIds.add(appointment_id);
+
+    // Validate that any invoiced treatment plan item has a completed linked appointment
+    if (treatmentPlanItemIdsToUpdate.length > 0) {
+      const incompleteTpItems = await sql`
+        SELECT tpi.id, tpi.procedure_name, a.status as appt_status
+        FROM dental_treatment_plan_items tpi
+        LEFT JOIN dental_appointments a ON tpi.appointment_id = a.id
+        WHERE tpi.id = ANY(${treatmentPlanItemIdsToUpdate}::int[])
+          AND (tpi.appointment_id IS NULL OR a.status != 'completed')
+      `;
+      if (incompleteTpItems.length > 0) {
+        return Response.json(
+          {
+            error: `Cannot invoice treatment plan procedure "${incompleteTpItems[0].procedure_name}". Only items with a completed appointment can be invoiced.`,
+          },
+          { status: 400 },
+        );
+      }
+    }
 
     // If procedures have appointments, include them
     if (procedureIdsToUpdate.length > 0) {
@@ -227,21 +246,35 @@ export async function POST(request) {
         operations.push(tx(insertQuery, flatValues));
       }
 
-      // 3. Mark procedures as invoiced
+      // 3. Mark procedures as invoiced (and any linked treatment plan items)
       if (procedureIdsToUpdate.length > 0) {
         operations.push(tx`
           UPDATE dental_appointment_procedures
           SET is_invoiced = true, updated_at = NOW()
           WHERE id = ANY(${procedureIdsToUpdate}::int[])
         `);
+        operations.push(tx`
+          UPDATE dental_treatment_plan_items
+          SET is_invoiced = true
+          WHERE appointment_procedure_id = ANY(${procedureIdsToUpdate}::int[])
+        `);
       }
 
-      // 4. Mark treatment plan items as invoiced
+      // 4. Mark treatment plan items as invoiced (and any linked appointment procedures)
       if (treatmentPlanItemIdsToUpdate.length > 0) {
         operations.push(tx`
           UPDATE dental_treatment_plan_items
           SET is_invoiced = true
           WHERE id = ANY(${treatmentPlanItemIdsToUpdate}::int[])
+        `);
+        operations.push(tx`
+          UPDATE dental_appointment_procedures
+          SET is_invoiced = true, updated_at = NOW()
+          WHERE id IN (
+            SELECT appointment_procedure_id 
+            FROM dental_treatment_plan_items 
+            WHERE id = ANY(${treatmentPlanItemIdsToUpdate}::int[]) AND appointment_procedure_id IS NOT NULL
+          )
         `);
       }
 
@@ -308,3 +341,112 @@ export async function POST(request) {
     );
   }
 }
+
+export async function PUT(request) {
+  const user = await getAuthUser(request);
+  const denied = requirePermission(user, "edit_financial");
+  if (denied) return denied;
+
+  try {
+    const body = await request.json();
+    const { id, status, action } = body;
+
+    if (!id) {
+      return Response.json({ error: "Invoice ID required" }, { status: 400 });
+    }
+
+    const existingRows = await sql`
+      SELECT * FROM dental_invoices WHERE id = ${id} LIMIT 1
+    `;
+    if (!existingRows.length) {
+      return Response.json({ error: "Invoice not found" }, { status: 404 });
+    }
+    const existing = existingRows[0];
+
+    if (action === "cancel" || status === "cancelled") {
+      // Guard against cancelling an invoice with recorded payments
+      const paymentRows = await sql`
+        SELECT COALESCE(SUM(amount), 0) as paid_amount, COUNT(*) as payment_count
+        FROM dental_payments
+        WHERE invoice_id = ${id}
+      `;
+      const paid = parseFloat(paymentRows[0]?.paid_amount || 0);
+      if (paid > 0) {
+        return Response.json(
+          {
+            error: `Cannot cancel invoice with recorded payments (${paid.toFixed(2)} already paid). Please void or refund the payments first.`,
+            paid_amount: paid,
+          },
+          { status: 400 },
+        );
+      }
+
+      // Execute cancellation and reset all linked items atomically
+      const txResults = await sql.transaction((tx) => {
+        return [
+          // 1. Update invoice status to cancelled
+          tx`
+            UPDATE dental_invoices
+            SET status = 'cancelled', updated_at = NOW()
+            WHERE id = ${id}
+            RETURNING *
+          `,
+          // 2. Reset procedure invoiced flags
+          tx`
+            UPDATE dental_appointment_procedures
+            SET is_invoiced = false, updated_at = NOW()
+            WHERE id IN (
+              SELECT source_id FROM dental_invoice_items 
+              WHERE invoice_id = ${id} AND source_type = 'procedure' AND source_id IS NOT NULL
+            )
+          `,
+          // 3. Reset treatment plan items invoiced flags
+          tx`
+            UPDATE dental_treatment_plan_items
+            SET is_invoiced = false
+            WHERE id IN (
+              SELECT source_id FROM dental_invoice_items 
+              WHERE invoice_id = ${id} AND source_type IN ('treatment_plan_item', 'treatment_plan') AND source_id IS NOT NULL
+            )
+          `,
+          // 4. Reset appointments invoiced flag
+          tx`
+            UPDATE dental_appointments
+            SET is_invoiced = false, updated_at = NOW()
+            WHERE id = ${existing.appointment_id || 0}
+               OR id IN (
+                 SELECT appointment_id FROM dental_invoice_items
+                 WHERE invoice_id = ${id} AND appointment_id IS NOT NULL
+               )
+          `,
+          // 5. Unlink lab orders
+          tx`
+            UPDATE dental_lab_orders
+            SET invoice_id = NULL, updated_at = NOW()
+            WHERE invoice_id = ${id}
+          `,
+        ];
+      });
+
+      const updatedInvoice = txResults[0][0];
+
+      await logAudit(
+        user.id,
+        "CANCEL_INVOICE",
+        "invoice",
+        id,
+        existing,
+        updatedInvoice,
+        request,
+      );
+
+      return Response.json({ success: true, invoice: updatedInvoice });
+    }
+
+    return Response.json({ error: "Unsupported action" }, { status: 400 });
+  } catch (err) {
+    console.error("PUT invoice error:", err);
+    return Response.json({ error: err.message || "Failed to update invoice" }, { status: 500 });
+  }
+}
+

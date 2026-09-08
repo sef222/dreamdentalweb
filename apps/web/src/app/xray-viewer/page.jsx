@@ -1,7 +1,8 @@
-import { CheckCircle2, Zap, Ruler, AlertTriangle } from "lucide-react";
 "use client";
+import { CheckCircle2, Zap, Ruler, AlertTriangle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AppLayout, { getUser, hasPermission } from "@/components/AppLayout";
+import { Button } from "@/components/ui";
 
 const sampleTips = [
   "Use invert for bright-on-dark film review.",
@@ -45,6 +46,7 @@ export default function XrayViewerPage() {
   const [calibSource, setCalibSource] = useState("manual"); // 'manual' | 'screen' | 'object'
 
   const objectUrlRef = useRef("");
+  const fileInputRef = useRef(null);
   const imgRef = useRef(null);
 
   useEffect(() => {
@@ -206,19 +208,20 @@ export default function XrayViewerPage() {
               {fileName || "Load a radiograph to inspect locally"}
             </div>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <label style={primaryButton}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
               Open Image
-              <input
-                type="file"
-                accept="image/*,.dcm"
-                onChange={(e) => loadFile(e.target.files?.[0])}
-                style={{ display: "none" }}
-              />
-            </label>
-            <button onClick={resetView} style={ghostButton}>
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,.dcm"
+              onChange={(e) => loadFile(e.target.files?.[0])}
+              style={{ display: "none" }}
+            />
+            <Button variant="secondary" size="sm" onClick={resetView}>
               Reset
-            </button>
+            </Button>
           </div>
         </div>
 

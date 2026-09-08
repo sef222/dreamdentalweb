@@ -37,7 +37,17 @@ export async function GET(request) {
     query += ` AND i.quantity <= i.min_quantity`;
   }
 
+  const limitParam = url.searchParams.get("limit");
+  const pageParam = url.searchParams.get("page");
+  const limit = limitParam ? Math.min(200, Math.max(1, parseInt(limitParam, 10))) : (url.searchParams.get("all") === "true" ? null : 150);
+  const page = pageParam ? Math.max(1, parseInt(pageParam, 10)) : 1;
+  const offset = limit ? (page - 1) * limit : 0;
+
   query += " ORDER BY i.name ASC";
+  if (limit) {
+    query += ` LIMIT $${idx++} OFFSET $${idx++}`;
+    values.push(limit, offset);
+  }
 
   const items = await sql(query, values);
   const categories =
@@ -46,12 +56,15 @@ export async function GET(request) {
     await sql`SELECT COUNT(*) FROM dental_inventory_items WHERE is_active = true AND quantity <= min_quantity`;
   const expiringCount =
     await sql`SELECT COUNT(*) FROM dental_inventory_items WHERE is_active = true AND expiry_date IS NOT NULL AND expiry_date <= NOW() + INTERVAL '30 days'`;
+  const totalCount =
+    await sql`SELECT COUNT(*) FROM dental_inventory_items WHERE is_active = true`;
 
   return Response.json({
     items,
     categories,
     low_stock_count: parseInt(lowStockCount[0].count),
     expiring_count: parseInt(expiringCount[0].count),
+    total_count: parseInt(totalCount[0].count),
   });
 }
 

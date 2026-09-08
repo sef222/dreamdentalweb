@@ -13,17 +13,26 @@ NullishQueryFunction.transaction = () => {
   );
 };
 const configPath = path.resolve(process.cwd(), 'data', 'database.json');
+let configuredUrl = null;
+let lastConfigCheck = 0;
+const CONFIG_CACHE_TTL = 30000;
 let cachedUrl = null;
 let cachedClient = null;
 
 function readConfiguredUrl() {
+  const now = Date.now();
+  if (configuredUrl !== null && now - lastConfigCheck < CONFIG_CACHE_TTL) {
+    return configuredUrl;
+  }
   try {
     const raw = fs.readFileSync(configPath, 'utf8');
     const parsed = JSON.parse(raw);
-    return parsed.databaseUrl || process.env.DATABASE_URL || '';
+    configuredUrl = parsed.databaseUrl || process.env.DATABASE_URL || '';
   } catch {
-    return process.env.DATABASE_URL || '';
+    configuredUrl = process.env.DATABASE_URL || '';
   }
+  lastConfigCheck = now;
+  return configuredUrl;
 }
 
 export function maskDatabaseUrl(url = readConfiguredUrl()) {
@@ -43,6 +52,8 @@ export function setDatabaseUrl(databaseUrl) {
     configPath,
     JSON.stringify({ databaseUrl, updatedAt: new Date().toISOString() }, null, 2),
   );
+  configuredUrl = null;
+  lastConfigCheck = 0;
   cachedUrl = null;
   cachedClient = null;
 }

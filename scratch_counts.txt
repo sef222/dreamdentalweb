@@ -1,0 +1,9 @@
+dental_treatment_plans: 11
+dental_treatment_plan_items: 30
+dental_treatment_plan_history: 11
+dental_charts: 3
+dental_chart_teeth: 8
+dental_tooth_states: 13
+dental_tooth_state_definitions: 12
+dental_tooth_state_history: 26
+dental_chart_entries: 8

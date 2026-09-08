@@ -14,9 +14,11 @@ const PAGE_TITLES = {
   "/xray-viewer": "X-ray Viewer",
   "/labs": "Lab Orders",
   "/financial": "Financial",
+  "/payroll": "Payroll",
   "/inventory": "Inventory",
   "/reports": "Reports",
   "/users": "Users",
+  "/attendance": "Attendance",
   "/audit": "Audit Logs",
   "/settings": "Settings",
 };

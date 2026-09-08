@@ -4,6 +4,9 @@ import { getClinicTimezone, getMonthRange } from "../utils/time-service.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
+  if (!user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const hasAccess = user.role_name === "Administrator" || 
                     user.permissions.includes("financial_management") || 
                     user.permissions.includes("view_financial") || 

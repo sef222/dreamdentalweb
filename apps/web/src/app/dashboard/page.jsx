@@ -121,7 +121,7 @@ export default function DashboardPage() {
 
   return (
     <AppLayout>
-      <div className="p-4 md:p-7 min-h-screen">
+      <div className="p-4 md:p-8 min-h-screen">
 
         {/* Header */}
         <div style={{ marginBottom: 28 }} className="slide-up">

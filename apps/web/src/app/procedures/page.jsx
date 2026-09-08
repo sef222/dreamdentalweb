@@ -4,7 +4,6 @@ import AppLayout, { hasPermission } from "@/components/AppLayout";
 import { useCurrency } from "@/utils/currency";
 import { useLanguage } from "@/utils/useLanguage";
 import { Card, Button, Badge, Input, Select, Skeleton, EmptyState } from "@/components/ui";
-import { ToothMap } from "@/components/ToothMap";
 import { cachedFetch, invalidateCache } from "@/utils/cache";
 import { CustomToothIcon } from "../../components/CustomToothIcon";
 import { Package, CircleDollarSign, Trash2 } from "lucide-react";

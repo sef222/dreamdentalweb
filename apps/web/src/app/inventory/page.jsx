@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Package, Search, AlertTriangle, Mailbox, Clock } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
+import { Button } from "@/components/ui";
 import { useCurrency } from "@/utils/currency";
 import { useLanguage } from "@/utils/useLanguage";
 
@@ -149,25 +150,16 @@ export default function InventoryPage() {
               {data.items.length} {t("items")}
             </p>
           </div>
-          <button
+          <Button
+            variant="primary"
             onClick={() => {
               setEditItem(null);
               setForm(emptyForm);
               setShowForm(true);
             }}
-            style={{
-              padding: "9px 18px",
-              backgroundColor: "var(--primary)",
-              color: "var(--bg-surface)",
-              border: "none",
-              borderRadius: 8,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
           >
             + {t("Add Item")}
-          </button>
+          </Button>
         </div>
 
         {/* Stats */}

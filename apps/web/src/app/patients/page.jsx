@@ -1,10 +1,10 @@
-import { Search, Mailbox, Check } from "lucide-react";
 "use client";
+import { Search, Mailbox, Check } from "lucide-react";
 import { useState, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
 import { useLanguage } from "@/utils/useLanguage";
 import { useCachedFetch, invalidateCache } from "@/utils/cache";
-import { Button, Input, Select, Card, Skeleton } from "@/components/ui";
+import { Button, Input, Select, Card, Skeleton, Badge } from "@/components/ui";
 import { createMedicalDeclarationPrinter } from "@/components/MedicalDeclarationPrint";
 
 export default function PatientsPage() {

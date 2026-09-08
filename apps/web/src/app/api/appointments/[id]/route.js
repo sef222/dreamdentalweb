@@ -7,12 +7,17 @@ import {
 import { populateAppointmentData } from "../route.js";
 import { parseWorkingHours, getAppointmentTimeMinutes } from "../../utils/working-hours.js";
 import { getClinicTimezone, localDatetimeToUtcIso } from "../../utils/time-service.js";
+import { syncAppointmentProceduresToTreatmentPlan, updatePlanEstimatedCost } from "../../utils/treatment-plan-schema.js";
 
 export async function GET(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "view_appointments");
   if (denied) return denied;
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid appointment ID" }, { status: 400 });
+  }
+  const id = numericId;
   const rows = await sql`
     SELECT a.*, p.first_name || ' ' || p.last_name as patient_name, p.file_number,
       (SELECT phone FROM dental_patient_phones WHERE patient_id = p.id AND is_primary = true LIMIT 1) as patient_phone,
@@ -49,7 +54,11 @@ export async function PUT(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "edit_appointments");
   if (denied) return denied;
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid appointment ID" }, { status: 400 });
+  }
+  const id = numericId;
   const old = await sql`SELECT * FROM dental_appointments WHERE id = ${id}`;
   if (!old.length)
     return Response.json({ error: "Not found" }, { status: 404 });
@@ -72,6 +81,63 @@ export async function PUT(request, { params }) {
   // Allow updating appointment duration and time anytime (including outside working hours)
   const timezone = await getClinicTimezone();
   const scheduledAtUtc = scheduled_at ? localDatetimeToUtcIso(scheduled_at, timezone) : null;
+
+  if (!body.force_override && (scheduledAtUtc || chair_id || dentist_id)) {
+    const existingAppt = await sql`SELECT scheduled_at, duration_minutes, chair_id, dentist_id FROM dental_appointments WHERE id = ${id}`;
+    if (existingAppt.length) {
+      const effStart = scheduledAtUtc || existingAppt[0].scheduled_at;
+      const effDuration = parseInt(duration_minutes || existingAppt[0].duration_minutes || 30, 10);
+      const effEnd = new Date(new Date(effStart).getTime() + effDuration * 60000).toISOString();
+      const effChair = chair_id !== undefined ? chair_id : existingAppt[0].chair_id;
+      const effDentist = dentist_id !== undefined ? dentist_id : existingAppt[0].dentist_id;
+
+      if (effChair) {
+        const chairConflicts = await sql`
+          SELECT a.id, a.scheduled_at, a.duration_minutes, p.first_name || ' ' || p.last_name as patient_name, c.name as chair_name
+          FROM dental_appointments a
+          LEFT JOIN dental_patients p ON a.patient_id = p.id
+          LEFT JOIN dental_chairs c ON a.chair_id = c.id
+          WHERE a.chair_id = ${effChair}
+            AND a.id != ${id}
+            AND a.status NOT IN ('cancelled', 'no-show')
+            AND a.scheduled_at < ${effEnd}::timestamptz
+            AND (a.scheduled_at + (COALESCE(a.duration_minutes, 30) || ' minutes')::interval) > ${effStart}::timestamptz
+          LIMIT 1
+        `;
+        if (chairConflicts.length) {
+          return Response.json({
+            error: `Chair "${chairConflicts[0].chair_name || 'Selected chair'}" is already booked for patient ${chairConflicts[0].patient_name || 'another appointment'} at this time.`,
+            conflict: true,
+            conflict_type: "chair",
+            conflict_appointment: chairConflicts[0],
+          }, { status: 409 });
+        }
+      }
+
+      if (effDentist) {
+        const dentistConflicts = await sql`
+          SELECT a.id, a.scheduled_at, a.duration_minutes, p.first_name || ' ' || p.last_name as patient_name, u.first_name || ' ' || u.last_name as dentist_name
+          FROM dental_appointments a
+          LEFT JOIN dental_patients p ON a.patient_id = p.id
+          LEFT JOIN dental_users u ON a.dentist_id = u.id
+          WHERE a.dentist_id = ${effDentist}
+            AND a.id != ${id}
+            AND a.status NOT IN ('cancelled', 'no-show')
+            AND a.scheduled_at < ${effEnd}::timestamptz
+            AND (a.scheduled_at + (COALESCE(a.duration_minutes, 30) || ' minutes')::interval) > ${effStart}::timestamptz
+          LIMIT 1
+        `;
+        if (dentistConflicts.length) {
+          return Response.json({
+            error: `Dentist "${dentistConflicts[0].dentist_name || 'Selected dentist'}" already has an appointment with ${dentistConflicts[0].patient_name || 'another patient'} at this time.`,
+            conflict: true,
+            conflict_type: "dentist",
+            conflict_appointment: dentistConflicts[0],
+          }, { status: 409 });
+        }
+      }
+    }
+  }
 
   const updated = await sql`
     UPDATE dental_appointments SET
@@ -188,6 +254,11 @@ export async function PUT(request, { params }) {
     }
   }
 
+  const targetPlanId = updated[0]?.treatment_plan_id || old[0]?.treatment_plan_id;
+  if (targetPlanId) {
+    await syncAppointmentProceduresToTreatmentPlan(id, updated[0]?.treatment_plan_id, updated[0]?.status || status);
+  }
+
   const fullAppt = await populateAppointmentData(id);
 
   await logAudit(
@@ -206,12 +277,27 @@ export async function DELETE(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "delete_appointments");
   if (denied) return denied;
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid appointment ID" }, { status: 400 });
+  }
+  const id = numericId;
   const old = await sql`SELECT * FROM dental_appointments WHERE id = ${id}`;
   if (!old.length)
     return Response.json({ error: "Appointment not found" }, { status: 404 });
 
   try {
+    if (old[0]?.treatment_plan_id) {
+      await sql`
+        UPDATE dental_treatment_plan_items 
+        SET appointment_id = NULL, 
+            appointment_procedure_id = NULL,
+            status = CASE WHEN is_invoiced = true THEN status ELSE 'planned' END
+        WHERE appointment_id = ${id}
+      `;
+      await updatePlanEstimatedCost(old[0].treatment_plan_id);
+    }
+    await sql`UPDATE dental_lab_orders SET appointment_id = NULL WHERE appointment_id = ${id}`;
     await sql`UPDATE dental_invoices SET appointment_id = NULL WHERE appointment_id = ${id}`;
     await sql`UPDATE dental_invoice_items SET appointment_id = NULL WHERE appointment_id = ${id}`;
     const deleted = await sql`DELETE FROM dental_appointments WHERE id = ${id} RETURNING *`;

@@ -19,20 +19,29 @@ export async function GET(request) {
     LEFT JOIN dental_users u ON al.user_id = u.id
     WHERE 1=1
   `;
+  let countQuery = `
+    SELECT COUNT(*) FROM dental_audit_logs al WHERE 1=1
+  `;
   const values = [];
+  const countValues = [];
   let idx = 1;
+  let countIdx = 1;
   if (user_id) {
     query += ` AND al.user_id = $${idx++}`;
     values.push(user_id);
+    countQuery += ` AND al.user_id = $${countIdx++}`;
+    countValues.push(user_id);
   }
   if (action) {
     query += ` AND al.action ILIKE $${idx++}`;
     values.push(`%${action}%`);
+    countQuery += ` AND al.action ILIKE $${countIdx++}`;
+    countValues.push(`%${action}%`);
   }
   query += ` ORDER BY al.created_at DESC LIMIT $${idx++} OFFSET $${idx++}`;
   values.push(limit, offset);
 
   const logs = await sql(query, values);
-  const total = await sql`SELECT COUNT(*) FROM dental_audit_logs`;
+  const total = await sql(countQuery, countValues);
   return Response.json({ logs, total: parseInt(total[0].count) });
 }

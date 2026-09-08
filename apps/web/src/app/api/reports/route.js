@@ -116,7 +116,7 @@ export async function GET(request) {
       [start, end],
     );
     const outstanding =
-      await sql`SELECT SUM(total - paid_amount) as outstanding FROM dental_invoices WHERE status != 'paid'`;
+      await sql`SELECT COALESCE(SUM(GREATEST(0, total - COALESCE(paid_amount, 0))), 0) as outstanding FROM dental_invoices WHERE status NOT IN ('paid', 'cancelled')`;
     const labFinancials = await sql(
       `SELECT
          COALESCE(SUM(patient_fee), 0)::float as total_patient_fees,

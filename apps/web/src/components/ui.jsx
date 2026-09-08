@@ -1,19 +1,31 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { FolderOpen } from "lucide-react";
 
-export const Card = React.memo(function Card({ children, className = "", style = {}, onClick }) {
+export const Card = React.memo(function Card({ 
+  children, 
+  className = "", 
+  style = {}, 
+  onClick, 
+  hover = false,
+  variant = "default",
+  padding = "24px",
+}) {
+  const isClickable = Boolean(onClick);
+  const shouldLift = hover || (isClickable && hover !== false);
+  const bg = variant === "surface" ? "var(--bg-surface)" : "var(--bg-card)";
+
   return (
     <div
       onClick={onClick}
-      className={`hover-lift ${className}`}
+      className={`${shouldLift ? "hover-lift " : ""}${className}`}
       style={{
-        backgroundColor: "var(--bg-card)",
+        backgroundColor: bg,
         border: "1px solid var(--border-color)",
         borderRadius: "var(--radius-xl)",
         boxShadow: "var(--shadow-sm)",
-        transition: "all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
-        cursor: onClick ? "pointer" : "default",
-        padding: "24px",
+        transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+        cursor: isClickable ? "pointer" : "default",
+        padding,
         ...style,
       }}
     >
@@ -25,6 +37,7 @@ export const Card = React.memo(function Card({ children, className = "", style =
 export const Button = React.memo(function Button({ 
   children, 
   variant = "primary", 
+  size = "md",
   onClick, 
   className = "", 
   style = {},
@@ -32,21 +45,45 @@ export const Button = React.memo(function Button({
   loading = false,
   type = "button",
   fullWidth = false,
+  icon = null,
 }) {
+  const sizeStyles = {
+    sm: {
+      padding: "6px 12px",
+      fontSize: "13px",
+      borderRadius: "var(--radius-md)",
+      gap: "6px",
+    },
+    md: {
+      padding: "9px 18px",
+      fontSize: "14px",
+      borderRadius: "var(--radius-md)",
+      gap: "8px",
+    },
+    lg: {
+      padding: "12px 24px",
+      fontSize: "15px",
+      borderRadius: "var(--radius-lg)",
+      gap: "10px",
+    },
+  };
+
+  const currentSize = sizeStyles[size] || sizeStyles.md;
+
   const baseStyle = {
-    padding: "10px 20px",
-    borderRadius: "var(--radius-md)",
+    ...currentSize,
     fontWeight: 600,
-    fontSize: "14px",
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "8px",
     cursor: disabled || loading ? "not-allowed" : "pointer",
     opacity: disabled || loading ? 0.6 : 1,
     border: "1px solid transparent",
     width: fullWidth ? "100%" : "auto",
     whiteSpace: "nowrap",
+    textDecoration: "none",
+    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+    userSelect: "none",
     ...style,
   };
 
@@ -54,23 +91,33 @@ export const Button = React.memo(function Button({
     primary: {
       backgroundColor: "var(--primary)",
       color: "#FFFFFF",
-      boxShadow: "0 4px 12px rgba(47, 111, 106, 0.25)",
+      boxShadow: "0 2px 8px rgba(47, 111, 106, 0.25)",
+      borderColor: "transparent",
     },
     secondary: {
       backgroundColor: "var(--bg-surface)",
       color: "var(--text-main)",
       borderColor: "var(--border-color)",
     },
+    outline: {
+      backgroundColor: "transparent",
+      color: "var(--primary)",
+      borderColor: "var(--primary-border)",
+    },
     danger: {
       backgroundColor: "var(--danger)",
       color: "#FFFFFF",
-      boxShadow: "0 4px 12px rgba(220, 38, 38, 0.2)",
+      boxShadow: "0 2px 8px rgba(220, 38, 38, 0.2)",
+      borderColor: "transparent",
     },
     ghost: {
       backgroundColor: "transparent",
       color: "var(--text-secondary)",
+      borderColor: "transparent",
     }
   };
+
+  const vStyle = variants[variant] || variants.primary;
 
   return (
     <button
@@ -78,11 +125,12 @@ export const Button = React.memo(function Button({
       onClick={onClick}
       disabled={disabled || loading}
       className={className}
-      style={{ ...baseStyle, ...variants[variant] }}
+      style={{ ...baseStyle, ...vStyle }}
       onMouseEnter={(e) => {
         if (!disabled && !loading) {
           if (variant === "primary") e.currentTarget.style.backgroundColor = "var(--primary-hover)";
           if (variant === "secondary") e.currentTarget.style.backgroundColor = "var(--border-color)";
+          if (variant === "outline") e.currentTarget.style.backgroundColor = "var(--primary-bg)";
           if (variant === "ghost") {
             e.currentTarget.style.backgroundColor = "var(--bg-surface)";
             e.currentTarget.style.color = "var(--text-main)";
@@ -93,6 +141,7 @@ export const Button = React.memo(function Button({
         if (!disabled && !loading) {
           if (variant === "primary") e.currentTarget.style.backgroundColor = "var(--primary)";
           if (variant === "secondary") e.currentTarget.style.backgroundColor = "var(--bg-surface)";
+          if (variant === "outline") e.currentTarget.style.backgroundColor = "transparent";
           if (variant === "ghost") {
             e.currentTarget.style.backgroundColor = "transparent";
             e.currentTarget.style.color = "var(--text-secondary)";
@@ -100,12 +149,14 @@ export const Button = React.memo(function Button({
         }
       }}
     >
-      {loading && (
+      {loading ? (
         <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeOpacity="0.25" />
           <path d="M12 2a10 10 0 0110 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         </svg>
-      )}
+      ) : icon ? (
+        <span style={{ display: "inline-flex", alignItems: "center" }}>{icon}</span>
+      ) : null}
       {children}
     </button>
   );
@@ -113,35 +164,129 @@ export const Button = React.memo(function Button({
 
 export const Badge = React.memo(function Badge({ children, status = "default", style = {} }) {
   const styles = {
-    active: { bg: "var(--success-bg)", color: "var(--success)" },
-    completed: { bg: "var(--primary-bg)", color: "var(--primary)" },
-    pending: { bg: "var(--warning-bg)", color: "var(--warning)" },
-    overdue: { bg: "var(--danger-bg)", color: "var(--danger)" },
-    cancelled: { bg: "var(--bg-surface)", color: "var(--text-muted)" },
-    default: { bg: "var(--bg-surface)", color: "var(--text-secondary)" },
+    // Success / Completed
+    active: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success-border)" },
+    completed: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success-border)" },
+    paid: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success-border)" },
+    delivered: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success-border)" },
+    done: { bg: "var(--success-bg)", color: "var(--success)", border: "var(--success-border)" },
+
+    // Primary Clinical / In Progress
+    scheduled: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    confirmed: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    proposed: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    approved: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    in_progress: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    in_treatment: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    partial: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    sent: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    received: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+
+    // Warning / Pending / Attention
+    pending: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning-border)" },
+    draft: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning-border)" },
+    arrived: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning-border)" },
+    waiting: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning-border)" },
+    low_stock: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning-border)" },
+    expiring: { bg: "var(--warning-bg)", color: "var(--warning)", border: "var(--warning-border)" },
+
+    // Neutral / Cancelled / Muted
+    cancelled: { bg: "var(--bg-surface)", color: "var(--text-muted)", border: "var(--border-color)" },
+    inactive: { bg: "var(--bg-surface)", color: "var(--text-muted)", border: "var(--border-color)" },
+    out_of_stock: { bg: "var(--bg-surface)", color: "var(--text-muted)", border: "var(--border-color)" },
+    default: { bg: "var(--bg-surface)", color: "var(--text-secondary)", border: "var(--border-color)" },
+
+    // Danger / Overdue
+    overdue: { bg: "var(--danger-bg)", color: "var(--danger)", border: "var(--danger-border)" },
+    "no-show": { bg: "var(--danger-bg)", color: "var(--danger)", border: "var(--danger-border)" },
+    danger: { bg: "var(--danger-bg)", color: "var(--danger)", border: "var(--danger-border)" },
+    error: { bg: "var(--danger-bg)", color: "var(--danger)", border: "var(--danger-border)" },
+
+    // Gender & Categories
+    male: { bg: "var(--primary-bg)", color: "var(--primary)", border: "var(--primary-border)" },
+    female: { bg: "rgba(168, 85, 247, 0.12)", color: "#a855f7", border: "rgba(168, 85, 247, 0.25)" },
   };
 
-  const s = styles[status] || styles.default;
+  const key = String(status || "default").toLowerCase();
+  const s = styles[key] || styles.default;
 
   return (
     <span
       style={{
-        padding: "4px 10px",
-        borderRadius: "9999px",
+        padding: "3px 9px",
+        borderRadius: "var(--radius-full)",
         fontSize: "12px",
         fontWeight: 600,
         backgroundColor: s.bg,
         color: s.color,
+        border: `1px solid ${s.border || "transparent"}`,
         display: "inline-flex",
         alignItems: "center",
         gap: "6px",
         textTransform: "capitalize",
+        whiteSpace: "nowrap",
+        lineHeight: 1.4,
         ...style
       }}
     >
-      <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "currentColor" }} />
+      <span style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "currentColor", flexShrink: 0 }} />
       {children}
     </span>
+  );
+});
+
+export const PageHeader = React.memo(function PageHeader({
+  title,
+  subtitle,
+  icon: Icon = null,
+  actions = null,
+  className = "",
+  style = {},
+}) {
+  return (
+    <div
+      className={`mobile-stack mobile-gap-3 ${className}`}
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start",
+        marginBottom: 24,
+        gap: 16,
+        ...style,
+      }}
+    >
+      <div>
+        <h1
+          style={{
+            fontSize: 24,
+            fontWeight: 700,
+            color: "var(--text-main)",
+            margin: 0,
+            letterSpacing: "-0.02em",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          {Icon && (
+            <span style={{ color: "var(--primary)", display: "inline-flex", alignItems: "center" }}>
+              <Icon className="h-6 w-6" />
+            </span>
+          )}
+          {title}
+        </h1>
+        {subtitle && (
+          <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
+            {subtitle}
+          </p>
+        )}
+      </div>
+      {actions && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          {actions}
+        </div>
+      )}
+    </div>
   );
 });
 

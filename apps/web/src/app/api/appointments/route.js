@@ -5,6 +5,7 @@ import {
   logAudit,
 } from "../utils/auth-helper.js";
 import { ensureBundleWorkflowSchema } from "../utils/procedure-pricing.js";
+import { syncAppointmentProceduresToTreatmentPlan } from "../utils/treatment-plan-schema.js";
 import { parseWorkingHours, getAppointmentTimeMinutes } from "../utils/working-hours.js";
 import { getClinicTimezone, getDayRange, localDatetimeToUtcIso } from "../utils/time-service.js";
 
@@ -189,12 +190,59 @@ export async function POST(request) {
 
     const timezone = await getClinicTimezone();
     const scheduledAtUtc = localDatetimeToUtcIso(scheduled_at, timezone);
+    const durationMins = parseInt(duration_minutes, 10) || 30;
+    const endAtUtc = new Date(new Date(scheduledAtUtc).getTime() + durationMins * 60000).toISOString();
 
-    // Allow scheduling appointments anytime (including outside working hours)
+    // Check for double-booking conflicts unless force_override is requested
+    if (!body.force_override) {
+      if (chair_id) {
+        const chairConflicts = await sql`
+          SELECT a.id, a.scheduled_at, a.duration_minutes, p.first_name || ' ' || p.last_name as patient_name, c.name as chair_name
+          FROM dental_appointments a
+          LEFT JOIN dental_patients p ON a.patient_id = p.id
+          LEFT JOIN dental_chairs c ON a.chair_id = c.id
+          WHERE a.chair_id = ${chair_id}
+            AND a.status NOT IN ('cancelled', 'no-show')
+            AND a.scheduled_at < ${endAtUtc}::timestamptz
+            AND (a.scheduled_at + (COALESCE(a.duration_minutes, 30) || ' minutes')::interval) > ${scheduledAtUtc}::timestamptz
+          LIMIT 1
+        `;
+        if (chairConflicts.length) {
+          return Response.json({
+            error: `Chair "${chairConflicts[0].chair_name || 'Selected chair'}" is already booked for patient ${chairConflicts[0].patient_name || 'another appointment'} at this time.`,
+            conflict: true,
+            conflict_type: "chair",
+            conflict_appointment: chairConflicts[0],
+          }, { status: 409 });
+        }
+      }
+
+      if (dentist_id) {
+        const dentistConflicts = await sql`
+          SELECT a.id, a.scheduled_at, a.duration_minutes, p.first_name || ' ' || p.last_name as patient_name, u.first_name || ' ' || u.last_name as dentist_name
+          FROM dental_appointments a
+          LEFT JOIN dental_patients p ON a.patient_id = p.id
+          LEFT JOIN dental_users u ON a.dentist_id = u.id
+          WHERE a.dentist_id = ${dentist_id}
+            AND a.status NOT IN ('cancelled', 'no-show')
+            AND a.scheduled_at < ${endAtUtc}::timestamptz
+            AND (a.scheduled_at + (COALESCE(a.duration_minutes, 30) || ' minutes')::interval) > ${scheduledAtUtc}::timestamptz
+          LIMIT 1
+        `;
+        if (dentistConflicts.length) {
+          return Response.json({
+            error: `Dentist "${dentistConflicts[0].dentist_name || 'Selected dentist'}" already has an appointment with ${dentistConflicts[0].patient_name || 'another patient'} at this time.`,
+            conflict: true,
+            conflict_type: "dentist",
+            conflict_appointment: dentistConflicts[0],
+          }, { status: 409 });
+        }
+      }
+    }
 
     const appt = await sql`
       INSERT INTO dental_appointments (patient_id, dentist_id, chair_id, scheduled_at, duration_minutes, treatment_type, treatment_plan_id, notes, status, created_by)
-      VALUES (${patient_id}, ${dentist_id || null}, ${chair_id || null}, ${scheduledAtUtc}, ${duration_minutes || 30}, ${treatment_type || null}, ${treatment_plan_id || null}, ${notes || null}, ${status || "scheduled"}, ${user.id})
+      VALUES (${patient_id}, ${dentist_id || null}, ${chair_id || null}, ${scheduledAtUtc}, ${durationMins}, ${treatment_type || null}, ${treatment_plan_id || null}, ${notes || null}, ${status || "scheduled"}, ${user.id})
       RETURNING *
     `;
 
@@ -278,6 +326,10 @@ export async function POST(request) {
         INSERT INTO dental_appointment_procedures (appointment_id, template_id, status)
         VALUES (${appt[0].id}, ${procedureId}, 'pending')
       `;
+    }
+
+    if (appt[0].treatment_plan_id) {
+      await syncAppointmentProceduresToTreatmentPlan(appt[0].id, appt[0].treatment_plan_id, appt[0].status);
     }
 
 

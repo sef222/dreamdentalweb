@@ -1,19 +1,16 @@
 "use client";
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import AppLayout from "@/components/AppLayout";
 import { CustomToothIcon } from "@/components/CustomToothIcon";
-
-const CONDITIONS = [
-  { key: "healthy", label: "Healthy", color: "var(--success)" },
-  { key: "decay", label: "Decay / Caries", color: "var(--danger)" },
-  { key: "filled", label: "Filled", color: "var(--primary)" },
-  { key: "crown", label: "Crown", color: "#8B5CF6" },
-  { key: "missing", label: "Missing", color: "var(--text-secondary)" },
-  { key: "root_canal", label: "Root Canal", color: "var(--warning)" },
-  { key: "bridge", label: "Bridge", color: "#EC4899" },
-  { key: "implant", label: "Implant", color: "#14B8A6" },
-  { key: "planned", label: "Planned Treatment", color: "#F97316" },
-];
+import { ToothGraphic } from "@/components/ToothGraphic";
+import { ToothStateEditorModal } from "@/components/ToothStateEditorModal";
+import { ToothBox, DEFAULT_TOOTH_CONDITIONS as DEFAULT_CONDITIONS } from "@/components/ToothBox";
+import {
+  getToothQuadrantLabel,
+  getUniversalNumber,
+  getAnatomicalToothName,
+} from "@/utils/toothNumbering";
 
 const UPPER_ADULT = [
   18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28,
@@ -25,146 +22,70 @@ const LOWER_ADULT = [
 const UPPER_PRIMARY = [55, 54, 53, 52, 51, 61, 62, 63, 64, 65];
 const LOWER_PRIMARY = [85, 84, 83, 82, 81, 71, 72, 73, 74, 75];
 
-// Convert FDI number → readable Palmer label e.g. "TR-3", "BL-A"
-function getToothLabel(tooth) {
-  const n = parseInt(tooth, 10);
-  if (n >= 11 && n <= 18) return `TR-${n - 10}`;
-  if (n >= 21 && n <= 28) return `TL-${n - 20}`;
-  if (n >= 41 && n <= 48) return `BR-${n - 40}`;
-  if (n >= 31 && n <= 38) return `BL-${n - 30}`;
-  // Primary
-  if (n >= 51 && n <= 55) return `TR-${String.fromCharCode(64 + (n - 50))}`;
-  if (n >= 61 && n <= 65) return `TL-${String.fromCharCode(64 + (n - 60))}`;
-  if (n >= 81 && n <= 85) return `BR-${String.fromCharCode(64 + (n - 80))}`;
-  if (n >= 71 && n <= 75) return `BL-${String.fromCharCode(64 + (n - 70))}`;
-  return `Tooth ${tooth}`;
-}
-
-function ToothBox({ num, entries, onSelect, selected, isPrimary, previewCondition, isLarge = false }) {
-  const getToothLabel = (tooth) => {
-    if (isPrimary) {
-      if (tooth >= 51 && tooth <= 55) return String.fromCharCode(64 + (tooth - 50));
-      if (tooth >= 61 && tooth <= 65) return String.fromCharCode(64 + (tooth - 60));
-      if (tooth >= 71 && tooth <= 75) return String.fromCharCode(64 + (tooth - 70));
-      if (tooth >= 81 && tooth <= 85) return String.fromCharCode(64 + (tooth - 80));
-    } else {
-      if (tooth >= 11 && tooth <= 18) return tooth - 10;
-      if (tooth >= 21 && tooth <= 28) return tooth - 20;
-      if (tooth >= 31 && tooth <= 38) return tooth - 30;
-      if (tooth >= 41 && tooth <= 48) return tooth - 40;
-    }
-    return tooth;
-  };
-  const entry = entries.find((e) => e.display_tooth === num);
-  const cond = CONDITIONS.find((c) => c.key === entry?.condition)
-    || (selected === num ? CONDITIONS.find((c) => c.key === previewCondition) : null);
-  const isSelected = selected === num;
-  return (
-    <div
-      onClick={() => onSelect(num)}
-      style={{
-        width: isLarge ? "clamp(34px, 8.5vw, 48px)" : "clamp(20px, 5.2vw, 36px)",
-        height: isLarge ? "clamp(46px, 11vw, 62px)" : "clamp(30px, 7vw, 44px)",
-        border: `2px solid ${isSelected ? "var(--primary)" : cond ? cond.color : "var(--border-color)"}`,
-        borderRadius: 6,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "3px 2px",
-        cursor: "pointer",
-        backgroundColor: isSelected ? "var(--primary-bg)" : "var(--bg-surface)",
-        transition: "all 100ms",
-        flexShrink: 0,
-        position: "relative",
-        overflow: "hidden",
-      }}
-      title={`Tooth ${num}${entry ? ` - ${entry.condition}` : ""}`}
-    >
-      {cond && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundColor: cond.color,
-            opacity: 0.32,
-          }}
-        />
-      )}
-      <span style={{ fontSize: isLarge ? "clamp(11px, 2.8vw, 13px)" : 11, fontWeight: 700, color: "var(--text-main)", position: "relative", zIndex: 1 }}>
-        {getToothLabel(num)}
-      </span>
-      <div
-        style={{
-          width: isLarge ? "clamp(16px, 4.2vw, 24px)" : 21,
-          height: isLarge ? "clamp(16px, 4.2vw, 24px)" : 21,
-          borderRadius: "50%",
-          backgroundColor: cond ? cond.color : "var(--bg-subtle)",
-          border: `1px solid ${cond ? cond.color : "var(--border-color)"}`,
-          position: "relative",
-          zIndex: 1,
-          boxShadow: cond ? `0 0 0 2px ${cond.color}` : "none",
-        }}
-      />
-    </div>
-  );
-}
-
 export default function DentalChartPage() {
   const [patientSearch, setPatientSearch] = useState("");
   const [patients, setPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
-  const [entries, setEntries] = useState([]);
+  const [chart, setChart] = useState(null);
+  const [states, setStates] = useState([]);
+  const [definitions, setDefinitions] = useState(DEFAULT_CONDITIONS);
+  const [history, setHistory] = useState([]);
   const [selectedTooth, setSelectedTooth] = useState(null);
-  const [condition, setCondition] = useState("decay");
-  const [surface, setSurface] = useState("");
-  const [notes, setNotes] = useState("");
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
   const [isPrimary, setIsPrimary] = useState(false);
   const [mobileQuadrant, setMobileQuadrant] = useState("all");
-  
-  const toPrimaryEquivalent = (n) => {
-    if (n >= 11 && n <= 15) return n + 40;
-    if (n >= 21 && n <= 25) return n + 40;
-    if (n >= 31 && n <= 35) return n + 40;
-    if (n >= 41 && n <= 45) return n + 40;
-    if (n >= 50 && n <= 89) return n;
-    return null;
-  };
+  const [notation, setNotation] = useState("quadrant");
 
-  const toPermanentEquivalent = (n) => {
-    if (n >= 51 && n <= 55) return n - 40;
-    if (n >= 61 && n <= 65) return n - 40;
-    if (n >= 71 && n <= 75) return n - 40;
-    if (n >= 81 && n <= 85) return n - 40;
-    if (n >= 11 && n <= 48) return n;
-    return null;
-  };
+  // Quick editor fields in side panel
+  const [panelCondition, setPanelCondition] = useState("caries");
+  const [panelSurfaces, setPanelSurfaces] = useState([]);
+  const [panelNotes, setPanelNotes] = useState("");
 
   const currentUpper = isPrimary ? UPPER_PRIMARY : UPPER_ADULT;
   const currentLower = isPrimary ? LOWER_PRIMARY : LOWER_ADULT;
 
-  // Compute what the entries look like in the current view
-  const displayEntries = entries
-    .map(e => {
-      const n = parseInt(e.tooth_number, 10);
-      const displayNum = isPrimary ? toPrimaryEquivalent(n) : toPermanentEquivalent(n);
-      return { ...e, display_tooth: displayNum, original_tooth: n };
-    })
-    .filter(e => e.display_tooth !== null);
+  // Group states by tooth number
+  const statesByTooth = {};
+  states.forEach((s) => {
+    const tNum = String(s.tooth_number);
+    if (!statesByTooth[tNum]) statesByTooth[tNum] = [];
+    statesByTooth[tNum].push(s);
+  });
 
-  const selectedEntry = displayEntries.find((e) => e.display_tooth === selectedTooth);
+  const getStatesForTooth = (tooth) => {
+    return statesByTooth[String(tooth)] || [];
+  };
 
-  const selectTooth = (tooth) => {
-    const entry = displayEntries.find((e) => e.display_tooth === tooth);
+  // Clicking a tooth ONLY selects the tooth; DOES NOT open modal automatically
+  const handleSelectTooth = (tooth) => {
     setSelectedTooth(tooth);
-    setCondition(entry?.condition || "decay");
-    setSurface(entry?.surface || "");
-    setNotes(entry?.notes || "");
+    const existing = getStatesForTooth(tooth);
+    if (existing.length > 0) {
+      const top = existing[0];
+      setPanelCondition(top.state_type || "caries");
+      setPanelSurfaces(Array.isArray(top.surfaces) ? [...top.surfaces] : []);
+      setPanelNotes(top.notes || "");
+    } else {
+      setPanelCondition("caries");
+      setPanelSurfaces([]);
+      setPanelNotes("");
+    }
+  };
+
+  const handleTogglePrimaryMode = (newPrimary) => {
+    setIsPrimary(newPrimary);
+    // Deselect if tooth was from the other arch
+    if (selectedTooth) {
+      const isSelectedInPrimary = selectedTooth >= 51 && selectedTooth <= 85;
+      if (newPrimary && !isSelectedInPrimary) {
+        setSelectedTooth(null);
+      } else if (!newPrimary && isSelectedInPrimary) {
+        setSelectedTooth(null);
+      }
+    }
   };
 
   // Auto-load chart when patient_id is in the URL
@@ -174,8 +95,8 @@ export default function DentalChartPage() {
     if (patientId) {
       const token = sessionStorage.getItem("dental_token");
       fetch(`/api/patients/${patientId}`, { headers: { Authorization: `Bearer ${token}` } })
-        .then(r => r.json())
-        .then(d => {
+        .then((r) => r.json())
+        .then((d) => {
           if (d.patient) {
             setSelectedPatient(d.patient);
             setPatientSearch(`${d.patient.first_name} ${d.patient.last_name} (${d.patient.file_number})`);
@@ -202,13 +123,25 @@ export default function DentalChartPage() {
 
   const loadChart = async (patientId) => {
     setLoading(true);
+    setSelectedTooth(null);
+    setIsEditorOpen(false);
+    setStates([]);
+    setHistory([]);
+    setPanelCondition("caries");
+    setPanelSurfaces([]);
+    setPanelNotes("");
     try {
       const token = sessionStorage.getItem("dental_token");
       const res = await fetch(`/api/dental-chart?patient_id=${patientId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const d = await res.json();
-      setEntries(d.entries || []);
+      setChart(d.chart || null);
+      setStates(d.states || []);
+      if (d.definitions && d.definitions.length > 0) {
+        setDefinitions(d.definitions);
+      }
+      setHistory(d.history || []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -216,73 +149,149 @@ export default function DentalChartPage() {
     }
   };
 
-  const handleSave = async () => {
-    if (!selectedTooth || !selectedPatient) return;
+  // Save Tooth States (from modal or side panel)
+  const handleSaveToothStates = async (toothNumber, updatedStates) => {
+    if (!toothNumber || !selectedPatient) return;
     setSaving(true);
     setFeedback("");
+
+    const toothNumStr = String(toothNumber);
+    const previousStates = [...states];
+
+    // Optimistic Update: Immediately reflect new states on odontogram
+    const optimisticNewStates = [
+      ...states.filter((s) => String(s.tooth_number) !== toothNumStr),
+      ...updatedStates.map((st) => {
+        const def = definitions.find((d) => d.key === st.state_type);
+        return {
+          ...st,
+          id: st.id || `opt_${Date.now()}_${Math.random()}`,
+          patient_id: selectedPatient.id,
+          tooth_number: toothNumStr,
+          state_label: def?.label || st.state_type,
+          state_color: def?.color || "var(--primary)",
+          supports_surfaces: def?.supports_surfaces || false,
+          is_active: true,
+          created_at: new Date().toISOString(),
+        };
+      }),
+    ];
+    setStates(optimisticNewStates);
+
     try {
       const token = sessionStorage.getItem("dental_token");
-      const res = await fetch(
-        selectedEntry ? `/api/dental-chart?id=${selectedEntry.id}` : "/api/dental-chart",
-        {
-        method: selectedEntry ? "PUT" : "POST",
+      const res = await fetch("/api/dental-chart", {
+        method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          ...(selectedEntry ? {} : { patient_id: selectedPatient.id, tooth_number: selectedTooth }),
-          condition,
-          surface,
-          notes,
+          patient_id: selectedPatient.id,
+          tooth_number: toothNumStr,
+          states: updatedStates,
         }),
-        },
-      );
+      });
+
       const result = await res.json();
-      if (!res.ok) throw new Error(result.error || "Unable to save tooth condition");
-      setEntries((currentEntries) =>
-        selectedEntry
-          ? currentEntries.map((entry) => entry.id === selectedEntry.id ? result.entry : entry)
-          : [result.entry, ...currentEntries],
-      );
-      setSelectedTooth(null);
-      setCondition("decay");
-      setSurface("");
-      setNotes("");
+      if (!res.ok) throw new Error(result.error || "Unable to save tooth states");
+
+      // Replace optimistic items with server persisted states
+      setStates((current) => [
+        ...current.filter((s) => String(s.tooth_number) !== toothNumStr),
+        ...(result.states || []),
+      ]);
+      setIsEditorOpen(false);
+      const successMsg = `${getToothQuadrantLabel(toothNumber)} updated successfully.`;
+      setFeedback(successMsg);
+      toast.success(successMsg);
+
+      // Refresh history in background
+      const histRes = await fetch(`/api/dental-chart?patient_id=${selectedPatient.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const histData = await histRes.json();
+      if (histData.history) setHistory(histData.history);
     } catch (e) {
       console.error(e);
+      // Revert optimistic update
+      setStates(previousStates);
+      const errMsg = e.message || "Failed to save tooth states. Changes reverted.";
+      setFeedback(errMsg);
+      toast.error(errMsg, {
+        description: "Network error saving tooth states. Please try again.",
+        action: {
+          label: "Retry",
+          onClick: () => handleSaveToothStates(toothNumber, updatedStates),
+        },
+      });
     } finally {
       setSaving(false);
     }
   };
 
-  const deleteEntry = async (entry) => {
-    if (!entry || !selectedPatient) return;
-    if (!window.confirm(`Delete the recorded condition for tooth ${entry.display_tooth}?`)) return;
+  // Quick save from side panel: merge with existing active conditions to prevent data wipeout
+  const handleQuickSaveSidePanel = async () => {
+    if (!selectedTooth) return;
+    const def = definitions.find((d) => d.key === panelCondition);
+    const surfacesToSave = def?.supports_surfaces ? panelSurfaces : [];
 
-    setDeleting(true);
-    try {
-      const token = sessionStorage.getItem("dental_token");
-      const res = await fetch(`/api/dental-chart?id=${entry.id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("Unable to delete tooth condition");
-      await loadChart(selectedPatient.id);
-      setSelectedTooth(null);
-      setCondition("decay");
-      setSurface("");
-      setNotes("");
-      setFeedback(`Tooth ${selectedTooth} saved as ${condition.replaceAll("_", " ")}.`);
-    } catch (e) {
-      console.error(e);
-      setFeedback(e.message || "Unable to save tooth condition.");
-    } finally {
-      setDeleting(false);
+    const existing = getStatesForTooth(selectedTooth);
+    let statesToSave = [];
+
+    if (panelCondition === "healthy") {
+      statesToSave = [{ state_type: "healthy", surfaces: [], notes: panelNotes.trim() || null }];
+    } else {
+      const nonHealthy = existing.filter((s) => s.state_type !== "healthy");
+      const matchIdx = nonHealthy.findIndex((s) => s.state_type === panelCondition);
+
+      if (matchIdx !== -1) {
+        // Update existing condition preserving its database id
+        statesToSave = nonHealthy.map((s, idx) =>
+          idx === matchIdx
+            ? {
+                ...s,
+                surfaces: surfacesToSave,
+                notes: panelNotes.trim() || null,
+              }
+            : s
+        );
+      } else {
+        // Append new condition alongside other existing conditions
+        statesToSave = [
+          ...nonHealthy,
+          {
+            state_type: panelCondition,
+            surfaces: surfacesToSave,
+            notes: panelNotes.trim() || null,
+          },
+        ];
+      }
     }
+
+    await handleSaveToothStates(selectedTooth, statesToSave);
   };
 
-  const handleDelete = () => deleteEntry(selectedEntry);
+  const handleMarkToothHealthy = async (toothNumber) => {
+    if (!toothNumber || !selectedPatient) return;
+    await handleSaveToothStates(toothNumber, [
+      { state_type: "healthy", surfaces: [], notes: "Marked healthy" },
+    ]);
+  };
+
+  const selectedToothStates = selectedTooth ? getStatesForTooth(selectedTooth) : [];
+  const selectedQuadLabel = selectedTooth ? getToothQuadrantLabel(selectedTooth) : "";
+  const selectedUnivNum = selectedTooth ? getUniversalNumber(selectedTooth) : "";
+  const selectedAnatName = selectedTooth ? getAnatomicalToothName(selectedTooth) : "";
+
+  const panelDef = definitions.find((d) => d.key === panelCondition);
+  const panelSupportsSurfaces = panelDef?.supports_surfaces ?? false;
+
+  const togglePanelSurface = (code) => {
+    setPanelSurfaces((prev) =>
+      prev.includes(code) ? prev.filter((s) => s !== code) : [...prev, code]
+    );
+  };
 
   return (
     <AppLayout>
@@ -304,7 +313,7 @@ export default function DentalChartPage() {
             Dental Charting
           </h1>
           <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
-            Interactive tooth chart for clinical documentation
+            Interactive clinical odontogram with Palmer/Quadrant (TL 4), Universal (#1-32), and FDI (#11-48) support
           </p>
         </div>
 
@@ -313,7 +322,7 @@ export default function DentalChartPage() {
           style={{
             backgroundColor: "var(--bg-surface)",
             border: "1px solid var(--border-color)",
-            borderRadius: 12,
+            borderRadius: "var(--radius-lg)",
             padding: 20,
             marginBottom: 20,
           }}
@@ -368,6 +377,10 @@ export default function DentalChartPage() {
                       `${p.first_name} ${p.last_name} (${p.file_number})`,
                     );
                     setPatients([]);
+                    setSelectedTooth(null);
+                    setIsEditorOpen(false);
+                    setStates([]);
+                    setHistory([]);
                     loadChart(p.id);
                   }}
                   style={{
@@ -396,8 +409,8 @@ export default function DentalChartPage() {
         </div>
 
         {selectedPatient && (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5">
-            {/* Tooth Chart */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5">
+            {/* Tooth Chart Area */}
             <div
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -406,87 +419,165 @@ export default function DentalChartPage() {
                 padding: 24,
               }}
             >
-              <h3
-                style={{
-                  fontSize: 15,
-                  fontWeight: 600,
-                  color: "var(--text-main)",
-                  marginBottom: 20,
-                  marginTop: 0,
-                }}
-              >
-                Tooth Chart — {selectedPatient.first_name}{" "}
-                {selectedPatient.last_name}
-              </h3>
-
-              <div style={{ marginBottom: 16, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 8 }}>
-                <button
-                  onClick={() => setIsPrimary(!isPrimary)}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+                <h3
                   style={{
-                    padding: "6px 12px",
-                    borderRadius: "6px",
-                    border: "1px solid var(--border-color)",
-                    backgroundColor: "var(--bg-surface)",
-                    cursor: "pointer",
-                    fontSize: "12px",
-                    fontWeight: "600",
+                    fontSize: 15,
+                    fontWeight: 600,
                     color: "var(--text-main)",
+                    margin: 0,
                   }}
                 >
-                  {isPrimary ? "Permanent Teeth" : "Primary Teeth"}
-                </button>
+                  Tooth Chart — {selectedPatient.first_name} {selectedPatient.last_name}
+                </h3>
 
-                {/* Mobile Quadrant Zoom Tabs */}
-                <div className="flex md:hidden" style={{ gap: 4, flexWrap: "wrap", justifyContent: "center" }}>
-                  {[
-                    { id: "all", label: "Full Arch" },
-                    { id: "UR", label: "UR (Q1)" },
-                    { id: "UL", label: "UL (Q2)" },
-                    { id: "LL", label: "LL (Q3)" },
-                    { id: "LR", label: "LR (Q4)" },
-                  ].map((q) => (
+                <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                  {/* Numbering System Selector */}
+                  <div style={{ display: "flex", borderRadius: 8, border: "1px solid var(--border-color)", overflow: "hidden", backgroundColor: "var(--bg-card)" }}>
                     <button
-                      key={q.id}
                       type="button"
-                      onClick={() => setMobileQuadrant(q.id)}
+                      onClick={() => setNotation("quadrant")}
                       style={{
-                        padding: "4px 8px",
-                        borderRadius: "6px",
-                        border: mobileQuadrant === q.id ? "1px solid var(--primary)" : "1px solid var(--border-color)",
-                        backgroundColor: mobileQuadrant === q.id ? "var(--primary)" : "var(--bg-surface)",
-                        color: mobileQuadrant === q.id ? "#fff" : "var(--text-secondary)",
-                        fontSize: "11px",
+                        padding: "6px 10px",
+                        border: "none",
+                        backgroundColor: notation === "quadrant" ? "var(--primary)" : "transparent",
+                        color: notation === "quadrant" ? "#FFFFFF" : "var(--text-secondary)",
+                        fontSize: "12px",
                         fontWeight: 600,
                         cursor: "pointer",
+                        transition: "all 100ms",
+                      }}
+                      title="Palmer / Quadrant notation (e.g. TR 8, TL 4)"
+                    >
+                      Palmer
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNotation("universal")}
+                      style={{
+                        padding: "6px 10px",
+                        border: "none",
+                        borderLeft: "1px solid var(--border-color)",
+                        backgroundColor: notation === "universal" ? "var(--primary)" : "transparent",
+                        color: notation === "universal" ? "#FFFFFF" : "var(--text-secondary)",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        transition: "all 100ms",
+                      }}
+                      title="Universal numbering system (#1 - #32)"
+                    >
+                      Universal (#1-32)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNotation("fdi")}
+                      style={{
+                        padding: "6px 10px",
+                        border: "none",
+                        borderLeft: "1px solid var(--border-color)",
+                        backgroundColor: notation === "fdi" ? "var(--primary)" : "transparent",
+                        color: notation === "fdi" ? "#FFFFFF" : "var(--text-secondary)",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        transition: "all 100ms",
+                      }}
+                      title="FDI two-digit notation (#11 - #48)"
+                    >
+                      FDI
+                    </button>
+                  </div>
+
+                  {/* Primary vs Permanent Tab Selector */}
+                  <div style={{ display: "flex", borderRadius: 8, border: "1px solid var(--border-color)", overflow: "hidden", backgroundColor: "var(--bg-card)" }}>
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePrimaryMode(false)}
+                      style={{
+                        padding: "6px 14px",
+                        border: "none",
+                        backgroundColor: !isPrimary ? "var(--primary)" : "transparent",
+                        color: !isPrimary ? "#FFFFFF" : "var(--text-secondary)",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        transition: "all 100ms",
                       }}
                     >
-                      {q.label}
+                      Permanent Teeth (1-8)
                     </button>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePrimaryMode(true)}
+                      style={{
+                        padding: "6px 14px",
+                        border: "none",
+                        borderLeft: "1px solid var(--border-color)",
+                        backgroundColor: isPrimary ? "var(--primary)" : "transparent",
+                        color: isPrimary ? "#FFFFFF" : "var(--text-secondary)",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        transition: "all 100ms",
+                      }}
+                    >
+                      Primary Teeth (A-E)
+                    </button>
+                  </div>
                 </div>
+              </div>
+
+              {/* Mobile Quadrant Zoom Tabs */}
+              <div className="flex md:hidden" style={{ gap: 4, flexWrap: "wrap", justifyContent: "center", marginBottom: 16 }}>
+                {[
+                  { id: "all", label: "Full Arch" },
+                  { id: "UR", label: "UR (Q1)" },
+                  { id: "UL", label: "UL (Q2)" },
+                  { id: "LL", label: "LL (Q3)" },
+                  { id: "LR", label: "LR (Q4)" },
+                ].map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setMobileQuadrant(q.id)}
+                    style={{
+                      padding: "4px 8px",
+                      borderRadius: "6px",
+                      border: mobileQuadrant === q.id ? "1px solid var(--primary)" : "1px solid var(--border-color)",
+                      backgroundColor: mobileQuadrant === q.id ? "var(--primary)" : "var(--bg-card)",
+                      color: mobileQuadrant === q.id ? "#fff" : "var(--text-secondary)",
+                      fontSize: "11px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {q.label}
+                  </button>
+                ))}
               </div>
 
               {/* Mobile Focused Quadrant Mode */}
               {mobileQuadrant !== "all" ? (
                 <div style={{ width: "100%", padding: "14px", backgroundColor: "var(--bg-app)", borderRadius: "10px", border: "1px solid var(--border-color)", marginBottom: 16 }}>
                   <div style={{ textAlign: "center", fontSize: "13px", fontWeight: 700, color: "var(--text-main)", marginBottom: 12 }}>
-                    {mobileQuadrant === "UR" && "Upper Right Quadrant (Q1)"}
-                    {mobileQuadrant === "UL" && "Upper Left Quadrant (Q2)"}
-                    {mobileQuadrant === "LL" && "Lower Left Quadrant (Q3)"}
-                    {mobileQuadrant === "LR" && "Lower Right Quadrant (Q4)"}
+                    {mobileQuadrant === "UR" && (isPrimary ? "Upper Right Primary (TR A-E)" : "Upper Right Quadrant (TR 1-8)")}
+                    {mobileQuadrant === "UL" && (isPrimary ? "Upper Left Primary (TL A-E)" : "Upper Left Quadrant (TL 1-8)")}
+                    {mobileQuadrant === "LL" && (isPrimary ? "Lower Left Primary (BL A-E)" : "Lower Left Quadrant (BL 1-8)")}
+                    {mobileQuadrant === "LR" && (isPrimary ? "Lower Right Primary (BR A-E)" : "Lower Right Quadrant (BR 1-8)")}
                   </div>
                   <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
                     {mobileQuadrant === "UR" && currentUpper.slice(0, currentUpper.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} entries={displayEntries} onSelect={selectTooth} selected={selectedTooth} isPrimary={isPrimary} previewCondition={condition} isLarge={true} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                     {mobileQuadrant === "UL" && currentUpper.slice(currentUpper.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} entries={displayEntries} onSelect={selectTooth} selected={selectedTooth} isPrimary={isPrimary} previewCondition={condition} isLarge={true} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                     {mobileQuadrant === "LL" && currentLower.slice(currentLower.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} entries={displayEntries} onSelect={selectTooth} selected={selectedTooth} isPrimary={isPrimary} previewCondition={condition} isLarge={true} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                     {mobileQuadrant === "LR" && currentLower.slice(0, currentLower.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} entries={displayEntries} onSelect={selectTooth} selected={selectedTooth} isPrimary={isPrimary} previewCondition={condition} isLarge={true} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                   </div>
                 </div>
@@ -498,37 +589,38 @@ export default function DentalChartPage() {
                       marginBottom: 6,
                       fontSize: 11,
                       color: "var(--text-muted)",
-                      fontWeight: 500,
+                      fontWeight: 700,
                       textAlign: "center",
+                      letterSpacing: "0.5px",
                     }}
                   >
-                    UPPER JAW (Maxilla)
+                    {isPrimary ? "UPPER JAW (Maxilla) — PRIMARY TEETH" : "UPPER JAW (Maxilla) — PERMANENT TEETH"}
                   </div>
                   <div className="overflow-x-auto mobile-scroll-x max-w-full pb-2 w-full" style={{ WebkitOverflowScrolling: "touch" }}>
-                    <div style={{ display: "flex", gap: 3, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center" }}>
-                    {currentUpper.slice(0, currentUpper.length / 2).map((n) => (
-                      <ToothBox
-                        key={n}
-                        num={n}
-                        entries={displayEntries}
-                        onSelect={selectTooth}
-                        selected={selectedTooth}
-                        isPrimary={isPrimary}
-                        previewCondition={condition}
-                      />
-                    ))}
-                    <div style={{ width: 2, backgroundColor: "var(--border-color)", margin: "0 4px" }} />
-                    {currentUpper.slice(currentUpper.length / 2).map((n) => (
-                      <ToothBox
-                        key={n}
-                        num={n}
-                        entries={displayEntries}
-                        onSelect={selectTooth}
-                        selected={selectedTooth}
-                        isPrimary={isPrimary}
-                        previewCondition={condition}
-                      />
-                    ))}
+                    <div style={{ display: "flex", gap: 4, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center" }}>
+                      {currentUpper.slice(0, currentUpper.length / 2).map((n) => (
+                        <ToothBox
+                          key={n}
+                          num={n}
+                          states={getStatesForTooth(n)}
+                          onSelect={handleSelectTooth}
+                          selected={selectedTooth}
+                          isPrimary={isPrimary}
+                          notation={notation}
+                        />
+                      ))}
+                      <div style={{ width: 2, backgroundColor: "var(--border-color)", margin: "0 4px" }} />
+                      {currentUpper.slice(currentUpper.length / 2).map((n) => (
+                        <ToothBox
+                          key={n}
+                          num={n}
+                          states={getStatesForTooth(n)}
+                          onSelect={handleSelectTooth}
+                          selected={selectedTooth}
+                          isPrimary={isPrimary}
+                          notation={notation}
+                        />
+                      ))}
                     </div>
                   </div>
 
@@ -544,30 +636,30 @@ export default function DentalChartPage() {
 
                   {/* Lower Jaw */}
                   <div className="overflow-x-auto mobile-scroll-x max-w-full pb-2 w-full" style={{ WebkitOverflowScrolling: "touch" }}>
-                    <div style={{ display: "flex", gap: 3, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center" }}>
-                    {currentLower.slice(0, currentLower.length / 2).map((n) => (
-                      <ToothBox
-                        key={n}
-                        num={n}
-                        entries={displayEntries}
-                        onSelect={selectTooth}
-                        selected={selectedTooth}
-                        isPrimary={isPrimary}
-                        previewCondition={condition}
-                      />
-                    ))}
-                    <div style={{ width: 2, backgroundColor: "var(--border-color)", margin: "0 4px" }} />
-                    {currentLower.slice(currentLower.length / 2).map((n) => (
-                      <ToothBox
-                        key={n}
-                        num={n}
-                        entries={displayEntries}
-                        onSelect={selectTooth}
-                        selected={selectedTooth}
-                        isPrimary={isPrimary}
-                        previewCondition={condition}
-                      />
-                    ))}
+                    <div style={{ display: "flex", gap: 4, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center" }}>
+                      {currentLower.slice(0, currentLower.length / 2).map((n) => (
+                        <ToothBox
+                          key={n}
+                          num={n}
+                          states={getStatesForTooth(n)}
+                          onSelect={handleSelectTooth}
+                          selected={selectedTooth}
+                          isPrimary={isPrimary}
+                          notation={notation}
+                        />
+                      ))}
+                      <div style={{ width: 2, backgroundColor: "var(--border-color)", margin: "0 4px" }} />
+                      {currentLower.slice(currentLower.length / 2).map((n) => (
+                        <ToothBox
+                          key={n}
+                          num={n}
+                          states={getStatesForTooth(n)}
+                          onSelect={handleSelectTooth}
+                          selected={selectedTooth}
+                          isPrimary={isPrimary}
+                          notation={notation}
+                        />
+                      ))}
                     </div>
                   </div>
                   <div
@@ -575,11 +667,12 @@ export default function DentalChartPage() {
                       marginTop: 6,
                       fontSize: 11,
                       color: "var(--text-muted)",
-                      fontWeight: 500,
+                      fontWeight: 700,
                       textAlign: "center",
+                      letterSpacing: "0.5px",
                     }}
                   >
-                    LOWER JAW (Mandible)
+                    {isPrimary ? "LOWER JAW (Mandible) — PRIMARY TEETH" : "LOWER JAW (Mandible) — PERMANENT TEETH"}
                   </div>
                 </>
               )}
@@ -589,16 +682,17 @@ export default function DentalChartPage() {
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
-                  gap: 8,
+                  gap: 10,
                   marginTop: 24,
                   paddingTop: 16,
-                  borderTop: "1px solid var(--bg-subtle)",
+                  borderTop: "1px solid var(--border-color)",
+                  justifyContent: "center",
                 }}
               >
-                {CONDITIONS.map((c) => (
+                {definitions.map((c) => (
                   <div
                     key={c.key}
-                    style={{ display: "flex", alignItems: "center", gap: 4 }}
+                    style={{ display: "flex", alignItems: "center", gap: 5 }}
                   >
                     <div
                       style={{
@@ -608,7 +702,7 @@ export default function DentalChartPage() {
                         backgroundColor: c.color,
                       }}
                     />
-                    <span style={{ fontSize: 11, color: "var(--text-secondary)" }}>
+                    <span style={{ fontSize: 11, color: "var(--text-secondary)", fontWeight: 500 }}>
                       {c.label}
                     </span>
                   </div>
@@ -616,205 +710,248 @@ export default function DentalChartPage() {
               </div>
             </div>
 
-            {/* Side Panel */}
+            {/* Side Panel: Selected Tooth Details, Quick Form & Full Editor Button */}
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {feedback && (
-                <div style={{ padding: "10px 12px", borderRadius: 8, backgroundColor: feedback.startsWith("Unable") ? "var(--danger-bg)" : "var(--success-bg)", color: feedback.startsWith("Unable") ? "var(--danger)" : "var(--success)", fontSize: 13, fontWeight: 600 }}>
+                <div
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 8,
+                    backgroundColor: feedback.includes("Failed") || feedback.includes("Unable") ? "var(--danger-bg)" : "var(--success-bg)",
+                    color: feedback.includes("Failed") || feedback.includes("Unable") ? "var(--danger)" : "var(--success)",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
                   {feedback}
                 </div>
               )}
-              {/* Selected Tooth Info */}
-              {selectedTooth && (
+
+              {/* Selected Tooth Card */}
+              {selectedTooth ? (
                 <div
                   style={{
                     backgroundColor: "var(--bg-surface)",
                     border: "1px solid var(--border-color)",
                     borderRadius: 12,
                     padding: 18,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 14,
                   }}
                 >
-                  <h3
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 600,
-                      color: "var(--text-main)",
-                      marginBottom: 14,
-                      marginTop: 0,
-                    }}
-                  >
-                    Tooth {selectedTooth}
-                  </h3>
-                  {selectedEntry && (
-                    <div
-                      style={{
-                        backgroundColor: "var(--bg-app)",
-                        borderRadius: 8,
-                        padding: "10px 12px",
-                        marginBottom: 14,
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: "var(--text-secondary)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        Current Status
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: 18, fontWeight: 800, color: "var(--text-main)" }}>
+                          {selectedQuadLabel}
+                        </span>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 4, backgroundColor: "var(--primary-bg)", color: "var(--primary)" }}>
+                          Univ #{selectedUnivNum} • FDI #{selectedTooth}
+                        </span>
                       </div>
-                      <div
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: "var(--text-main)",
-                          marginTop: 2,
-                        }}
-                      >
-                        {selectedEntry.condition}
+                      <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
+                        {selectedAnatName}
                       </div>
-                      {selectedEntry.notes && (
-                        <div
-                          style={{
-                            fontSize: 12,
-                            color: "var(--text-secondary)",
-                            marginTop: 4,
-                          }}
-                        >
-                          {selectedEntry.notes}
-                        </div>
-                      )}
                     </div>
-                  )}
-                  <div style={{ marginBottom: 12 }}>
-                    <label
-                      style={{
-                        display: "block",
-                        fontSize: 12,
-                        fontWeight: 500,
-                        color: "var(--text-main)",
-                        marginBottom: 6,
-                      }}
-                    >
-                      Condition
-                    </label>
-                    <select
-                      value={condition}
-                      onChange={(e) => setCondition(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid var(--border-color)",
-                        borderRadius: 8,
-                        fontSize: 13,
-                        outline: "none",
-                        fontFamily: "Inter, sans-serif",
-                      }}
-                    >
-                      {CONDITIONS.map((c) => (
-                        <option key={c.key} value={c.key}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                    <ToothGraphic toothNumber={selectedTooth} states={selectedToothStates} size={42} />
                   </div>
-                  <div style={{ marginBottom: 12 }}>
-                    <label
-                      style={{
-                        display: "block",
-                        fontSize: 12,
-                        fontWeight: 500,
-                        color: "var(--text-main)",
-                        marginBottom: 6,
-                      }}
-                    >
-                      Surface
-                    </label>
-                    <input
-                      value={surface}
-                      onChange={(e) => setSurface(e.target.value)}
-                      placeholder="e.g. Mesial, Distal, Buccal"
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid var(--border-color)",
-                        borderRadius: 8,
-                        fontSize: 13,
-                        outline: "none",
-                        boxSizing: "border-box",
-                        fontFamily: "Inter, sans-serif",
-                      }}
-                    />
+
+                  {/* Active States summary */}
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 }}>
+                      Active Conditions ({selectedToothStates.length}):
+                    </div>
+                    {selectedToothStates.length === 0 ? (
+                      <div style={{ fontSize: 12, color: "var(--text-muted)", fontStyle: "italic", padding: "4px 0" }}>
+                        Healthy enamel (no condition recorded).
+                      </div>
+                    ) : (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        {selectedToothStates.map((st, i) => (
+                          <div
+                            key={st.id || i}
+                            style={{
+                              padding: "6px 8px",
+                              borderRadius: 6,
+                              backgroundColor: "var(--bg-card)",
+                              border: "1px solid var(--border-color)",
+                              fontSize: 12,
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                            }}
+                          >
+                            <div>
+                              <span style={{ fontWeight: 700, color: "var(--text-main)" }}>
+                                {st.state_label || st.state_type}
+                              </span>
+                              {st.surfaces && st.surfaces.length > 0 && (
+                                <span style={{ marginLeft: 6, color: "var(--primary)", fontWeight: 800, fontSize: 11, backgroundColor: "var(--primary-bg)", padding: "1px 5px", borderRadius: 3 }}>
+                                  [{st.surfaces.join(", ")}]
+                                </span>
+                              )}
+                              {st.notes && (
+                                <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                                  "{st.notes}"
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div style={{ marginBottom: 14 }}>
-                    <label
-                      style={{
-                        display: "block",
-                        fontSize: 12,
-                        fontWeight: 500,
-                        color: "var(--text-main)",
-                        marginBottom: 6,
-                      }}
-                    >
-                      Notes
-                    </label>
-                    <textarea
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      rows={3}
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid var(--border-color)",
-                        borderRadius: 8,
-                        fontSize: 13,
-                        outline: "none",
-                        boxSizing: "border-box",
-                        resize: "vertical",
-                        fontFamily: "Inter, sans-serif",
-                      }}
-                    />
-                  </div>
-                  <button
-                    onClick={handleSave}
-                    disabled={saving}
-                    style={{
-                      width: "100%",
-                      padding: "9px",
-                      backgroundColor: "var(--primary)",
-                      color: "var(--bg-surface)",
-                      border: "none",
-                      borderRadius: 8,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {saving ? "Saving..." : selectedEntry ? `Update Tooth ${selectedTooth}` : `Record Tooth ${selectedTooth}`}
-                  </button>
-                  {selectedEntry && (
+
+                  {/* Action Buttons: Edit Tooth States opens modal */}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <button
-                      onClick={handleDelete}
-                      disabled={deleting}
+                      type="button"
+                      onClick={() => setIsEditorOpen(true)}
                       style={{
                         width: "100%",
-                        padding: "9px",
-                        marginTop: 8,
-                        backgroundColor: "transparent",
-                        color: "var(--danger)",
-                        border: "1px solid var(--danger)",
+                        padding: "10px",
+                        backgroundColor: "var(--primary)",
+                        color: "#FFFFFF",
+                        border: "none",
                         borderRadius: 8,
                         fontSize: 13,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        boxShadow: "var(--shadow-sm)",
+                      }}
+                    >
+                      ✏️ Edit Tooth States (Full Editor)
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleMarkToothHealthy(selectedTooth)}
+                      disabled={saving}
+                      style={{
+                        width: "100%",
+                        padding: "8px",
+                        backgroundColor: "transparent",
+                        color: "var(--success)",
+                        border: "1px solid var(--success)",
+                        borderRadius: 8,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
                       }}
                     >
-                      {deleting ? "Deleting..." : "Delete Tooth Condition"}
+                      Mark Healthy / Clear Conditions
                     </button>
-                  )}
-                </div>
-              )}
+                  </div>
 
-              {!selectedTooth && (
+                  {/* Quick Side-Panel Editor for immediate fast edits */}
+                  <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-main)" }}>
+                      Quick Update for {selectedQuadLabel}
+                    </div>
+
+                    <div>
+                      <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+                        Condition
+                      </label>
+                      <select
+                        value={panelCondition}
+                        onChange={(e) => {
+                          setPanelCondition(e.target.value);
+                          const d = definitions.find((x) => x.key === e.target.value);
+                          if (!d?.supports_surfaces) setPanelSurfaces([]);
+                        }}
+                        style={{
+                          width: "100%",
+                          padding: "7px 9px",
+                          borderRadius: 6,
+                          border: "1px solid var(--border-color)",
+                          fontSize: 12,
+                          backgroundColor: "var(--bg-card)",
+                          color: "var(--text-main)",
+                        }}
+                      >
+                        {definitions.map((d) => (
+                          <option key={d.key} value={d.key}>
+                            {d.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {panelSupportsSurfaces && (
+                      <div>
+                        <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+                          Affected Surfaces
+                        </label>
+                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                          {["M", "O", "D", "B", "L"].map((surf) => {
+                            const isChecked = panelSurfaces.includes(surf);
+                            return (
+                              <button
+                                key={surf}
+                                type="button"
+                                onClick={() => togglePanelSurface(surf)}
+                                style={{
+                                  padding: "4px 8px",
+                                  borderRadius: 4,
+                                  border: isChecked ? "2px solid var(--primary)" : "1px solid var(--border-color)",
+                                  backgroundColor: isChecked ? "var(--primary-bg)" : "var(--bg-card)",
+                                  color: isChecked ? "var(--primary)" : "var(--text-main)",
+                                  fontSize: 11,
+                                  fontWeight: 800,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                {surf}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+                        Notes
+                      </label>
+                      <input
+                        value={panelNotes}
+                        onChange={(e) => setPanelNotes(e.target.value)}
+                        placeholder="e.g. Incipient caries..."
+                        style={{
+                          width: "100%",
+                          padding: "6px 8px",
+                          borderRadius: "var(--radius-sm)",
+                          border: "1px solid var(--border-color)",
+                          backgroundColor: "var(--bg-app)",
+                          color: "var(--text-main)",
+                          fontSize: 12,
+                          boxSizing: "border-box",
+                        }}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleQuickSaveSidePanel}
+                      disabled={saving}
+                      style={{
+                        padding: "7px 12px",
+                        borderRadius: 6,
+                        backgroundColor: "var(--bg-card)",
+                        color: "var(--primary)",
+                        border: "1px solid var(--primary)",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: saving ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      {saving ? "Saving..." : `Save ${panelDef?.label || "Condition"}`}
+                    </button>
+                  </div>
+                </div>
+              ) : (
                 <div
                   style={{
                     backgroundColor: "var(--bg-app)",
@@ -826,116 +963,108 @@ export default function DentalChartPage() {
                     fontSize: 13,
                   }}
                 >
-                  Click a tooth to record its condition
+                  Click any tooth to view its status and access the editor
                 </div>
               )}
 
-              {/* Chart History */}
-              {displayEntries.length > 0 && (
-                <div
-                  style={{
-                    backgroundColor: "var(--bg-surface)",
-                    border: "1px solid var(--border-color)",
-                    borderRadius: 12,
-                    padding: 16,
-                  }}
-                >
+              {/* Chart Audit History */}
+              <div
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  border: "1px solid var(--border-color)",
+                  borderRadius: 12,
+                  padding: 16,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <h3
                     style={{
                       fontSize: 14,
-                      fontWeight: 600,
+                      fontWeight: 700,
                       color: "var(--text-main)",
-                      marginBottom: 12,
-                      marginTop: 0,
+                      margin: 0,
                     }}
                   >
-                    Chart History
+                    Clinical Audit History
                   </h3>
-                  <div style={{ maxHeight: 300, overflowY: "auto" }}>
-                    {displayEntries.map((e) => {
-                      const cond = CONDITIONS.find(
-                        (c) => c.key === e.condition,
-                      );
-                      return (
-                          <div
-                            onClick={() => selectTooth(e.display_tooth)}
-                            key={e.id}
-                            style={{
-                            padding: "8px 0",
-                            borderBottom: "1px solid var(--bg-subtle)",
-                              display: "flex",
-                              alignItems: "flex-start",
-                              gap: 8,
-                              cursor: "pointer",
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: "50%",
-                              backgroundColor: cond?.color || "var(--text-secondary)",
-                              marginTop: 5,
-                              flexShrink: 0,
-                            }}
-                          />
-                          <div style={{ flex: 1 }}>
-                            <div
-                              style={{
-                                fontSize: 12,
-                                fontWeight: 600,
-                                color: "var(--text-main)",
-                              }}
-                            >
-                              {getToothLabel(e.display_tooth)} — {e.condition}
-                            </div>
-                            {e.notes && (
-                              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                                {e.notes}
-                              </div>
-                            )}
-                            <div
-                              style={{
-                                fontSize: 10,
-                                color: "#D1D5DB",
-                                marginTop: 2,
-                              }}
-                            >
-                              {new Date(e.recorded_at).toLocaleDateString("en")}
-                            </div>
-                          </div>
-                          <div style={{ display: "flex", gap: 6 }}>
-                            <button
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                selectTooth(e.display_tooth);
-                              }}
-                              style={{ background: "transparent", border: "none", color: "var(--primary)", cursor: "pointer", fontSize: 11, fontWeight: 600, padding: 0 }}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                deleteEntry(e);
-                              }}
-                              disabled={deleting}
-                              style={{ background: "transparent", border: "none", color: "var(--danger)", cursor: deleting ? "not-allowed" : "pointer", fontSize: 11, fontWeight: 600, padding: 0, opacity: deleting ? 0.6 : 1 }}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                    {displayEntries.length === 0 && (
-                      <div style={{ color: "var(--text-secondary)", textAlign: "center", padding: "16px 0", fontSize: 13 }}>
-                        No {isPrimary ? "primary" : "permanent"} teeth entries yet.
-                      </div>
-                    )}
-                  </div>
+                  <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>
+                    {history.length} events
+                  </span>
                 </div>
-              )}
+
+                <div style={{ maxHeight: 320, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
+                  {history.map((h) => {
+                    const toothNum = h.tooth_number;
+                    const quad = getToothQuadrantLabel(toothNum);
+                    const stType = h.new_state?.state_type || h.previous_state?.state_type || "state";
+                    const surfaces = h.new_state?.surfaces || h.previous_state?.surfaces || [];
+                    const action = h.action || "UPDATE";
+                    const actionColor = action === "CREATE" ? "var(--success)" : action === "DELETE" ? "var(--danger)" : "var(--primary)";
+
+                    return (
+                      <div
+                        key={h.id}
+                        onClick={() => handleSelectTooth(parseInt(toothNum, 10) || toothNum)}
+                        style={{
+                          padding: "8px 10px",
+                          borderRadius: 8,
+                          backgroundColor: "var(--bg-card, #FFFFFF)",
+                          border: "1px solid var(--border-color)",
+                          cursor: "pointer",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 2,
+                          transition: "background 100ms",
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ fontSize: 12, fontWeight: 800, color: "var(--text-main)" }}>
+                            {quad}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              color: actionColor,
+                              backgroundColor: action === "CREATE" ? "var(--success-bg)" : action === "DELETE" ? "var(--danger-bg)" : "var(--primary-bg)",
+                              padding: "1px 6px",
+                              borderRadius: 4,
+                            }}
+                          >
+                            {action}
+                          </span>
+                        </div>
+
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                          <span style={{ fontWeight: 600 }}>{h.state_label || stType}</span>
+                          {surfaces.length > 0 && (
+                            <span style={{ marginLeft: 4, color: "var(--primary)", fontWeight: 700 }}>
+                              [{surfaces.join(", ")}]
+                            </span>
+                          )}
+                        </div>
+
+                        {h.new_state?.notes && (
+                          <div style={{ fontSize: 11, color: "var(--text-muted)", fontStyle: "italic" }}>
+                            "{h.new_state.notes}"
+                          </div>
+                        )}
+
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--text-muted)", marginTop: 2 }}>
+                          <span>{h.changed_by_name || "Dentist"}</span>
+                          <span>{new Date(h.changed_at).toLocaleDateString("en", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {history.length === 0 && (
+                    <div style={{ color: "var(--text-secondary)", textAlign: "center", padding: "16px 0", fontSize: 13 }}>
+                      No dental chart history recorded yet.
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -964,10 +1093,22 @@ export default function DentalChartPage() {
               Select a Patient
             </h3>
             <p style={{ color: "var(--text-muted)", fontSize: 14 }}>
-              Search for a patient above to start charting
+              Search for a patient above to open their dental chart
             </p>
           </div>
         )}
+
+        {/* Tooth State Editor Modal - ONLY opens when dentist clicks "Edit Tooth States" */}
+        <ToothStateEditorModal
+          isOpen={isEditorOpen}
+          onClose={() => setIsEditorOpen(false)}
+          toothNumber={selectedTooth}
+          patient={selectedPatient}
+          initialStates={selectedToothStates}
+          definitions={definitions}
+          onSave={handleSaveToothStates}
+          saving={saving}
+        />
       </div>
     </AppLayout>
   );

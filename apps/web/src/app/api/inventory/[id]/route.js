@@ -9,7 +9,11 @@ export async function PUT(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "edit_inventory");
   if (denied) return denied;
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid inventory item ID" }, { status: 400 });
+  }
+  const id = numericId;
   const old = await sql`SELECT * FROM dental_inventory_items WHERE id = ${id}`;
   if (!old.length)
     return Response.json({ error: "Not found" }, { status: 404 });
@@ -83,7 +87,11 @@ export async function DELETE(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "edit_inventory");
   if (denied) return denied;
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid inventory item ID" }, { status: 400 });
+  }
+  const id = numericId;
   await sql`UPDATE dental_inventory_items SET is_active = false, updated_at = NOW() WHERE id = ${id}`;
   await logAudit(
     user.id,
@@ -101,7 +109,11 @@ export async function GET(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, "view_inventory");
   if (denied) return denied;
-  const { id } = params;
+  const numericId = parseInt(params.id, 10);
+  if (isNaN(numericId) || numericId <= 0) {
+    return Response.json({ error: "Invalid inventory item ID" }, { status: 400 });
+  }
+  const id = numericId;
   const item =
     await sql`SELECT i.*, c.name as category_name FROM dental_inventory_items i LEFT JOIN dental_inventory_categories c ON i.category_id = c.id WHERE i.id = ${id}`;
   if (!item.length)

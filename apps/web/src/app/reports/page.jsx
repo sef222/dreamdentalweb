@@ -7,21 +7,14 @@ import { useCurrency } from "@/utils/currency";
 import { useLanguage } from "@/utils/useLanguage";
 import { useTime } from "@/utils/useTime";
 import {
-  BarChart,
-  Bar,
+  ResponsiveContainer,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  LineChart,
-  Line,
 } from "recharts";
-
-const COLORS = ["var(--primary)", "var(--success)", "var(--warning)", "var(--danger)", "#8B5CF6"];
 
 export default function ReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams();

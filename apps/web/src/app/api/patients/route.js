@@ -24,7 +24,7 @@ export async function GET(request) {
         SELECT p.*, 
           (SELECT phone FROM dental_patient_phones WHERE patient_id = p.id AND is_primary = true LIMIT 1) as primary_phone,
           (SELECT COUNT(*) FROM dental_appointments WHERE patient_id = p.id) as appointment_count,
-          COALESCE((SELECT SUM(CASE WHEN i.status IN ('paid', 'cancelled') THEN 0 ELSE GREATEST(0, i.total - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0)) END) FROM dental_invoices i WHERE i.patient_id = p.id), 0) as total_outstanding
+          GREATEST(0, COALESCE((SELECT SUM(CASE WHEN i.status IN ('paid', 'cancelled') THEN 0 ELSE GREATEST(0, i.total - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0)) END) FROM dental_invoices i WHERE i.patient_id = p.id), 0) - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.patient_id = p.id AND dp.invoice_id IS NULL), 0)) as total_outstanding
          FROM dental_patients p
          WHERE p.is_active = true AND (
            LOWER(p.first_name || ' ' || p.last_name) LIKE LOWER(${s})
@@ -49,7 +49,7 @@ export async function GET(request) {
         SELECT p.*, 
           (SELECT phone FROM dental_patient_phones WHERE patient_id = p.id AND is_primary = true LIMIT 1) as primary_phone,
           (SELECT COUNT(*) FROM dental_appointments WHERE patient_id = p.id) as appointment_count,
-          COALESCE((SELECT SUM(CASE WHEN i.status IN ('paid', 'cancelled') THEN 0 ELSE GREATEST(0, i.total - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0)) END) FROM dental_invoices i WHERE i.patient_id = p.id), 0) as total_outstanding
+          GREATEST(0, COALESCE((SELECT SUM(CASE WHEN i.status IN ('paid', 'cancelled') THEN 0 ELSE GREATEST(0, i.total - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0)) END) FROM dental_invoices i WHERE i.patient_id = p.id), 0) - COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.patient_id = p.id AND dp.invoice_id IS NULL), 0)) as total_outstanding
          FROM dental_patients p WHERE p.is_active = true
          ORDER BY p.updated_at DESC LIMIT ${limit} OFFSET ${offset}
       `;

@@ -262,14 +262,38 @@ ALTER TABLE dental_treatment_plan_items
   ADD COLUMN IF NOT EXISTS bundle_discount_type TEXT,
   ADD COLUMN IF NOT EXISTS manual_price_override BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS pricing_rule_id TEXT,
-  ADD COLUMN IF NOT EXISTS pricing_rule_name TEXT;
+  ADD COLUMN IF NOT EXISTS pricing_rule_name TEXT,
+  ADD COLUMN IF NOT EXISTS description TEXT,
+  ADD COLUMN IF NOT EXISTS quantity NUMERIC(10,2) NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS total_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'planned';
+
+ALTER TABLE dental_treatment_plans
+  ADD COLUMN IF NOT EXISTS discount NUMERIC(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS discount_type TEXT NOT NULL DEFAULT 'fixed',
+  ADD COLUMN IF NOT EXISTS total_cost NUMERIC(12,2) NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS dental_treatment_plan_history (
+  id SERIAL PRIMARY KEY,
+  plan_id INTEGER NOT NULL REFERENCES dental_treatment_plans(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES dental_users(id),
+  user_name TEXT,
+  change_type TEXT NOT NULL,
+  description TEXT NOT NULL,
+  details JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_dental_treatment_plan_history_plan_id
+  ON dental_treatment_plan_history (plan_id);
 
 CREATE TABLE IF NOT EXISTS dental_invoices (
   id SERIAL PRIMARY KEY,
   invoice_number TEXT NOT NULL UNIQUE,
   patient_id INTEGER NOT NULL REFERENCES dental_patients(id),
   appointment_id INTEGER REFERENCES dental_appointments(id),
-  treatment_plan_id INTEGER REFERENCES dental_treatment_plans(id),
+  treatment_plan_id INTEGER REFERENCES dental_treatment_plans(id) ON DELETE SET NULL,
   subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
   discount NUMERIC(12,2) NOT NULL DEFAULT 0,
   discount_type TEXT NOT NULL DEFAULT 'fixed',
@@ -927,4 +951,76 @@ CREATE INDEX IF NOT EXISTS idx_dental_payments_invoice_amount ON dental_payments
 CREATE INDEX IF NOT EXISTS idx_dental_payments_patient_created ON dental_payments (patient_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_dental_audit_logs_user_created ON dental_audit_logs (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_dental_audit_logs_entity_lookup ON dental_audit_logs (entity_type, entity_id, created_at DESC);
+
+-- Dental Chart Normalized Relational Schema
+CREATE TABLE IF NOT EXISTS dental_charts (
+  id SERIAL PRIMARY KEY,
+  patient_id INTEGER NOT NULL UNIQUE REFERENCES dental_patients(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'active',
+  notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS dental_chart_teeth (
+  id SERIAL PRIMARY KEY,
+  chart_id INTEGER NOT NULL REFERENCES dental_charts(id) ON DELETE CASCADE,
+  patient_id INTEGER NOT NULL REFERENCES dental_patients(id) ON DELETE CASCADE,
+  tooth_number TEXT NOT NULL,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT dental_chart_teeth_chart_tooth_unique UNIQUE (chart_id, tooth_number)
+);
+
+CREATE TABLE IF NOT EXISTS dental_tooth_state_definitions (
+  id SERIAL PRIMARY KEY,
+  key TEXT NOT NULL UNIQUE,
+  label TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'condition',
+  color TEXT NOT NULL,
+  supports_surfaces BOOLEAN NOT NULL DEFAULT false,
+  visual_marker TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS dental_tooth_states (
+  id SERIAL PRIMARY KEY,
+  tooth_id INTEGER NOT NULL REFERENCES dental_chart_teeth(id) ON DELETE CASCADE,
+  chart_id INTEGER NOT NULL REFERENCES dental_charts(id) ON DELETE CASCADE,
+  patient_id INTEGER NOT NULL REFERENCES dental_patients(id) ON DELETE CASCADE,
+  tooth_number TEXT NOT NULL,
+  state_type TEXT NOT NULL,
+  surfaces TEXT[] NOT NULL DEFAULT '{}',
+  severity TEXT,
+  notes TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_by INTEGER REFERENCES dental_users(id),
+  updated_by INTEGER REFERENCES dental_users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_dental_tooth_states_patient ON dental_tooth_states(patient_id);
+CREATE INDEX IF NOT EXISTS idx_dental_tooth_states_chart_tooth ON dental_tooth_states(chart_id, tooth_number);
+
+CREATE TABLE IF NOT EXISTS dental_tooth_state_history (
+  id SERIAL PRIMARY KEY,
+  state_id INTEGER REFERENCES dental_tooth_states(id) ON DELETE SET NULL,
+  tooth_id INTEGER NOT NULL REFERENCES dental_chart_teeth(id) ON DELETE CASCADE,
+  chart_id INTEGER NOT NULL REFERENCES dental_charts(id) ON DELETE CASCADE,
+  patient_id INTEGER NOT NULL REFERENCES dental_patients(id) ON DELETE CASCADE,
+  tooth_number TEXT NOT NULL,
+  action TEXT NOT NULL,
+  previous_state JSONB,
+  new_state JSONB,
+  changed_by INTEGER REFERENCES dental_users(id),
+  changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  change_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_dental_tooth_state_history_patient ON dental_tooth_state_history(patient_id);
+
 

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import AppLayout from "@/components/AppLayout";
 import { Card, Badge, Button, Input, Select } from "@/components/ui";
 import { invalidateCache } from "@/utils/cache";
@@ -20,6 +21,7 @@ const STATUS_COLORS = {
 };
 
 export default function PatientPage({ params }) {
+  const navigate = useNavigate();
   const { id } = params;
   const { formatDate, formatTime, formatDateTime } = useTime();
   const [data, setData] = useState(null);
@@ -163,7 +165,7 @@ export default function PatientPage({ params }) {
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(result.error || "Failed to delete patient");
-      window.location.href = "/patients";
+      navigate("/patients");
     } catch (e) {
       setError(e.message || "Failed to delete patient");
       setDeleting(false);
@@ -227,11 +229,23 @@ export default function PatientPage({ params }) {
     timeline,
     appointments,
     chart_entries,
+    tooth_states,
   } = data;
 
-  // Build tooth states from chart_entries
+  // Build tooth states from tooth_states (modern) or chart_entries (fallback)
   const toothStates = {};
-  if (chart_entries) {
+  if (tooth_states && tooth_states.length > 0) {
+    tooth_states.forEach(state => {
+      if (state.tooth_number) {
+        const n = parseInt(state.tooth_number, 10);
+        const perm = toPermanentEquivalent(n);
+        const prim = toPrimaryEquivalent(n);
+        if (perm) toothStates[perm] = state.state_type;
+        if (prim) toothStates[prim] = state.state_type;
+        toothStates[n] = state.state_type;
+      }
+    });
+  } else if (chart_entries) {
     // Sort so newest overwrites older
     [...chart_entries].sort((a, b) => new Date(a.recorded_at) - new Date(b.recorded_at)).forEach(entry => {
       if (entry.tooth_number) {
@@ -275,10 +289,10 @@ export default function PatientPage({ params }) {
             </div>
             
             <div className="hide-below-598 grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => window.location.href='/appointments/'}>+ Appointment</Button>
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => window.location.href='/treatment-plans/'}>+ Treatment Plan</Button>
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => window.location.href='/labs/'}>+ Lab Order</Button>
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => window.location.href='/financial/'}>+ Invoice</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/appointments?patient_id=${id}&new=true`)}>+ Appointment</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/treatment-plans?patient_id=${id}&new=true`)}>+ Treatment Plan</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/labs?patient_id=${id}&new=true`)}>+ Lab Order</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/financial?patient_id=${id}&new=true`)}>+ Invoice</Button>
             </div>
           </div>
 
@@ -440,7 +454,7 @@ export default function PatientPage({ params }) {
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
                 <h2 style={{ fontSize: 20, margin: 0 }}>Dental Chart</h2>
-                <Button onClick={() => window.location.href = `/dental-chart?patient_id=${id}`}>Open Full Charting Tool</Button>
+                <Button onClick={() => navigate(`/dental-chart?patient_id=${id}`)}>Open Full Charting Tool</Button>
               </div>
               <Card style={{ padding: 32, textAlign: "center" }}>
                 <div style={{ marginBottom: 16 }}>
