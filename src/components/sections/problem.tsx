@@ -26,7 +26,7 @@ export function ProblemSection() {
 
   const unifiedPoints = [
     "A single source of truth for every patient profile, note, and medical alert",
-    "Live chairside dental charting directly linked to procedures and fee schedules",
+    "Live chairside dental charting (FDI, Palmer & Universal) directly linked to procedures and fee schedules",
     "High-resolution radiograph viewing inside the clinical charting workflow",
     "Automated invoicing, split payments, and clinician revenue tracking",
   ];

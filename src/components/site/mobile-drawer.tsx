@@ -23,7 +23,7 @@ const drawerItems = [
   {
     href: "/#chairside",
     title: "Dental Chart",
-    subtitle: "Purpose-built for chairside dentistry",
+    subtitle: "FDI, Palmer & Universal chairside charting",
     number: "03",
   },
   {
@@ -324,7 +324,7 @@ export function MobileDrawer({ onClose, onRequestDemo, rootRef }: MobileDrawerPr
             }}
           >
             <span style={{ fontSize: "12px", color: "#5F696B" }}>
-              hello@dreamdental.eg
+              Cairo, Egypt
             </span>
             <span
               style={{

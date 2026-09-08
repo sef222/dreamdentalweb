@@ -29,6 +29,11 @@ export const metadata: Metadata = {
     "dental EHR",
     "dental charting",
     "odontogram",
+    "FDI tooth notation",
+    "Palmer dental notation",
+    "Universal numbering system",
+    "primary tooth charting",
+    "pediatric odontogram",
     "x-ray viewer",
     "dental clinic OS",
   ],
@@ -77,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "applicationCategory": "HealthCareApplication",
               "operatingSystem": "Web",
               "description":
-                "All-in-one dental clinic management software bringing patient profiles, appointments, dental charting, imaging, and finances into one workspace.",
+                "All-in-one dental clinic management software bringing patient profiles, appointments, multi-system dental charting (FDI, Palmer, Universal with primary counterparts), imaging, and finances into one workspace.",
             }),
           }}
         />
