@@ -49,7 +49,12 @@ export function ToothBox({
     ? [{ state_type: effectiveState, surfaces: [] }]
     : [];
 
-  const activeSelected = isSelected !== undefined ? isSelected : selected;
+  const activeSelected =
+    isSelected !== undefined
+      ? Boolean(isSelected)
+      : typeof selected === "boolean"
+      ? selected
+      : selected != null && (selected === num || selected === String(num));
   const topState = statesList[0];
 
   const matchedCond = topState
@@ -103,13 +108,11 @@ export function ToothBox({
       style={{
         width: isLarge ? "clamp(36px, 9vw, 52px)" : "clamp(24px, 5.5vw, 38px)",
         height: isLarge ? "clamp(48px, 11.5vw, 64px)" : "clamp(34px, 7.2vw, 48px)",
-        border: `2px solid ${
-          activeSelected
-            ? "var(--primary)"
-            : condColor
-            ? condColor
-            : "var(--border-color)"
-        }`,
+        border: activeSelected
+          ? "2px solid var(--primary)"
+          : condColor
+          ? `1px solid ${condColor}`
+          : "1px solid var(--border-color)",
         borderRadius: 6,
         display: "flex",
         flexDirection: "column",
@@ -122,7 +125,10 @@ export function ToothBox({
           : isHovered && interactive
           ? "var(--bg-app)"
           : "var(--bg-surface)",
-        boxShadow: activeSelected ? "0 0 0 2px var(--primary)" : "none",
+        boxShadow: activeSelected
+          ? "0 0 0 2px var(--primary), 0 2px 6px rgba(47, 111, 106, 0.25)"
+          : "none",
+        zIndex: activeSelected ? 2 : 1,
         transition: "all 100ms",
         flexShrink: 0,
         position: "relative",
@@ -145,7 +151,7 @@ export function ToothBox({
         style={{
           fontSize: isLarge ? "clamp(11px, 2.8vw, 13px)" : "clamp(9px, 2.2vw, 11px)",
           fontWeight: 800,
-          color: "var(--text-main)",
+          color: activeSelected ? "var(--primary)" : "var(--text-main)",
           position: "relative",
           zIndex: 1,
           letterSpacing: "-0.3px",
@@ -166,7 +172,7 @@ export function ToothBox({
           zIndex: 1,
         }}
       >
-        <ToothGraphic toothNumber={num} states={statesList} size="100%" />
+        <ToothGraphic toothNumber={num} states={statesList} size="100%" isSelected={activeSelected} />
       </div>
     </div>
   );

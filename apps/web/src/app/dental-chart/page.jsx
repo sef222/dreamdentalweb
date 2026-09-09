@@ -568,16 +568,16 @@ export default function DentalChartPage() {
                   </div>
                   <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
                     {mobileQuadrant === "UR" && currentUpper.slice(0, currentUpper.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth === n} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                     {mobileQuadrant === "UL" && currentUpper.slice(currentUpper.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth === n} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                     {mobileQuadrant === "LL" && currentLower.slice(currentLower.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth === n} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                     {mobileQuadrant === "LR" && currentLower.slice(0, currentLower.length / 2).map((n) => (
-                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth} isPrimary={isPrimary} isLarge={true} notation={notation} />
+                      <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth === n} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
                   </div>
                 </div>
@@ -604,7 +604,7 @@ export default function DentalChartPage() {
                           num={n}
                           states={getStatesForTooth(n)}
                           onSelect={handleSelectTooth}
-                          selected={selectedTooth}
+                          selected={selectedTooth === n}
                           isPrimary={isPrimary}
                           notation={notation}
                         />
@@ -616,7 +616,7 @@ export default function DentalChartPage() {
                           num={n}
                           states={getStatesForTooth(n)}
                           onSelect={handleSelectTooth}
-                          selected={selectedTooth}
+                          selected={selectedTooth === n}
                           isPrimary={isPrimary}
                           notation={notation}
                         />
@@ -643,7 +643,7 @@ export default function DentalChartPage() {
                           num={n}
                           states={getStatesForTooth(n)}
                           onSelect={handleSelectTooth}
-                          selected={selectedTooth}
+                          selected={selectedTooth === n}
                           isPrimary={isPrimary}
                           notation={notation}
                         />
@@ -655,7 +655,7 @@ export default function DentalChartPage() {
                           num={n}
                           states={getStatesForTooth(n)}
                           onSelect={handleSelectTooth}
-                          selected={selectedTooth}
+                          selected={selectedTooth === n}
                           isPrimary={isPrimary}
                           notation={notation}
                         />

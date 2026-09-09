@@ -25,6 +25,7 @@ export function ToothGraphic({
   activeStateType = null,
   className = "",
   style = {},
+  isSelected = false,
 }) {
   // Normalize states array: can accept array of state objects or legacy single state string
   const normalizedStates = Array.isArray(states)
@@ -145,16 +146,22 @@ export function ToothGraphic({
           cy="50"
           r="47"
           fill="var(--bg-surface, #ECE9E2)"
-          stroke={hasCrown ? "#8B5CF6" : "var(--border-color, rgba(24, 37, 43, 0.16))"}
-          strokeWidth={hasCrown ? 5 : 2}
+          stroke={
+            hasCrown
+              ? "#8B5CF6"
+              : isSelected
+              ? "var(--primary, #2F6F6A)"
+              : "var(--border-color, rgba(24, 37, 43, 0.16))"
+          }
+          strokeWidth={hasCrown ? 5 : isSelected ? 2.5 : 1}
         />
 
         {/* 1. TOP SURFACE: Buccal (B) */}
         <path
           d="M 17 21 C 26 10, 74 10, 83 21 L 68 32 L 32 32 Z"
           fill={getSurfaceFill("B")}
-          stroke="var(--border-color, rgba(24, 37, 43, 0.2))"
-          strokeWidth="1.5"
+          stroke="var(--border-color, rgba(24, 37, 43, 0.16))"
+          strokeWidth="1"
           onClick={(e) => handleSurface("B", e)}
           style={{ transition: "fill 120ms ease" }}
         />
@@ -163,8 +170,8 @@ export function ToothGraphic({
         <path
           d="M 17 79 C 26 90, 74 90, 83 79 L 68 68 L 32 68 Z"
           fill={getSurfaceFill("L")}
-          stroke="var(--border-color, rgba(24, 37, 43, 0.2))"
-          strokeWidth="1.5"
+          stroke="var(--border-color, rgba(24, 37, 43, 0.16))"
+          strokeWidth="1"
           onClick={(e) => handleSurface("L", e)}
           style={{ transition: "fill 120ms ease" }}
         />
@@ -173,8 +180,8 @@ export function ToothGraphic({
         <path
           d="M 21 17 C 10 26, 10 74, 21 83 L 32 68 L 32 32 Z"
           fill={getSurfaceFill(leftSurface)}
-          stroke="var(--border-color, rgba(24, 37, 43, 0.2))"
-          strokeWidth="1.5"
+          stroke="var(--border-color, rgba(24, 37, 43, 0.16))"
+          strokeWidth="1"
           onClick={(e) => handleSurface(leftSurface, e)}
           style={{ transition: "fill 120ms ease" }}
         />
@@ -183,8 +190,8 @@ export function ToothGraphic({
         <path
           d="M 79 17 C 90 26, 90 74, 79 83 L 68 68 L 68 32 Z"
           fill={getSurfaceFill(rightSurface)}
-          stroke="var(--border-color, rgba(24, 37, 43, 0.2))"
-          strokeWidth="1.5"
+          stroke="var(--border-color, rgba(24, 37, 43, 0.16))"
+          strokeWidth="1"
           onClick={(e) => handleSurface(rightSurface, e)}
           style={{ transition: "fill 120ms ease" }}
         />
@@ -197,8 +204,8 @@ export function ToothGraphic({
           height={centerBox.size}
           rx={centerBox.r}
           fill={getSurfaceFill("O")}
-          stroke="var(--border-color, rgba(24, 37, 43, 0.2))"
-          strokeWidth="1.5"
+          stroke="var(--border-color, rgba(24, 37, 43, 0.16))"
+          strokeWidth="1"
           onClick={(e) => handleSurface("O", e)}
           style={{ transition: "fill 120ms ease" }}
         />
