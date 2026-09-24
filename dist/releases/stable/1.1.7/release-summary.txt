@@ -1,0 +1,39 @@
+================================================================================
+DREAMDENTAL RELEASE SUMMARY - v1.1.7
+================================================================================
+Prepared At:        2026-09-24 12:55:03 UTC
+Channel:            stable
+Target Version:     1.1.7
+Package File:       DreamDental-v1.1.7.zip
+Package Size:       229.1 MB (240,260,068 bytes)
+File Count:         229 files
+SHA-256 Digest:     09c6f7ca4265e15e0ecfdbba2d1064882cdb7c8fc152b93a202ac3cad6631c08
+Download Asset URL: https://github.com/sef222/dreamdental-releases-ota/releases/download/v1.1.7/DreamDental-v1.1.7.zip
+
+--------------------------------------------------------------------------------
+AUTOMATED QUALITY GATES
+--------------------------------------------------------------------------------
+Automated Tests:    PASS
+Typecheck & Lints:  PASS
+Web Compilation:    PASS
+Native Compilation: PASS
+Security Audit:     PASS (0 protected files)
+
+--------------------------------------------------------------------------------
+OUTPUT FILES FOR GITHUB PUBLICATION
+--------------------------------------------------------------------------------
+1. Release ZIP:     C:\Users\seifs\Downloads\anything\dist\releases\stable\1.1.7\DreamDental-v1.1.7.zip
+2. Manifest:        C:\Users\seifs\Downloads\anything\dist\releases\stable\1.1.7\1.1.7.json
+3. Channel Index:   C:\Users\seifs\Downloads\anything\dist\releases\stable\1.1.7\latest.json
+
+--------------------------------------------------------------------------------
+MANUAL GITHUB PUBLISHING STEPS
+--------------------------------------------------------------------------------
+1. Open public repository: https://github.com/sef222/dreamdental-releases-ota
+2. Create a new release with tag: v1.1.7
+3. Attach asset: DreamDental-v1.1.7.zip
+4. Publish the GitHub release.
+5. Commit generated '1.1.7.json' to 'stable/1.1.7.json' in the repo.
+6. Commit generated 'latest.json' to 'stable/latest.json' in the repo.
+7. Push the commit to 'main' branch.
+================================================================================

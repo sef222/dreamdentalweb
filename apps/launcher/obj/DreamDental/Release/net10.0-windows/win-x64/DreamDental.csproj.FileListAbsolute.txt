@@ -281,3 +281,4 @@ C:\Users\seifs\Downloads\anything\apps\launcher\obj\DreamDental\Release\net10.0-
 C:\Users\seifs\Downloads\anything\apps\launcher\obj\DreamDental\Release\net10.0-windows\win-x64\DreamDental.pdb
 C:\Users\seifs\Downloads\anything\apps\launcher\obj\DreamDental\Release\net10.0-windows\win-x64\DreamDental.genruntimeconfig.cache
 C:\Users\seifs\Downloads\anything\apps\launcher\obj\DreamDental\Release\net10.0-windows\win-x64\ref\DreamDental.dll
+C:\Users\seifs\Downloads\anything\apps\launcher\obj\DreamDental\Release\net10.0-windows\win-x64\DreamDental.sourcelink.json

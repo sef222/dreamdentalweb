@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DreamDentalUpdater")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7f649b8435e487e9b5e1b2929b32dd20db4337f3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4964b3b8573618575cd562ad56d5d4e2b92fac8c")]
 [assembly: System.Reflection.AssemblyProductAttribute("DreamDentalUpdater")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DreamDentalUpdater")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
