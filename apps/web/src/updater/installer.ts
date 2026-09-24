@@ -1,0 +1,258 @@
+import {
+  existsSync,
+  mkdirSync,
+  cpSync,
+  rmSync,
+  readdirSync,
+  statSync,
+  unlinkSync,
+} from 'node:fs';
+import path from 'node:path';
+import { execFileSync, spawn } from 'node:child_process';
+
+export const PROTECTED_PATH_PATTERNS = [
+  /DreamDentalData/i,
+  /database\.json/i,
+  /\.env($|\.)/i,
+  /license\.txt/i,
+  /license_cache\.json/i,
+  /Patients/i,
+  /xrays/i,
+];
+
+export function isProtectedPath(targetPath: string): boolean {
+  const normalized = targetPath.replace(/\\/g, '/');
+  return PROTECTED_PATH_PATTERNS.some((pattern) => pattern.test(normalized));
+}
+
+export function validateZipEntryPath(entryPath: string, baseDir?: string): { valid: boolean; reason?: string } {
+  const normalized = entryPath.replace(/\\/g, '/');
+
+  if (normalized.startsWith('/') || /^[a-zA-Z]:/.test(normalized)) {
+    return { valid: false, reason: 'Entry path cannot be absolute.' };
+  }
+
+  const segments = normalized.split('/');
+  if (segments.some((seg) => seg === '..')) {
+    return { valid: false, reason: 'Entry path cannot contain ".." directory traversal.' };
+  }
+
+  if (baseDir) {
+    const fullDest = path.resolve(baseDir);
+    const destWithSep = fullDest.endsWith(path.sep) ? fullDest : fullDest + path.sep;
+    const resolvedTarget = path.resolve(baseDir, normalized);
+    if (!resolvedTarget.startsWith(destWithSep) && resolvedTarget !== fullDest) {
+      return { valid: false, reason: 'Entry path escapes destination directory.' };
+    }
+  }
+
+  if (isProtectedPath(normalized)) {
+    return { valid: false, reason: `Entry path "${normalized}" matches protected data pattern.` };
+  }
+
+  return { valid: true };
+}
+
+export interface BackupOptions {
+  sourceDir: string;
+  backupDir: string;
+}
+
+export function createApplicationBackup(options: BackupOptions): string {
+  const { sourceDir, backupDir } = options;
+
+  if (!existsSync(sourceDir)) {
+    throw new Error(`Source directory does not exist: ${sourceDir}`);
+  }
+
+  if (existsSync(backupDir)) {
+    rmSync(backupDir, { recursive: true, force: true });
+  }
+  mkdirSync(backupDir, { recursive: true });
+
+  function copyRecursive(src: string, dest: string, rel: string = '') {
+    const entries = readdirSync(src);
+    for (const entry of entries) {
+      const relPath = path.join(rel, entry);
+      if (isProtectedPath(relPath)) {
+        // Skip protected data from backup (it remains untouched in sourceDir)
+        continue;
+      }
+
+      const srcEntry = path.join(src, entry);
+      const destEntry = path.join(dest, entry);
+      const stat = statSync(srcEntry);
+
+      if (stat.isDirectory()) {
+        mkdirSync(destEntry, { recursive: true });
+        copyRecursive(srcEntry, destEntry, relPath);
+      } else if (stat.isFile()) {
+        cpSync(srcEntry, destEntry, { force: true });
+      }
+    }
+  }
+
+  copyRecursive(sourceDir, backupDir);
+  return backupDir;
+}
+
+export function restoreApplicationBackup(options: BackupOptions): void {
+  const { sourceDir, backupDir } = options;
+
+  if (!existsSync(backupDir)) {
+    throw new Error(`Backup directory does not exist: ${backupDir}`);
+  }
+
+  function restoreRecursive(src: string, dest: string, rel: string = '') {
+    const entries = readdirSync(src);
+    for (const entry of entries) {
+      const relPath = path.join(rel, entry);
+      if (isProtectedPath(relPath)) {
+        // Never overwrite protected files during rollback
+        continue;
+      }
+
+      const srcEntry = path.join(src, entry);
+      const destEntry = path.join(dest, entry);
+      const stat = statSync(srcEntry);
+
+      if (stat.isDirectory()) {
+        mkdirSync(destEntry, { recursive: true });
+        restoreRecursive(srcEntry, destEntry, relPath);
+      } else if (stat.isFile()) {
+        cpSync(srcEntry, destEntry, { force: true });
+      }
+    }
+  }
+
+  restoreRecursive(backupDir, sourceDir);
+}
+
+export function listZipEntries(zipPath: string): string[] {
+  try {
+    const output = execFileSync('tar.exe', ['-tf', zipPath], {
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+    return output
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+  } catch {
+    // Fallback using PowerShell
+    const psCommand = `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::OpenRead('${zipPath.replace(/'/g, "''")}').Entries | ForEach-Object { $_.FullName }`;
+    const output = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psCommand], {
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+    return output
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+  }
+}
+
+export function extractZipPackage(zipPath: string, destinationDir: string): { extracted: number; skippedProtected: number } {
+  if (!existsSync(destinationDir)) {
+    mkdirSync(destinationDir, { recursive: true });
+  }
+
+  const entries = listZipEntries(zipPath);
+  let skippedProtected = 0;
+  let extracted = 0;
+
+  // 1. Pre-validation of entries
+  for (const entry of entries) {
+    const validation = validateZipEntryPath(entry, destinationDir);
+    if (!validation.valid) {
+      if (validation.reason?.includes('matches protected data pattern')) {
+        skippedProtected++;
+      } else {
+        throw new Error(`Security validation failed for entry "${entry}": ${validation.reason}`);
+      }
+    }
+  }
+
+  // 2. Safe Extraction using PowerShell with explicit path enforcement
+  const psScript = `
+$zipPath = '${zipPath.replace(/'/g, "''")}';
+$destDir = '${destinationDir.replace(/'/g, "''")}';
+Add-Type -AssemblyName System.IO.Compression.FileSystem;
+$archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath);
+
+$fullDest = [System.IO.Path]::GetFullPath($destDir);
+if (-not $fullDest.EndsWith([System.IO.Path]::DirectorySeparatorChar.ToString())) {
+    $fullDest += [System.IO.Path]::DirectorySeparatorChar;
+}
+
+foreach ($entry in $archive.Entries) {
+    $norm = $entry.FullName -replace '\\\\', '/';
+    if ($norm -match 'DreamDentalData' -or $norm -match 'database\\.json' -or $norm -match '\\.env' -or $norm -match 'license\\.txt' -or $norm -match 'license_cache\\.json' -or $norm -match 'Patients' -or $norm -match 'xrays') {
+        continue;
+    }
+    if ($norm.Contains('..') -or $norm.StartsWith('/')) {
+        continue;
+    }
+    
+    $targetPath = [System.IO.Path]::Combine($destDir, $entry.FullName);
+    $fullTarget = [System.IO.Path]::GetFullPath($targetPath);
+    if (-not $fullTarget.StartsWith($fullDest, [System.StringComparison]::OrdinalIgnoreCase)) {
+        continue;
+    }
+
+    if ($entry.FullName.EndsWith('/') -or $entry.FullName.EndsWith('\\')) {
+        [System.IO.Directory]::CreateDirectory($targetPath) | Out-Null;
+    } else {
+        $parent = [System.IO.Path]::GetDirectoryName($targetPath);
+        if (-not [System.IO.Directory]::Exists($parent)) {
+            [System.IO.Directory]::CreateDirectory($parent) | Out-Null;
+        }
+        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $targetPath, $true);
+    }
+}
+$archive.Dispose();
+`;
+
+  execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+    encoding: 'utf8',
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  extracted = entries.length - skippedProtected;
+  return { extracted, skippedProtected };
+}
+
+export async function pollHealthCheck(
+  healthUrl: string,
+  options: { timeoutMs?: number; intervalMs?: number; expectedVersion?: string } = {}
+): Promise<{ healthy: boolean; version?: string; error?: string }> {
+  const timeoutMs = options.timeoutMs ?? 45000;
+  const intervalMs = options.intervalMs ?? 1000;
+  const startTime = Date.now();
+
+  while (Date.now() - startTime < timeoutMs) {
+    try {
+      const res = await fetch(healthUrl, { method: 'GET' });
+      if (res.ok) {
+        const body = (await res.json()) as { status?: string; version?: string };
+        if (body && body.status === 'ok') {
+          if (options.expectedVersion && body.version) {
+            if (body.version === options.expectedVersion) {
+              return { healthy: true, version: body.version };
+            }
+          } else {
+            return { healthy: true, version: body.version };
+          }
+        }
+      }
+    } catch {
+      // Continue polling until timeout
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+
+  return {
+    healthy: false,
+    error: `Health check at ${healthUrl} failed to report healthy within ${timeoutMs}ms.`,
+  };
+}

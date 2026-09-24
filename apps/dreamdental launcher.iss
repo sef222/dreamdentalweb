@@ -49,15 +49,38 @@ Source: "DreamDental.exe"; DestDir: "{app}\apps"; Flags: ignoreversion
 Source: "DreamDentalSetup.exe"; DestDir: "{app}\apps"; Flags: ignoreversion
 Source: "StopDreamDental.exe"; DestDir: "{app}\apps"; Flags: ignoreversion
 Source: "KillPort4000.exe"; DestDir: "{app}\apps"; Flags: ignoreversion
+Source: "DreamDentalUpdater.exe"; DestDir: "{app}\apps"; Flags: ignoreversion
 Source: "icon.ico"; DestDir: "{app}\apps"; Flags: ignoreversion
 
 ; Production Web Application Assets
 Source: "web\package.json"; DestDir: "{app}\apps\web"; Flags: ignoreversion
 Source: "web\bun.lock"; DestDir: "{app}\apps\web"; Flags: ignoreversion
-Source: "web\build\*"; DestDir: "{app}\apps\web\build"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "web\public\*"; DestDir: "{app}\apps\web\public"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "web\build\*"; DestDir: "{app}\apps\web\build"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.bak,*.log,*.tmp,Thumbs.db,.DS_Store,.vite\*"
+Source: "web\public\*"; DestDir: "{app}\apps\web\public"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.bak,*.log,*.tmp,Thumbs.db,.DS_Store"
 Source: "web\db\schema.sql"; DestDir: "{app}\apps\web\db"; Flags: ignoreversion
 Source: "web\scripts\init-db.mjs"; DestDir: "{app}\apps\web\scripts"; Flags: ignoreversion
+
+[InstallDelete]
+; Remove unneeded debug symbols, backup files, and temporary artifacts at installation
+Type: files; Name: "{app}\apps\*.pdb"
+Type: files; Name: "{app}\apps\*.bak"
+Type: files; Name: "{app}\apps\*.log"
+Type: files; Name: "{app}\apps\*.tmp"
+Type: files; Name: "{app}\apps\updater.log"
+Type: filesandordirs; Name: "{app}\apps\web\.vitest"
+Type: filesandordirs; Name: "{app}\apps\web\.cache"
+Type: filesandordirs; Name: "{app}\apps\web\data\updates\temp"
+Type: filesandordirs; Name: "{app}\apps\web\data\updates\staged"
+Type: filesandordirs; Name: "{app}\apps\web\node_modules\.cache"
+
+[UninstallDelete]
+Type: files; Name: "{app}\apps\*.log"
+Type: files; Name: "{app}\apps\*.tmp"
+Type: files; Name: "{app}\apps\updater.log"
+Type: filesandordirs; Name: "{app}\apps\web\.vitest"
+Type: filesandordirs; Name: "{app}\apps\web\.cache"
+Type: filesandordirs; Name: "{app}\apps\web\data\updates\temp"
+Type: filesandordirs; Name: "{app}\apps\web\data\updates\staged"
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\apps\{#MyAppExeName}"; WorkingDir: "{app}\apps"; IconFilename: "{app}\apps\icon.ico"
@@ -74,5 +97,22 @@ Filename: "{app}\apps\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#String
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Dream Dental (Web & API)"""; RunOnceId: "RemoveDreamDentalFirewallRule"; Flags: runhidden skipifdoesntexist
 Filename: "{sys}\netsh.exe"; Parameters: "interface portproxy delete v4tov4 listenport=80 listenaddress=0.0.0.0"; RunOnceId: "RemoveDreamDentalPortProxy"; Flags: runhidden skipifdoesntexist
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    // Programmatically remove any unneeded files at the end of installation
+    DelTree(ExpandConstant('{app}\apps\*.pdb'), False, True, True);
+    DelTree(ExpandConstant('{app}\apps\*.bak'), False, True, True);
+    DelTree(ExpandConstant('{app}\apps\*.log'), False, True, True);
+    DelTree(ExpandConstant('{app}\apps\*.tmp'), False, True, True);
+    DelTree(ExpandConstant('{app}\apps\web\.vitest'), True, True, True);
+    DelTree(ExpandConstant('{app}\apps\web\.cache'), True, True, True);
+    DelTree(ExpandConstant('{app}\apps\web\data\updates\temp'), True, True, True);
+    DelTree(ExpandConstant('{app}\apps\web\data\updates\staged'), True, True, True);
+  end;
+end;
 
 

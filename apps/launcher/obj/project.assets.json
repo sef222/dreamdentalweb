@@ -152,9 +152,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\seifs\\Downloads\\anything\\apps\\launcher\\StopDreamDental.csproj",
-      "projectName": "StopDreamDental",
-      "projectPath": "C:\\Users\\seifs\\Downloads\\anything\\apps\\launcher\\StopDreamDental.csproj",
+      "projectUniqueName": "C:\\Users\\seifs\\Downloads\\anything\\apps\\launcher\\DreamDentalUpdater.csproj",
+      "projectName": "DreamDentalUpdater",
+      "projectPath": "C:\\Users\\seifs\\Downloads\\anything\\apps\\launcher\\DreamDentalUpdater.csproj",
       "packagesPath": "C:\\Users\\seifs\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\seifs\\Downloads\\anything\\apps\\launcher\\obj\\",
       "projectStyle": "PackageReference",

@@ -6,7 +6,16 @@ import { useCachedFetch, invalidateCache } from "@/utils/cache";
 import { useTime } from "@/utils/useTime";
 import { COMMON_TIMEZONES, getTimezoneFriendlyLabel, isValidTimezone, DEFAULT_CLINIC_TIMEZONE } from "@/utils/time";
 import { Button, Input, Select, Card, Skeleton } from "@/components/ui";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  RefreshCw,
+  Download,
+  ArrowUpCircle,
+  Clock,
+  Sparkles,
+} from "lucide-react";
+import { useUpdateStatus } from "@/hooks/useUpdateStatus";
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({});
@@ -23,6 +32,14 @@ export default function SettingsPage() {
   const { setTimezone } = useTime();
   const isArabic = language === "ar";
   const locale = isArabic ? "ar-EG" : "en-US";
+  const {
+    status: updateStatus,
+    isChecking: isUpdateChecking,
+    isUpdating,
+    checkForUpdates,
+    setChannel,
+    startDownload,
+  } = useUpdateStatus();
 
   const { data: settingsData, isLoading: settingsLoading } = useCachedFetch("/api/settings");
   const { data: dbData, isLoading: dbLoading } = useCachedFetch("/api/settings/database");
@@ -247,6 +264,7 @@ export default function SettingsPage() {
             ...sections.map((s) => [s.id, s.label]),
             ["chairs", isArabic ? "الكراسي" : "Dental Chairs"],
             ["database", isArabic ? "قاعدة البيانات" : "Database"],
+            ["updates", isArabic ? "التحديثات" : "Updates"],
             ["danger", isArabic ? "منطقة الخطر" : "Danger Zone"],
           ].map(([value, label]) => {
             const isActive = tab === value;
@@ -424,6 +442,161 @@ export default function SettingsPage() {
                 <Button type="button" disabled={databaseSaving} loading={databaseSaving} onClick={saveDatabase}>
                   {databaseSaving ? "Testing..." : "Save Database"}
                 </Button>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === "updates" && (
+          <div className="slide-up" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            <Card>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
+                <div>
+                  <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--text-main)", margin: "0 0 4px 0" }}>
+                    {isArabic ? "تحديثات DreamDental" : "DreamDental Updates"}
+                  </h2>
+                  <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>
+                    {isArabic ? "إدارة إصدارات النظام وقناة التحديثات والتنزيل" : "Manage system versions, update channels, and installations"}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => checkForUpdates(true)}
+                  loading={isUpdateChecking}
+                  style={{ display: "flex", alignItems: "center", gap: 8 }}
+                >
+                  <RefreshCw size={15} className={isUpdateChecking ? "animate-spin" : ""} />
+                  <span>{isArabic ? "التحقق من وجود تحديثات" : "Check for updates"}</span>
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ marginBottom: 24 }}>
+                <div style={{ padding: "16px", backgroundColor: "var(--bg-surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--border-color)" }}>
+                  <span style={{ fontSize: 12, color: "var(--text-secondary)", fontWeight: 500, display: "block", marginBottom: 4 }}>
+                    {isArabic ? "الإصدار الحالي" : "Current version"}
+                  </span>
+                  <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", fontFamily: "Outfit, Inter, sans-serif" }}>
+                    {updateStatus.currentVersion || "1.1.6"}
+                  </span>
+                </div>
+
+                <div style={{ padding: "16px", backgroundColor: "var(--bg-surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--border-color)" }}>
+                  <span style={{ fontSize: 12, color: "var(--text-secondary)", fontWeight: 500, display: "block", marginBottom: 4 }}>
+                    {isArabic ? "قناة التحديث" : "Update channel"}
+                  </span>
+                  <select
+                    value={updateStatus.channel}
+                    onChange={(e) => setChannel(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "6px 10px",
+                      borderRadius: "6px",
+                      border: "1px solid var(--border-color)",
+                      backgroundColor: "var(--bg-card)",
+                      color: "var(--text-main)",
+                      fontSize: 14,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <option value="stable">{isArabic ? "مستقر (Stable)" : "Stable"}</option>
+                    <option value="beta">{isArabic ? "تجريبي (Beta)" : "Beta"}</option>
+                  </select>
+                </div>
+
+                <div style={{ padding: "16px", backgroundColor: "var(--bg-surface)", borderRadius: "var(--radius-lg)", border: "1px solid var(--border-color)" }}>
+                  <span style={{ fontSize: 12, color: "var(--text-secondary)", fontWeight: 500, display: "block", marginBottom: 4 }}>
+                    {isArabic ? "الحالة" : "Status"}
+                  </span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    {updateStatus.availableUpdate ? (
+                      <span style={{ fontSize: 14, fontWeight: 600, color: "#0d9488", display: "flex", alignItems: "center", gap: 6 }}>
+                        <ArrowUpCircle size={16} />
+                        {isArabic ? `تحديث متاح: ${updateStatus.availableUpdate.version}` : `Update available: ${updateStatus.availableUpdate.version}`}
+                      </span>
+                    ) : (
+                      <span style={{ fontSize: 14, fontWeight: 600, color: "#16a34a", display: "flex", alignItems: "center", gap: 6 }}>
+                        <CheckCircle2 size={16} />
+                        {isArabic ? "النظام محدث بالكامل" : "Up to date"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {updateStatus.availableUpdate && (
+                <div style={{
+                  padding: "16px",
+                  borderRadius: "var(--radius-lg)",
+                  backgroundColor: "rgba(13, 148, 136, 0.06)",
+                  border: "1px solid rgba(13, 148, 136, 0.2)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: 12,
+                }}>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 15, fontWeight: 600, color: "var(--text-main)" }}>
+                        DreamDental {updateStatus.availableUpdate.version}
+                      </span>
+                      <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                        ({updateStatus.availableUpdate.releaseDate})
+                      </span>
+                    </div>
+                    <p style={{ margin: "4px 0 0 0", fontSize: 13, color: "var(--text-secondary)" }}>
+                      {isArabic ? "حزمة الإصدار جاهزة للتنزيل والتثبيت" : "Release package is ready for download and installation"}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    onClick={startDownload}
+                    loading={isUpdating}
+                    style={{ display: "flex", alignItems: "center", gap: 8 }}
+                  >
+                    <Download size={16} />
+                    <span>{isArabic ? "بدء التحديث" : "Download and install"}</span>
+                  </Button>
+                </div>
+              )}
+            </Card>
+
+            <Card>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+                <Clock size={16} color="var(--text-secondary)" />
+                <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--text-main)", margin: 0 }}>
+                  {isArabic ? "سجل الإصدارات" : "Release history"}
+                </h3>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {[
+                  { version: "1.1.6", date: "2026-09-20", note: isArabic ? "الإصدار المستقر للإنتاج." : "Production stable release." },
+                  { version: "1.1.5", date: "2026-08-15", note: isArabic ? "تحسينات الأداء والرسوم السريرية." : "Performance and charting optimizations." },
+                  { version: "1.1.0", date: "2026-07-01", note: isArabic ? "سير عمل خطط العلاج." : "Treatment planning workflow." },
+                ].map((item) => (
+                  <div
+                    key={item.version}
+                    style={{
+                      padding: "12px 16px",
+                      borderRadius: "8px",
+                      backgroundColor: "var(--bg-surface)",
+                      border: "1px solid var(--border-color)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      fontSize: 13,
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontWeight: 600, color: "var(--text-main)", marginInlineEnd: 10 }}>
+                        v{item.version}
+                      </span>
+                      <span style={{ color: "var(--text-secondary)" }}>{item.note}</span>
+                    </div>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{item.date}</span>
+                  </div>
+                ))}
               </div>
             </Card>
           </div>

@@ -1,0 +1,2 @@
+C:\Users\seifs\Downloads\anything\apps\launcher\bin\Release\net10.0-windows\win-x64\publish\DreamDentalUpdater.pdb
+C:\Users\seifs\Downloads\anything\apps\launcher\bin\Release\net10.0-windows\win-x64\publish\DreamDentalUpdater.exe

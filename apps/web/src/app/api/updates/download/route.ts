@@ -1,0 +1,83 @@
+import { UpdateManager } from '@/updater/updateManager';
+
+export async function POST(req: Request) {
+  const manager = UpdateManager.getInstance();
+  try {
+    let wait = false;
+    try {
+      const body = await req.json();
+      wait = Boolean(body?.wait);
+    } catch {
+      // Default to background non-blocking
+    }
+
+    if (wait) {
+      const packagePath = await manager.startDownload();
+      return Response.json({
+        status: manager.getStatus(),
+        packagePath,
+      });
+    }
+
+    // Trigger asynchronous download in background
+    const downloadPromise = manager.startDownload();
+    downloadPromise.catch((err) => {
+      console.error('[OTA Background Download Error]:', err);
+    });
+
+    return Response.json({
+      status: manager.getStatus(),
+      started: true,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    return Response.json(
+      { error: message, status: manager.getStatus() },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: Request) {
+  const manager = UpdateManager.getInstance();
+  try {
+    const body = await req.json();
+    const action = body?.action;
+
+    if (action === 'pause') {
+      manager.pauseDownload();
+      return Response.json({
+        status: manager.getStatus(),
+        action: 'paused',
+      });
+    } else if (action === 'resume') {
+      const resumePromise = manager.resumeDownload();
+      resumePromise.catch((err) => {
+        console.error('[OTA Resume Download Error]:', err);
+      });
+      return Response.json({
+        status: manager.getStatus(),
+        action: 'resumed',
+      });
+    }
+
+    return Response.json(
+      { error: 'Invalid action. Supported actions are "pause" and "resume".' },
+      { status: 400 }
+    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    return Response.json(
+      { error: message, status: manager.getStatus() },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE() {
+  const manager = UpdateManager.getInstance();
+  manager.cancel();
+  return Response.json({
+    status: manager.getStatus(),
+  });
+}

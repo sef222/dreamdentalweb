@@ -16,6 +16,7 @@ import { createHonoServer } from 'react-router-hono-server/node';
 import { serializeError } from 'serialize-error';
 import ws from 'ws';
 import { initMdnsService } from '../src/lib/mdnsService';
+import { CURRENT_VERSION } from '../src/config/version';
 import NeonAdapter from './adapter';
 import { getHTMLForErrorPage } from './get-html-for-error-page';
 import { isAuthAction } from './is-auth-action';
@@ -313,7 +314,7 @@ app.all('/integrations/:path{.+}', async (c, next) => {
   });
 });
 
-app.get('/api/health', (c) => c.json({ status: 'ok' }));
+app.get('/api/health', (c) => c.json({ status: 'ok', version: CURRENT_VERSION }));
 
 app.use('/api/auth/*', async (c, next) => {
   if (isAuthAction(c.req.path)) {

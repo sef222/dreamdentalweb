@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Management;
 using System.Text.RegularExpressions;
+using System.Text.Json;
 
 namespace DreamDentalLauncher
 {
@@ -17,6 +18,8 @@ namespace DreamDentalLauncher
         private const string HealthUrl = "http://127.0.0.1:4000/api/health";
         private const int JobObjectExtendedLimitInformation = 9;
         private const uint JobObjectLimitKillOnJobClose = 0x00002000;
+        private const uint JobObjectLimitBreakawayOk = 0x00000800;
+        private const uint JobObjectLimitSilentBreakawayOk = 0x00001000;
 
         // Console control handler imports
         [DllImport("Kernel32")]
@@ -101,6 +104,9 @@ namespace DreamDentalLauncher
                     Fail("Bun is not installed or could not be found.");
                     return;
                 }
+
+                Console.WriteLine("Checking for pending staged updates...");
+                CheckAndApplyPendingStagedUpdate(baseDir, webDir);
 
                 Console.WriteLine("Cleaning up any existing processes on port 4000...");
                 KillServers();
@@ -195,7 +201,7 @@ namespace DreamDentalLauncher
             if (jobHandle == IntPtr.Zero) return;
 
             var info = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
-            info.BasicLimitInformation.LimitFlags = JobObjectLimitKillOnJobClose;
+            info.BasicLimitInformation.LimitFlags = JobObjectLimitKillOnJobClose | JobObjectLimitBreakawayOk | JobObjectLimitSilentBreakawayOk;
 
             int length = Marshal.SizeOf(typeof(JOBOBJECT_EXTENDED_LIMIT_INFORMATION));
             IntPtr infoPtr = Marshal.AllocHGlobal(length);
@@ -473,6 +479,109 @@ namespace DreamDentalLauncher
             }
             catch { }
             return "127.0.0.1";
+        }
+
+        private static void CheckAndApplyPendingStagedUpdate(string baseDir, string webDir)
+        {
+            try
+            {
+                string configPath = Path.Combine(webDir, "data", "updater-config.json");
+                if (!File.Exists(configPath))
+                {
+                    configPath = Path.Combine(baseDir, "data", "updater-config.json");
+                }
+
+                if (!File.Exists(configPath))
+                {
+                    return;
+                }
+
+                string json = File.ReadAllText(configPath);
+                using (var doc = JsonDocument.Parse(json))
+                {
+                    if (doc.RootElement.TryGetProperty("stagedUpdate", out var staged) &&
+                        staged.ValueKind == JsonValueKind.Object)
+                    {
+                        bool installOnRestart = false;
+                        if (staged.TryGetProperty("installOnRestart", out var prop) &&
+                            prop.ValueKind == JsonValueKind.True)
+                        {
+                            installOnRestart = true;
+                        }
+
+                        if (!installOnRestart)
+                        {
+                            return;
+                        }
+
+                        string packagePath = staged.TryGetProperty("packagePath", out var pkgProp) ? pkgProp.GetString() : null;
+                        string version = staged.TryGetProperty("version", out var verProp) ? verProp.GetString() : null;
+
+                        if (string.IsNullOrEmpty(packagePath) || !File.Exists(packagePath))
+                        {
+                            Console.WriteLine("Pending update package was not found on disk. Skipping install.");
+                            return;
+                        }
+
+                        Console.WriteLine($"Applying staged update v{version ?? "latest"} before startup...");
+
+                        // Locate DreamDentalUpdater.exe
+                        string updaterExe = null;
+                        string[] candidateUpdaters = new[]
+                        {
+                            Path.Combine(baseDir, "DreamDentalUpdater.exe"),
+                            Path.Combine(baseDir, "apps", "DreamDentalUpdater.exe"),
+                            Path.Combine(baseDir, "..", "DreamDentalUpdater.exe"),
+                            Path.Combine(baseDir, "..", "apps", "DreamDentalUpdater.exe"),
+                            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DreamDentalUpdater.exe"),
+                            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "DreamDentalUpdater.exe"),
+                        };
+
+                        foreach (var path in candidateUpdaters)
+                        {
+                            if (File.Exists(path))
+                            {
+                                updaterExe = Path.GetFullPath(path);
+                                break;
+                            }
+                        }
+
+                        if (updaterExe == null)
+                        {
+                            Console.WriteLine("DreamDentalUpdater.exe not found. Proceeding with regular launch.");
+                            return;
+                        }
+
+                        string targetDir = baseDir;
+
+                        var updaterProcess = new Process
+                        {
+                            StartInfo = new ProcessStartInfo
+                            {
+                                FileName = updaterExe,
+                                Arguments = $"--package \"{packagePath}\" --target-dir \"{targetDir}\" --expected-version \"{version ?? ""}\" --no-launch --silent",
+                                UseShellExecute = false,
+                                CreateNoWindow = true,
+                            }
+                        };
+
+                        updaterProcess.Start();
+                        bool finished = updaterProcess.WaitForExit(90000); // 90 seconds timeout
+                        if (finished && updaterProcess.ExitCode == 0)
+                        {
+                            Console.WriteLine($"Staged update v{version} installed successfully.");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"Staged update exited with code {(finished ? updaterProcess.ExitCode.ToString() : "timed out")}.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Note: Unable to process pending staged update: " + ex.Message);
+            }
         }
 
         private static void Fail(string message)

@@ -8,7 +8,10 @@ import TopAppBar from "./TopAppBar";
 import ConnectDevicesModal from "./ConnectDevicesModal";
 import LicenseLockModal from "./LicenseLockModal";
 import LicenseActivationModal from "./LicenseActivationModal";
+import UpdateModal from "./UpdateModal";
+import BackgroundUpdateIndicator from "./BackgroundUpdateIndicator";
 import { useLicenseHeartbeat } from "@/hooks/useLicenseHeartbeat";
+import { useUpdateStatus } from "@/hooks/useUpdateStatus";
 import { useLanguage } from "@/utils/useLanguage";
 import { Card } from "./ui";
 import { cachedFetch, clearCache } from "@/utils/cache";
@@ -59,6 +62,26 @@ export default function AppLayout({ children }) {
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
 
   const { isLicensed, isLocked, isLicenseLoading, forceRetry } = useLicenseHeartbeat();
+  const {
+    status: updateStatus,
+    startDownload,
+    pauseDownload,
+    resumeDownload,
+    deferUpdate,
+    applyUpdate,
+    skipVersion,
+    cancelDownload,
+  } = useUpdateStatus();
+
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [hasPromptedAvailable, setHasPromptedAvailable] = useState(false);
+
+  useEffect(() => {
+    if (updateStatus?.state === "available" && !hasPromptedAvailable) {
+      setIsUpdateModalOpen(true);
+      setHasPromptedAvailable(true);
+    }
+  }, [updateStatus?.state, hasPromptedAvailable]);
 
   const isArabic = language === "ar";
   const searchRef = useRef(null);
@@ -293,6 +316,12 @@ export default function AppLayout({ children }) {
                 : <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
               }
             </button>
+            <BackgroundUpdateIndicator
+              status={updateStatus}
+              onOpenModal={() => setIsUpdateModalOpen(true)}
+              onPause={pauseDownload}
+              onResume={resumeDownload}
+            />
 
             <AttendanceToggle user={user} />
 
@@ -399,6 +428,29 @@ export default function AppLayout({ children }) {
         <LicenseActivationModal isLicensed={isLicensed} onActivated={forceRetry} />
       )}
       <LicenseLockModal isLocked={isLicensed && isLocked} forceRetry={forceRetry} />
+
+      {/* In-App OTA Update Modal */}
+      <UpdateModal
+        status={updateStatus}
+        isOpen={isUpdateModalOpen}
+        onClose={() => setIsUpdateModalOpen(false)}
+        onUpdate={() => {
+          startDownload();
+          setIsUpdateModalOpen(false);
+        }}
+        onApply={applyUpdate}
+        onSkip={(ver) => {
+          skipVersion(ver);
+          setIsUpdateModalOpen(false);
+        }}
+        onCancel={cancelDownload}
+        onDefer={(installOnRestart) => {
+          deferUpdate(installOnRestart);
+          setIsUpdateModalOpen(false);
+        }}
+        onPause={pauseDownload}
+        onResume={resumeDownload}
+      />
     </div>
   );
 }
