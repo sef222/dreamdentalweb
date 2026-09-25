@@ -47,23 +47,24 @@ describe('UpdateModal component', () => {
     expect(screen.getByText('50.0 MB')).toBeInTheDocument();
     expect(screen.getByText('Treatment planning workflow.')).toBeInTheDocument();
     expect(screen.getByText('Skip this version')).toBeInTheDocument();
-    expect(screen.getByText('Update now')).toBeInTheDocument();
+    expect(screen.getByText('Download in background')).toBeInTheDocument();
+    expect(screen.queryByText('Update now')).not.toBeInTheDocument();
   });
 
-  it('triggers onUpdate when Update now is clicked', () => {
-    const onUpdate = vi.fn();
+  it('triggers onDownloadBackground or onUpdate when Download in background is clicked', () => {
+    const onDownloadBackground = vi.fn();
     render(
       <UpdateModal
         status={defaultStatus}
         isOpen={true}
-        onUpdate={onUpdate}
+        onDownloadBackground={onDownloadBackground}
         onSkip={vi.fn()}
         onCancel={vi.fn()}
       />
     );
 
-    fireEvent.click(screen.getByText('Update now'));
-    expect(onUpdate).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Download in background'));
+    expect(onDownloadBackground).toHaveBeenCalledTimes(1);
   });
 
   it('triggers onSkip when Skip this version is clicked', () => {
@@ -131,7 +132,7 @@ describe('UpdateModal component', () => {
     expect(screen.getByText('Continue in background')).toBeInTheDocument();
   });
 
-  it('prompts safety confirmation dialog before restart & install', () => {
+  it('prompts safety confirmation dialog before launching updater & closing DreamDental', () => {
     const onApply = vi.fn();
     const stagedStatus = {
       ...defaultStatus,
@@ -139,7 +140,6 @@ describe('UpdateModal component', () => {
       stagedUpdate: {
         ...mockManifest,
         stagedAt: Date.now(),
-        installOnRestart: false,
       },
     };
 
@@ -151,29 +151,29 @@ describe('UpdateModal component', () => {
       />
     );
 
-    // Initial staged view has restart button
-    const restartBtn = screen.getByText('Restart & Install');
-    fireEvent.click(restartBtn);
+    // Initial staged view has Install Now button
+    const installBtn = screen.getByTestId('modal-restart-install-btn');
+    expect(installBtn.textContent).toContain('Install Now');
+    fireEvent.click(installBtn);
 
     // Must NOT immediately call onApply
     expect(onApply).not.toHaveBeenCalled();
 
     // Must show safety confirmation dialog
-    expect(screen.getByText('Confirm Restart')).toBeInTheDocument();
+    expect(screen.getByText('Confirm Update Installation')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'DreamDental will briefly restart to install the update. Make sure any important changes are saved.'
+        'DreamDental will close and launch the standalone Updater to install the update and reopen automatically.'
       )
     ).toBeInTheDocument();
 
     // Confirming installation
-    const confirmBtn = screen.getByText('Install update');
-    fireEvent.click(confirmBtn);
+    const confirmBtns = screen.getAllByText('Install Now');
+    fireEvent.click(confirmBtns[confirmBtns.length - 1]);
     expect(onApply).toHaveBeenCalledTimes(1);
   });
 
-  it('supports install on restart without forced interruption', () => {
-    const onDefer = vi.fn();
+  it('closes modal without scheduling deferred restart when Later is clicked', () => {
     const onClose = vi.fn();
     const stagedStatus = {
       ...defaultStatus,
@@ -181,7 +181,6 @@ describe('UpdateModal component', () => {
       stagedUpdate: {
         ...mockManifest,
         stagedAt: Date.now(),
-        installOnRestart: false,
       },
     };
 
@@ -189,16 +188,58 @@ describe('UpdateModal component', () => {
       <UpdateModal
         status={stagedStatus}
         isOpen={true}
-        onDefer={onDefer}
         onClose={onClose}
       />
     );
 
-    const deferBtn = screen.getByText('Install on restart');
-    fireEvent.click(deferBtn);
+    expect(screen.queryByText(/Install on restart/i)).not.toBeInTheDocument();
+    const laterBtn = screen.getByText('Later');
+    fireEvent.click(laterBtn);
 
-    expect(onDefer).toHaveBeenCalledWith(true);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('reopens modal when isOpen transitions from false to true during background staged or downloading state after dismissal', () => {
+    const stagedBackgroundStatus = {
+      ...defaultStatus,
+      state: 'staged',
+      mode: 'background',
+      stagedUpdate: {
+        ...mockManifest,
+        stagedAt: Date.now(),
+      },
+    };
+
+    const { rerender } = render(
+      <UpdateModal
+        status={stagedBackgroundStatus}
+        isOpen={true}
+        onClose={vi.fn()}
+      />
+    );
+
+    // User clicks Later to close modal
+    fireEvent.click(screen.getByText('Later'));
+    rerender(
+      <UpdateModal
+        status={stagedBackgroundStatus}
+        isOpen={false}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.queryByText(/DreamDental 1\.4\.0/)).not.toBeInTheDocument();
+
+    // User clicks navbar BackgroundUpdateIndicator pill (isOpen becomes true)
+    rerender(
+      <UpdateModal
+        status={stagedBackgroundStatus}
+        isOpen={true}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.getByText(/DreamDental 1\.4\.0/)).toBeInTheDocument();
+  });
 });
+
+
 

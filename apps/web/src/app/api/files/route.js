@@ -27,11 +27,11 @@ export async function GET(request) {
   const absolutePath = path.resolve(DATA_DIR, sanitizedRelative);
   const dataDirWithSep = DATA_DIR.endsWith(path.sep) ? DATA_DIR : DATA_DIR + path.sep;
 
-  if (!absolutePath.startsWith(dataDirWithSep) && absolutePath !== DATA_DIR) {
+  if (!absolutePath.startsWith(dataDirWithSep)) {
     return new Response("Forbidden", { status: 403 });
   }
 
-  if (!fs.existsSync(absolutePath)) {
+  if (!fs.existsSync(absolutePath) || !fs.statSync(absolutePath).isFile()) {
     return new Response("File not found", { status: 404 });
   }
 

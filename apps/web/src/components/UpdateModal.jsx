@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   X,
+  XCircle,
   ShieldCheck,
   Clock,
   RefreshCw,
@@ -20,10 +21,11 @@ export default function UpdateModal({
   isOpen,
   onClose,
   onUpdate,
+  onDownloadBackground,
   onApply,
+  onRetry,
   onSkip,
   onCancel,
-  onDefer,
   onPause,
   onResume,
 }) {
@@ -37,11 +39,20 @@ export default function UpdateModal({
   const state = status?.state || "idle";
 
   useEffect(() => {
+    if (isOpen) {
+      setDismissed(false);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
     if (state === "available") {
       setDismissed(false);
       setConfirmingRestart(false);
+    } else if (state === "staged" && status?.mode === "immediate") {
+      setDismissed(false);
+      setConfirmingRestart(true);
     }
-  }, [state]);
+  }, [state, status?.mode]);
 
   if (!isOpen || dismissed || !manifest) return null;
   if (state === "skipped" && !isMandatory) return null;
@@ -65,14 +76,6 @@ export default function UpdateModal({
     if (onClose) onClose();
   };
 
-  const handleInstallOnRestart = () => {
-    if (onDefer) {
-      onDefer(true);
-    }
-    setDismissed(true);
-    if (onClose) onClose();
-  };
-
   const handleConfirmApply = () => {
     setConfirmingRestart(false);
     if (onApply) {
@@ -89,7 +92,7 @@ export default function UpdateModal({
     (notes.fixed && notes.fixed.length > 0) ||
     (notes.security && notes.security.length > 0);
 
-  const isStaged = state === "staged" || state === "waiting_for_install" || state === "preparing";
+  const isStaged = state === "staged" || state === "preparing";
 
   return (
     <div
@@ -158,7 +161,7 @@ export default function UpdateModal({
                     color: "var(--text-main, #0f172a)",
                   }}
                 >
-                  {isArabic ? "تأكيد إعادة التشغيل" : "Confirm Restart"}
+                  {isArabic ? "تأكيد التثبيت" : "Confirm Update Installation"}
                 </h2>
                 <p style={{ margin: "4px 0 0 0", fontSize: 13, color: "var(--text-secondary, #64748b)" }}>
                   {isArabic ? "يرجى حفظ العمل المفتوح قبل المتابعة" : "Please save open work before proceeding"}
@@ -179,8 +182,8 @@ export default function UpdateModal({
               }}
             >
               {isArabic
-                ? "سيتم إعادة تشغيل DreamDental لفترة وجيزة لتثبيت التحديث. تأكد من حفظ أي تغييرات مهمة."
-                : "DreamDental will briefly restart to install the update. Make sure any important changes are saved."}
+                ? "سيتم إغلاق DreamDental وتشغيل المثبت المستقل لتثبيت التحديث ثم إعادة فتح البرنامج تلقائياً."
+                : "DreamDental will close and launch the standalone Updater to install the update and reopen automatically."}
             </div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12 }}>
@@ -220,7 +223,7 @@ export default function UpdateModal({
                 }}
               >
                 <RefreshCw size={16} />
-                <span>{isArabic ? "تثبيت التحديث" : "Install update"}</span>
+                <span>{isArabic ? "تثبيت الآن" : "Install Now"}</span>
               </button>
             </div>
           </div>
@@ -502,7 +505,7 @@ export default function UpdateModal({
               </div>
             )}
 
-            {/* State: Staged / Waiting for install / Preparing */}
+            {/* State: Staged / Preparing */}
             {isStaged && (
               <div
                 style={{
@@ -520,19 +523,15 @@ export default function UpdateModal({
               >
                 <CheckCircle2 size={18} />
                 <span>
-                  {status?.stagedUpdate?.installOnRestart || state === "waiting_for_install"
-                    ? isArabic
-                      ? "تم تجهيز التحديث وسيتم تثبيته تلقائياً عند إعادة تشغيل البرنامج القادمة. يمكنك الاستمرار في العمل بشكل طبيعي."
-                      : "Update is ready and will install on next app restart. You can continue working normally."
-                    : isArabic
-                      ? "تم تنزيل الحزمة والتحقق من تشفيرها في الخلفية. يمكنك التثبيت الآن أو عند إعادة التشغيل القادمة."
-                      : "Package verified and staged. You can install now or leave it for next restart."}
+                  {isArabic
+                    ? "تم تنزيل الحزمة والتحقق من تشفير SHA-256. التحديث جاهز للتثبيت."
+                    : "Package verified and staged. Click Install Now to launch the Updater and complete installation."}
                 </span>
               </div>
             )}
 
-            {/* State: Restarting */}
-            {state === "restarting" && (
+            {/* State: Restarting / Installing */}
+            {(state === "restarting" || state === "installing") && (
               <div
                 style={{
                   padding: "12px 16px",
@@ -548,7 +547,7 @@ export default function UpdateModal({
                 }}
               >
                 <RefreshCw size={18} className="animate-spin" />
-                <span>{isArabic ? "جار إعادة تشغيل البرنامج لتطبيق التحديث..." : "Restarting DreamDental to apply update..."}</span>
+                <span>{isArabic ? "جار إغلاق البرنامج وتشغيل المثبت..." : "Closing DreamDental and launching Updater..."}</span>
               </div>
             )}
 
@@ -574,13 +573,22 @@ export default function UpdateModal({
             )}
 
             {/* Action Buttons */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12, marginTop: 8, flexWrap: "wrap" }}>
-              {state === "restarting" ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                marginTop: 8,
+                flexWrap: "wrap",
+              }}
+            >
+              {state === "restarting" || state === "installing" ? (
                 <div style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>
                   {isArabic ? "يرجى الانتظار..." : "Please wait..."}
                 </div>
               ) : state === "downloading" ? (
-                <>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, width: "100%" }}>
                   {onPause && (
                     <button
                       type="button"
@@ -637,9 +645,9 @@ export default function UpdateModal({
                   >
                     {isArabic ? "المتابعة في الخلفية" : "Continue in background"}
                   </button>
-                </>
+                </div>
               ) : state === "download_paused" ? (
-                <>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, width: "100%" }}>
                   {onCancel && (
                     <button
                       type="button"
@@ -680,12 +688,12 @@ export default function UpdateModal({
                       <span>{isArabic ? "استئناف التنزيل" : "Resume download"}</span>
                     </button>
                   )}
-                </>
+                </div>
               ) : isStaged ? (
-                <>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, width: "100%" }}>
                   <button
                     type="button"
-                    onClick={handleInstallOnRestart}
+                    onClick={handleClose}
                     style={{
                       padding: "10px 16px",
                       borderRadius: "8px",
@@ -695,17 +703,14 @@ export default function UpdateModal({
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
                     }}
                   >
-                    <Clock size={15} />
-                    <span>{isArabic ? "التثبيت عند إعادة التشغيل" : "Install on restart"}</span>
+                    <span>{isArabic ? "لاحقاً" : "Later"}</span>
                   </button>
 
                   <button
                     type="button"
+                    data-testid="modal-restart-install-btn"
                     onClick={() => setConfirmingRestart(true)}
                     style={{
                       padding: "10px 22px",
@@ -723,53 +728,89 @@ export default function UpdateModal({
                     }}
                   >
                     <RefreshCw size={16} />
-                    <span>{isArabic ? "إعادة التشغيل والتثبيت الآن" : "Restart & Install"}</span>
+                    <span>{isArabic ? "التثبيت الآن" : "Install Now"}</span>
                   </button>
-                </>
+                </div>
               ) : (
                 <>
-                  {!isMandatory && (
-                    <button
-                      type="button"
-                      onClick={handleSkip}
-                      style={{
-                        padding: "10px 18px",
-                        borderRadius: "8px",
-                        border: "1px solid var(--border-color, #e2e8f0)",
-                        backgroundColor: "transparent",
-                        color: "var(--text-secondary, #64748b)",
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {isArabic ? "تخطي هذا الإصدار" : "Skip this version"}
-                    </button>
-                  )}
+                  {/* Tertiary / Quiet Action: Skip this version */}
+                  <div>
+                    {!isMandatory && (
+                      <button
+                        type="button"
+                        data-testid="modal-skip-btn"
+                        onClick={handleSkip}
+                        style={{
+                          padding: "8px 12px",
+                          borderRadius: "8px",
+                          border: "none",
+                          backgroundColor: "transparent",
+                          color: "var(--text-secondary, #64748b)",
+                          fontSize: 13,
+                          fontWeight: 500,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                        }}
+                      >
+                        <XCircle size={15} />
+                        <span>{isArabic ? "تخطي هذا الإصدار" : "Skip this version"}</span>
+                      </button>
+                    )}
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={onUpdate}
-                    disabled={state === "verifying"}
-                    style={{
-                      padding: "10px 22px",
-                      borderRadius: "8px",
-                      border: "none",
-                      backgroundColor: "#0d9488",
-                      color: "#ffffff",
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: state === "verifying" ? "not-allowed" : "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      opacity: state === "verifying" ? 0.7 : 1,
-                      boxShadow: "0 2px 4px rgba(13, 148, 136, 0.2)",
-                    }}
-                  >
-                    <Download size={16} />
-                    <span>{isArabic ? "تحديث الآن" : "Update now"}</span>
-                  </button>
+                  {/* Primary Action: Download in background (or Retry on error) */}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    {status?.error && onRetry ? (
+                      <button
+                        type="button"
+                        data-testid="modal-retry-btn"
+                        onClick={onRetry}
+                        style={{
+                          padding: "10px 22px",
+                          borderRadius: "8px",
+                          border: "none",
+                          backgroundColor: "#dc2626",
+                          color: "#ffffff",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
+                        <RefreshCw size={16} />
+                        <span>{isArabic ? "إعادة المحاولة" : "Retry"}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        data-testid="modal-download-background-btn"
+                        onClick={onDownloadBackground || onUpdate}
+                        disabled={state === "verifying"}
+                        style={{
+                          padding: "10px 22px",
+                          borderRadius: "8px",
+                          border: "none",
+                          backgroundColor: "#0d9488",
+                          color: "#ffffff",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: state === "verifying" ? "not-allowed" : "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 8,
+                          opacity: state === "verifying" ? 0.7 : 1,
+                          boxShadow: "0 2px 6px rgba(13, 148, 136, 0.28)",
+                        }}
+                      >
+                        <Download size={15} />
+                        <span>{isArabic ? "التنزيل في الخلفية" : "Download in background"}</span>
+                      </button>
+                    )}
+                  </div>
                 </>
               )}
             </div>

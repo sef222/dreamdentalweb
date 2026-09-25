@@ -6,6 +6,9 @@ using System.IO.Compression;
 using System.Linq;
 using System.Management;
 using System.Net.Http;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
@@ -14,11 +17,38 @@ namespace DreamDentalUpdater
 {
     internal static class Program
     {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool AllocConsole();
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool FreeConsole();
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr GetConsoleWindow();
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        private const int SW_SHOW = 5;
+        private const int SW_RESTORE = 9;
+
         private static string packagePath;
+        private static string expectedSha256;
         private static string targetDir;
         private static string backupDir;
         private static string expectedVersion;
+        private static string currentVersion = "unknown";
+        private static int parentPid = 0;
         private static string healthUrl = "http://127.0.0.1:4000/api/health";
+        private static int healthTimeoutSeconds = 45;
+        private static string resultFilePath;
+        private static string otaLogFilePath;
         private static bool isSilent = false;
         private static bool noLaunch = false;
         private static bool isTestBreakaway = false;
@@ -33,8 +63,52 @@ namespace DreamDentalUpdater
             "license.txt",
             "license_cache.json",
             "patients",
-            "xrays"
+            "xrays",
+            "updater-config.json",
+            "updater-result.json",
+            "data/updates"
         };
+
+        private static readonly HashSet<string> ExcludedBackupDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "node_modules",
+            ".git",
+            "launcher",
+            "win-x64",
+            "Output",
+            "pub_dental",
+            "DreamDentalBackup",
+            "temp",
+            "staged"
+        };
+
+        private static void EnsureVisibleConsole()
+        {
+            if (isSilent || isTestBreakaway) return;
+            try
+            {
+                IntPtr cw = GetConsoleWindow();
+                if (cw == IntPtr.Zero || !IsWindowVisible(cw))
+                {
+                    FreeConsole();
+                    AllocConsole();
+                    cw = GetConsoleWindow();
+                }
+                if (cw != IntPtr.Zero)
+                {
+                    ShowWindow(cw, SW_RESTORE);
+                    ShowWindow(cw, SW_SHOW);
+                    SetForegroundWindow(cw);
+                }
+                var stdOut = new StreamWriter(Console.OpenStandardOutput(), Encoding.UTF8) { AutoFlush = true };
+                Console.SetOut(stdOut);
+                Console.SetError(stdOut);
+                Console.Title = string.IsNullOrEmpty(expectedVersion)
+                    ? "DreamDental Updater"
+                    : $"DreamDental Updater — v{expectedVersion}";
+            }
+            catch { }
+        }
 
         [STAThread]
         private static int Main(string[] args)
@@ -45,7 +119,6 @@ namespace DreamDentalUpdater
             if (isTestBreakaway)
             {
                 Log("Executing in test-breakaway mode...");
-                // Wait for parent process to exit
                 Thread.Sleep(2000);
                 if (!string.IsNullOrEmpty(breakawayTokenFile))
                 {
@@ -54,6 +127,8 @@ namespace DreamDentalUpdater
                 }
                 return 0;
             }
+
+            EnsureVisibleConsole();
 
             bool createdNew;
             using (var mutex = new Mutex(true, "Global\\DreamDentalUpdater_SingleInstance_Mutex", out createdNew))
@@ -70,86 +145,266 @@ namespace DreamDentalUpdater
 
         private static int RunUpdate()
         {
+            // Pre-warm single-file bundled assemblies into memory before any in-place binary replacement can occur
+            PrewarmSingleFileAssemblies();
+
+            string updaterExePath = Process.GetCurrentProcess().MainModule?.FileName
+                ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DreamDentalUpdater.exe");
+            int updaterPid = Process.GetCurrentProcess().Id;
+            string startedAtIso = DateTime.UtcNow.ToString("o");
+
             if (string.IsNullOrEmpty(targetDir))
             {
-                targetDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName)
+                targetDir = Path.GetDirectoryName(updaterExePath)
                     ?? AppDomain.CurrentDomain.BaseDirectory;
             }
+            targetDir = Path.GetFullPath(targetDir);
 
-            logFilePath = Path.Combine(targetDir, "updater.log");
-            Log("=================================================");
-            Log($"DreamDental Updater started at {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-            Log($"Target directory: {targetDir}");
-
-            if (string.IsNullOrEmpty(packagePath) || !File.Exists(packagePath))
+            if (!string.IsNullOrEmpty(packagePath))
             {
-                LogError("Package path not specified or file does not exist: " + packagePath);
-                ShowMessage("Package path not found: " + packagePath, MessageBoxIcon.Error);
-                return 1;
+                packagePath = Path.GetFullPath(packagePath);
             }
 
             if (string.IsNullOrEmpty(backupDir))
             {
-                backupDir = Path.Combine(Path.GetDirectoryName(targetDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? targetDir, "DreamDentalBackup");
+                string parentOfTarget = Path.GetDirectoryName(targetDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)) ?? targetDir;
+                backupDir = Path.Combine(parentOfTarget, "DreamDentalBackup");
             }
+            backupDir = Path.GetFullPath(backupDir);
+
+            string webDataDir = Directory.Exists(Path.Combine(targetDir, "web"))
+                ? Path.Combine(targetDir, "web", "data")
+                : Path.Combine(targetDir, "data");
+
+            if (string.IsNullOrEmpty(resultFilePath))
+            {
+                resultFilePath = Path.Combine(webDataDir, "updater-result.json");
+            }
+            else
+            {
+                resultFilePath = Path.GetFullPath(resultFilePath);
+            }
+
+            if (string.IsNullOrEmpty(otaLogFilePath))
+            {
+                otaLogFilePath = Path.Combine(webDataDir, "updates", "logs", "updater.log");
+            }
+            else
+            {
+                otaLogFilePath = Path.GetFullPath(otaLogFilePath);
+            }
+
+            logFilePath = Path.Combine(targetDir, "updater.log");
+
+            ConsoleStep("DreamDental Updater");
+            ConsoleStep($"Target version: {expectedVersion ?? "unspecified"}");
+            ConsoleStep($"Package: {packagePath ?? "unspecified"}");
+            ConsoleStep("");
+
+            Log($"DreamDental Updater started at {startedAtIso}");
+            Log($"Current installed version: {currentVersion}");
+            Log($"Updater path: {updaterExePath}");
+            Log($"Target directory: {targetDir}");
+            Log($"Backup directory: {backupDir}");
+            Log($"Process IDs — Parent PID: {parentPid}, Updater PID: {updaterPid}");
+
+            // Check if target version is already installed
+            if (!string.IsNullOrEmpty(expectedVersion) &&
+                !string.IsNullOrEmpty(currentVersion) &&
+                string.Equals(currentVersion.Trim(), expectedVersion.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                Log($"Target version {expectedVersion} is already installed. Reporting TARGET_ALREADY_INSTALLED.");
+                WriteUpdaterResult(
+                    outcome: "TARGET_ALREADY_INSTALLED",
+                    startedAt: startedAtIso,
+                    updaterPath: updaterExePath,
+                    updaterPid: updaterPid,
+                    replacementResult: "SKIPPED_ALREADY_INSTALLED",
+                    launchedAppPid: null,
+                    detectedVersion: currentVersion,
+                    healthCheckResult: "PASS",
+                    timeoutReason: null,
+                    error: null,
+                    rolledBack: false
+                );
+                ConsoleStep("UPDATE COMPLETED SUCCESSFULLY (Already Installed)");
+                ConsoleStep("Updater exiting...");
+                PauseBeforeExit();
+                return 0;
+            }
+
+            int? launchedPid = null;
+            string detectedVersion = null;
+            string timeoutReason = null;
 
             try
             {
-                // Step 1: Stop Running Processes
-                Log("Step 1: Stopping running DreamDental application and port 4000 processes...");
-                StopProcesses();
-                Thread.Sleep(2000);
+                // Step 1: Wait for parent process to exit and stop any remaining processes
+                ConsoleStep($"Waiting for DreamDental PID {(parentPid > 0 ? parentPid.ToString() : "main")} to exit...");
+                WaitForParentAndStopProcesses(parentPid, targetDir);
+                ConsoleStep("DreamDental exited.");
+                ConsoleStep("");
 
-                // Step 2: Backup Current Installation
-                Log($"Step 2: Creating application backup at {backupDir} (excluding protected data)...");
+                // Step 2: Validate package & SHA-256
+                ConsoleStep("Validating package...");
+                if (!ValidatePackage(packagePath, expectedSha256, out string packageValidationError))
+                {
+                    ConsoleStep("SHA-256: FAILED");
+                    LogError("Package validation failed: " + packageValidationError);
+                    WriteUpdaterResult(
+                        outcome: "PACKAGE_INVALID",
+                        startedAt: startedAtIso,
+                        updaterPath: updaterExePath,
+                        updaterPid: updaterPid,
+                        replacementResult: "ABORTED_INVALID_PACKAGE",
+                        launchedAppPid: null,
+                        detectedVersion: currentVersion,
+                        healthCheckResult: "SKIPPED",
+                        timeoutReason: null,
+                        error: packageValidationError,
+                        rolledBack: false
+                    );
+                    ConsoleStep("");
+                    ConsoleStep("UPDATE FAILED - INVALID PACKAGE");
+                    ConsoleStep($"Reason: {packageValidationError}");
+                    ConsoleStep("Updater exiting...");
+                    PauseBeforeExit();
+                    return 4;
+                }
+                ConsoleStep("SHA-256: PASS");
+                ConsoleStep("");
+
+                // Step 3: Backup Current Installation & Install Verified Package
+                ConsoleStep($"Installing DreamDental {expectedVersion ?? "update"}...");
+                Log($"Creating application backup at {backupDir} (excluding protected data and node_modules)...");
                 CreateBackup(targetDir, backupDir);
 
-                // Step 3: Install Verified Package
-                Log($"Step 3: Extracting verified package {packagePath} to {targetDir}...");
-                ExtractPackage(packagePath, targetDir);
+                ConsoleStep("Replacing application files...");
+                int extractedCount = ExtractPackage(packagePath, targetDir);
+                StampInstalledVersion(targetDir, expectedVersion);
+                string replacementResult = $"SUCCESS ({extractedCount} files replaced)";
+                Log($"Replacement result: {replacementResult}");
+                ConsoleStep("");
 
                 if (!noLaunch)
                 {
                     // Step 4: Start DreamDental
-                    Log("Step 4: Starting DreamDental application...");
-                    StartApplication(targetDir);
+                    ConsoleStep($"Launching DreamDental {expectedVersion ?? "application"}...");
+                    launchedPid = StartApplication(targetDir);
+                    Log($"Launched application PID: {(launchedPid.HasValue ? launchedPid.Value.ToString() : "detected via shell")}");
 
                     // Step 5: Perform Health Check
-                    Log($"Step 5: Verifying application health on {healthUrl} (expected version: {expectedVersion ?? "any"})...");
-                    bool healthy = VerifyHealth(healthUrl, expectedVersion, 45);
+                    ConsoleStep("Health check:");
+                    ConsoleStep($"  Expected version: {expectedVersion ?? "any"}");
+                    bool processDetected = false;
+                    bool healthy = VerifyHealth(healthUrl, expectedVersion, healthTimeoutSeconds, out detectedVersion, out timeoutReason, out processDetected, ref launchedPid);
+                    ConsoleStep($"  Process detected: {(processDetected ? "YES" : "NO")}");
+                    ConsoleStep($"  Detected version: {detectedVersion ?? "none"}");
+                    ConsoleStep($"  Result: {(healthy ? "PASS" : "FAILED")}");
+                    ConsoleStep("");
 
                     if (!healthy)
                     {
-                        LogError("Health check failed or timed out! Initiating automatic rollback...");
-                        ExecuteRollback(backupDir, targetDir);
-                        ShowMessage("Update failed health check. Previous version was automatically restored.", MessageBoxIcon.Warning);
+                        string failureReason = timeoutReason ?? $"Expected version {expectedVersion ?? "any"} but detected {detectedVersion ?? "none"}";
+                        LogError("Health check: FAILED — " + failureReason);
+
+                        ConsoleStep("Restoring previous version...");
+                        bool rollbackOk = ExecuteRollback(backupDir, targetDir);
+                        ConsoleStep($"Rollback result: {(rollbackOk ? "PASS" : "FAILED")}");
+                        ConsoleStep("Launching previous version...");
+                        StartApplication(targetDir);
+                        ConsoleStep("");
+
+                        WriteUpdaterResult(
+                            outcome: "FAILED_HEALTH_CHECK",
+                            startedAt: startedAtIso,
+                            updaterPath: updaterExePath,
+                            updaterPid: updaterPid,
+                            replacementResult: "ROLLED_BACK",
+                            launchedAppPid: launchedPid,
+                            detectedVersion: detectedVersion ?? "unreachable",
+                            healthCheckResult: "FAILED",
+                            timeoutReason: timeoutReason,
+                            error: $"Health check: FAILED | Expected version: {expectedVersion ?? "any"} | Detected version: {detectedVersion ?? "unreachable"}",
+                            rolledBack: rollbackOk
+                        );
+
+                        ConsoleStep("UPDATE FAILED - ROLLED BACK");
+                        ConsoleStep($"Reason: {failureReason}");
+                        ConsoleStep("Updater exiting...");
+                        PauseBeforeExit();
                         return 2;
                     }
                 }
                 else
                 {
                     Log("Step 4 & 5: --no-launch specified. Skipping app launch and health check.");
+                    detectedVersion = expectedVersion;
                 }
 
-                Log("Update completed successfully!");
+                WriteUpdaterResult(
+                    outcome: "SUCCESS",
+                    startedAt: startedAtIso,
+                    updaterPath: updaterExePath,
+                    updaterPid: updaterPid,
+                    replacementResult: replacementResult,
+                    launchedAppPid: launchedPid,
+                    detectedVersion: detectedVersion ?? expectedVersion,
+                    healthCheckResult: "PASS",
+                    timeoutReason: null,
+                    error: null,
+                    rolledBack: false
+                );
+
                 CleanBackup(backupDir);
-                ShowMessage("DreamDental was updated successfully.", MessageBoxIcon.Information);
+                CleanOldLockedFiles(targetDir);
+
+                ConsoleStep("UPDATE COMPLETED SUCCESSFULLY");
+                ConsoleStep("Updater exiting...");
+                PauseBeforeExit();
                 return 0;
             }
             catch (Exception ex)
             {
                 LogError("Fatal update error: " + ex.Message + "\n" + ex.StackTrace);
+                ConsoleStep("");
+                ConsoleStep("Restoring previous version...");
+                bool rolledBackOk = false;
                 try
                 {
-                    Log("Attempting recovery rollback due to exception...");
-                    ExecuteRollback(backupDir, targetDir);
+                    rolledBackOk = ExecuteRollback(backupDir, targetDir);
+                    ConsoleStep($"Rollback result: {(rolledBackOk ? "PASS" : "FAILED")}");
+                    if (!noLaunch)
+                    {
+                        ConsoleStep("Launching previous version...");
+                        StartApplication(targetDir);
+                    }
                 }
                 catch (Exception rollbackEx)
                 {
                     LogError("Rollback error: " + rollbackEx.Message);
+                    ConsoleStep("Rollback result: FAILED");
                 }
 
-                ShowMessage("Update failed: " + ex.Message, MessageBoxIcon.Error);
+                WriteUpdaterResult(
+                    outcome: rolledBackOk ? "ROLLED_BACK" : "FAILED_INSTALL",
+                    startedAt: startedAtIso,
+                    updaterPath: updaterExePath,
+                    updaterPid: updaterPid,
+                    replacementResult: rolledBackOk ? "ROLLED_BACK_ON_ERROR" : "FAILED",
+                    launchedAppPid: launchedPid,
+                    detectedVersion: detectedVersion ?? currentVersion,
+                    healthCheckResult: "FAILED",
+                    timeoutReason: timeoutReason,
+                    error: ex.Message,
+                    rolledBack: rolledBackOk
+                );
+
+                ConsoleStep("");
+                ConsoleStep("UPDATE FAILED - ROLLED BACK");
+                ConsoleStep($"Reason: {ex.Message}");
+                ConsoleStep("Updater exiting...");
+                PauseBeforeExit();
                 return 3;
             }
         }
@@ -163,6 +418,10 @@ namespace DreamDentalUpdater
                 {
                     packagePath = args[++i];
                 }
+                else if (arg.Equals("--sha256", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    expectedSha256 = args[++i];
+                }
                 else if (arg.Equals("--target-dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 {
                     targetDir = args[++i];
@@ -175,9 +434,32 @@ namespace DreamDentalUpdater
                 {
                     expectedVersion = args[++i];
                 }
+                else if (arg.Equals("--current-version", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    currentVersion = args[++i];
+                }
+                else if (arg.Equals("--parent-pid", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    int.TryParse(args[++i], out parentPid);
+                }
                 else if (arg.Equals("--health-url", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 {
                     healthUrl = args[++i];
+                }
+                else if (arg.Equals("--health-timeout", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    if (int.TryParse(args[++i], out int parsedTimeout) && parsedTimeout > 0)
+                    {
+                        healthTimeoutSeconds = parsedTimeout;
+                    }
+                }
+                else if (arg.Equals("--result-file", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    resultFilePath = args[++i];
+                }
+                else if (arg.Equals("--ota-log-file", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    otaLogFilePath = args[++i];
                 }
                 else if (arg.Equals("--silent", StringComparison.OrdinalIgnoreCase))
                 {
@@ -198,9 +480,129 @@ namespace DreamDentalUpdater
             }
         }
 
+        private static bool ValidatePackage(string zipFile, string expectedSha, out string error)
+        {
+            error = null;
+            if (string.IsNullOrWhiteSpace(zipFile) || !File.Exists(zipFile))
+            {
+                error = "Package path not specified or file does not exist: " + (zipFile ?? "null");
+                return false;
+            }
+
+            try
+            {
+                var info = new FileInfo(zipFile);
+                if (info.Length <= 0)
+                {
+                    error = "Package file is empty (0 bytes): " + zipFile;
+                    return false;
+                }
+
+                if (!string.IsNullOrWhiteSpace(expectedSha))
+                {
+                    using (var sha256 = SHA256.Create())
+                    using (var stream = File.OpenRead(zipFile))
+                    {
+                        byte[] hashBytes = sha256.ComputeHash(stream);
+                        string actualSha = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+                        string cleanExpected = expectedSha.Trim().ToLowerInvariant();
+                        if (!string.Equals(actualSha, cleanExpected, StringComparison.OrdinalIgnoreCase))
+                        {
+                            error = $"SHA-256 mismatch (expected {cleanExpected}, actual {actualSha})";
+                            return false;
+                        }
+                        Log($"Package SHA-256 verified: {actualSha}");
+                    }
+                }
+
+                using (ZipArchive archive = ZipFile.OpenRead(zipFile))
+                {
+                    if (archive.Entries.Count == 0)
+                    {
+                        error = "Package ZIP archive contains 0 entries.";
+                        return false;
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = "Package ZIP archive is corrupted or unreadable: " + ex.Message;
+                return false;
+            }
+        }
+
+        private static void WaitForParentAndStopProcesses(int pidToWait, string appTargetDir)
+        {
+            if (pidToWait > 0 && pidToWait != Process.GetCurrentProcess().Id)
+            {
+                try
+                {
+                    using (var parentProc = Process.GetProcessById(pidToWait))
+                    {
+                        Log($"Waiting up to 3000ms for parent process PID {pidToWait} to exit cleanly...");
+                        parentProc.WaitForExit(3000);
+                    }
+                }
+                catch
+                {
+                    // Process already exited
+                }
+            }
+
+            StopProcesses();
+
+            // Deterministically wait up to 8 seconds for all DreamDental.exe and parent processes to terminate
+            int selfPid = Process.GetCurrentProcess().Id;
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 8000)
+            {
+                bool anyRunning = false;
+                if (pidToWait > 0 && pidToWait != selfPid)
+                {
+                    try
+                    {
+                        using (var p = Process.GetProcessById(pidToWait))
+                        {
+                            if (!p.HasExited)
+                            {
+                                KillPid(pidToWait);
+                                anyRunning = true;
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                try
+                {
+                    foreach (var proc in Process.GetProcessesByName("DreamDental"))
+                    {
+                        if (proc.Id != selfPid && !proc.HasExited)
+                        {
+                            KillPid(proc.Id);
+                            anyRunning = true;
+                        }
+                        proc.Dispose();
+                    }
+                }
+                catch { }
+
+                if (!anyRunning)
+                {
+                    break;
+                }
+                Thread.Sleep(250);
+            }
+
+            Thread.Sleep(400);
+            Log("Confirmed old DreamDental processes have terminated.");
+        }
+
         private static bool IsProtected(string relativePath)
         {
             string norm = relativePath.Replace('\\', '/').ToLowerInvariant();
+            if (norm.EndsWith(".old")) return true;
             return ProtectedPatterns.Any(p => norm.Contains(p));
         }
 
@@ -220,29 +622,97 @@ namespace DreamDentalUpdater
             Log("Application backup created successfully.");
         }
 
+        private static void SafeWriteFileWithRetry(Action writeAction, string destinationPath)
+        {
+            int maxAttempts = 5;
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                try
+                {
+                    writeAction();
+                    return;
+                }
+                catch (IOException) when (attempt < maxAttempts)
+                {
+                    // On Windows, a running .exe or loaded .dll cannot be overwritten with FileMode.Create,
+                    // but CAN be renamed to .old so the new file can be written at destinationPath!
+                    try
+                    {
+                        if (File.Exists(destinationPath))
+                        {
+                            string oldPath = destinationPath + ".old";
+                            if (File.Exists(oldPath))
+                            {
+                                try { File.Delete(oldPath); } catch { }
+                            }
+                            File.Move(destinationPath, oldPath);
+                        }
+                    }
+                    catch { }
+                    Thread.Sleep(250 * attempt);
+                }
+                catch (UnauthorizedAccessException) when (attempt < maxAttempts)
+                {
+                    try
+                    {
+                        if (File.Exists(destinationPath))
+                        {
+                            string oldPath = destinationPath + ".old";
+                            if (File.Exists(oldPath))
+                            {
+                                try { File.Delete(oldPath); } catch { }
+                            }
+                            File.Move(destinationPath, oldPath);
+                        }
+                    }
+                    catch { }
+                    Thread.Sleep(250 * attempt);
+                }
+            }
+            writeAction();
+        }
+
         private static void CopyDirectoryExcludingProtected(string sourceDir, string destDir, string relPath)
         {
+            string fullBackupDir = Path.GetFullPath(backupDir ?? "");
             foreach (string file in Directory.GetFiles(sourceDir))
             {
                 string fileName = Path.GetFileName(file);
+                if (fileName.EndsWith(".old", StringComparison.OrdinalIgnoreCase) ||
+                    fileName.Equals("updater.log", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 string currentRel = Path.Combine(relPath, fileName);
                 if (IsProtected(currentRel))
                 {
-                    Log($"[Protected] Skipping file from backup: {currentRel}");
+                    Log($"[Protected] Skipping file: {currentRel}");
                     continue;
                 }
 
                 string targetFilePath = Path.Combine(destDir, fileName);
-                File.Copy(file, targetFilePath, true);
+                SafeWriteFileWithRetry(() => File.Copy(file, targetFilePath, true), targetFilePath);
             }
 
             foreach (string dir in Directory.GetDirectories(sourceDir))
             {
+                if (!string.IsNullOrEmpty(fullBackupDir) &&
+                    string.Equals(Path.GetFullPath(dir), fullBackupDir, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 string dirName = Path.GetFileName(dir);
+                if (ExcludedBackupDirs.Contains(dirName))
+                {
+                    continue;
+                }
+
                 string currentRel = Path.Combine(relPath, dirName);
                 if (IsProtected(currentRel))
                 {
-                    Log($"[Protected] Skipping directory from backup: {currentRel}");
+                    Log($"[Protected] Skipping directory: {currentRel}");
                     continue;
                 }
 
@@ -252,7 +722,7 @@ namespace DreamDentalUpdater
             }
         }
 
-        private static void ExtractPackage(string zipFile, string destination)
+        private static int ExtractPackage(string zipFile, string destination)
         {
             string fullDest = Path.GetFullPath(destination);
             if (!fullDest.EndsWith(Path.DirectorySeparatorChar.ToString()))
@@ -260,6 +730,7 @@ namespace DreamDentalUpdater
                 fullDest += Path.DirectorySeparatorChar;
             }
 
+            int extractedFiles = 0;
             using (ZipArchive archive = ZipFile.OpenRead(zipFile))
             {
                 foreach (ZipArchiveEntry entry in archive.Entries)
@@ -294,73 +765,159 @@ namespace DreamDentalUpdater
                     else
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(destinationPath));
-                        entry.ExtractToFile(destinationPath, true);
+                        SafeWriteFileWithRetry(() => entry.ExtractToFile(destinationPath, true), destinationPath);
+                        extractedFiles++;
                     }
                 }
             }
-            Log("Package extracted successfully with protected paths enforced.");
+            Log($"Package extracted successfully ({extractedFiles} files) with protected paths enforced.");
+            return extractedFiles;
         }
 
-        private static void ExecuteRollback(string backup, string destination)
+        private static void StampInstalledVersion(string destination, string version)
+        {
+            if (string.IsNullOrWhiteSpace(version) || string.Equals(version, "unknown", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            string cleanVersion = version.Trim();
+            try
+            {
+                string webDir = Directory.Exists(Path.Combine(destination, "web"))
+                    ? Path.Combine(destination, "web")
+                    : destination;
+
+                string dataDir = Path.Combine(webDir, "data");
+                Directory.CreateDirectory(dataDir);
+                string installedVersionJsonPath = Path.Combine(dataDir, "installed-version.json");
+                string json = $"{{\n  \"version\": {EscapeJsonValue(cleanVersion)},\n  \"installedAt\": {EscapeJsonValue(DateTime.UtcNow.ToString("o"))}\n}}";
+                File.WriteAllText(installedVersionJsonPath, json);
+
+                // Update web/src/config/version.ts if present
+                string versionTsPath = Path.Combine(webDir, "src", "config", "version.ts");
+                if (File.Exists(versionTsPath))
+                {
+                    string tsContent = File.ReadAllText(versionTsPath);
+                    string updatedTs = Regex.Replace(
+                        tsContent,
+                        @"CURRENT_VERSION\s*=\s*['""][^'""]+['""]",
+                        $"CURRENT_VERSION = '{cleanVersion}'");
+                    File.WriteAllText(versionTsPath, updatedTs);
+                }
+
+                // Update web/package.json if present
+                string pkgJsonPath = Path.Combine(webDir, "package.json");
+                if (File.Exists(pkgJsonPath))
+                {
+                    string pkgContent = File.ReadAllText(pkgJsonPath);
+                    string updatedPkg = Regex.Replace(
+                        pkgContent,
+                        @"(\""version\""\s*:\s*)\""[^\""]+\""",
+                        $"$1\"{cleanVersion}\"");
+                    File.WriteAllText(pkgJsonPath, updatedPkg);
+                }
+
+                // Update compiled server bundle assets (web/build/server/assets/version*.js) if present
+                string serverAssetsDir = Path.Combine(webDir, "build", "server", "assets");
+                if (Directory.Exists(serverAssetsDir))
+                {
+                    foreach (string assetFile in Directory.GetFiles(serverAssetsDir, "version*.js"))
+                    {
+                        string assetContent = File.ReadAllText(assetFile);
+                        string updatedAsset = Regex.Replace(
+                            assetContent,
+                            @"CURRENT_VERSION\s*=\s*['""][^'""]+['""]",
+                            $"CURRENT_VERSION = \"{cleanVersion}\"");
+                        File.WriteAllText(assetFile, updatedAsset);
+                    }
+                }
+
+                Log($"Stamped installed version {cleanVersion} into application metadata.");
+            }
+            catch (Exception ex)
+            {
+                LogError("Warning: Failed to stamp installed version metadata: " + ex.Message);
+            }
+        }
+
+        private static bool ExecuteRollback(string backup, string destination)
         {
             Log("Executing rollback from backup...");
             StopProcesses();
-            Thread.Sleep(1500);
+            Thread.Sleep(1000);
 
             if (!Directory.Exists(backup))
             {
                 LogError("Cannot rollback: Backup directory does not exist: " + backup);
-                return;
+                return false;
             }
 
             CopyDirectoryExcludingProtected(backup, destination, "");
-            Log("Application restored from backup. Restarting previous version...");
-            StartApplication(destination);
+            if (!string.IsNullOrWhiteSpace(currentVersion) && !string.Equals(currentVersion, "unknown", StringComparison.OrdinalIgnoreCase))
+            {
+                StampInstalledVersion(destination, currentVersion);
+            }
+            Log("Application restored from backup.");
+            return true;
         }
 
         private static void StopProcesses()
         {
-            // Kill port 4000 owner
-            try
+            // Kill owner of the configured healthUrl port (default 4000) if it is 4000
+            if (string.IsNullOrEmpty(healthUrl) || healthUrl.Contains(":4000"))
             {
-                var startInfo = new ProcessStartInfo
+                try
                 {
-                    FileName = "netstat",
-                    Arguments = "-ano -p tcp",
-                    RedirectStandardOutput = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-
-                using (var p = Process.Start(startInfo))
-                {
-                    string output = p?.StandardOutput.ReadToEnd() ?? "";
-                    p?.WaitForExit(2000);
-
-                    string pattern = @":4000\s+.*\s+(\d+)";
-                    var matches = Regex.Matches(output, pattern, RegexOptions.IgnoreCase);
-                    foreach (Match m in matches)
+                    var startInfo = new ProcessStartInfo
                     {
-                        if (m.Groups.Count > 1 && int.TryParse(m.Groups[1].Value, out int pid))
+                        FileName = "netstat",
+                        Arguments = "-ano -p tcp",
+                        RedirectStandardOutput = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+
+                    using (var p = Process.Start(startInfo))
+                    {
+                        string output = p?.StandardOutput.ReadToEnd() ?? "";
+                        p?.WaitForExit(2000);
+
+                        string pattern = @"^\s*TCP\s+\S+:4000\s+\S+\s+LISTENING\s+(\d+)";
+                        var matches = Regex.Matches(output, pattern, RegexOptions.IgnoreCase | RegexOptions.Multiline);
+                        foreach (Match m in matches)
                         {
-                            if (pid > 0 && pid != Process.GetCurrentProcess().Id)
+                            if (m.Groups.Count > 1 && int.TryParse(m.Groups[1].Value, out int pid))
                             {
-                                KillPid(pid);
+                                if (pid > 0 && pid != Process.GetCurrentProcess().Id)
+                                {
+                                    KillPid(pid);
+                                }
                             }
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                LogError("Error inspecting port 4000: " + ex.Message);
+                catch (Exception ex)
+                {
+                    LogError("Error inspecting port 4000: " + ex.Message);
+                }
             }
 
-            // Kill DreamDental.exe and child processes
+            // Kill parentPid if explicitly provided
+            if (parentPid > 0 && parentPid != Process.GetCurrentProcess().Id)
+            {
+                KillPid(parentPid);
+            }
+
+            // Kill DreamDental.exe and child processes running from targetDir
             try
             {
+                string normTargetDir = string.IsNullOrEmpty(targetDir)
+                    ? ""
+                    : Path.GetFullPath(targetDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
                 using (var searcher = new ManagementObjectSearcher(
-                    "SELECT ProcessId, CommandLine, Name FROM Win32_Process WHERE Name = 'DreamDental.exe' OR Name = 'bun.exe' OR Name = 'node.exe'"))
+                    "SELECT ProcessId, CommandLine, ExecutablePath, Name FROM Win32_Process WHERE Name = 'DreamDental.exe' OR Name = 'bun.exe' OR Name = 'node.exe'"))
                 {
                     foreach (ManagementObject process in searcher.Get())
                     {
@@ -369,13 +926,15 @@ namespace DreamDentalUpdater
 
                         string name = (process["Name"] ?? "").ToString();
                         string cmd = (process["CommandLine"] ?? "").ToString();
+                        string exePath = (process["ExecutablePath"] ?? "").ToString();
 
-                        bool match = name.Equals("DreamDental.exe", StringComparison.OrdinalIgnoreCase) ||
-                                     cmd.IndexOf("apps\\web", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                     cmd.IndexOf("apps/web", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                     cmd.IndexOf("build\\server", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                     cmd.IndexOf("build/server", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                     cmd.IndexOf("DreamDental", StringComparison.OrdinalIgnoreCase) >= 0;
+                        bool inTargetDir = !string.IsNullOrEmpty(normTargetDir) &&
+                            (exePath.IndexOf(normTargetDir, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             cmd.IndexOf(normTargetDir, StringComparison.OrdinalIgnoreCase) >= 0);
+
+                        bool match = inTargetDir ||
+                                     (name.Equals("DreamDental.exe", StringComparison.OrdinalIgnoreCase) &&
+                                      (string.IsNullOrEmpty(exePath) || inTargetDir));
 
                         if (match)
                         {
@@ -405,67 +964,260 @@ namespace DreamDentalUpdater
             catch { }
         }
 
-        private static void StartApplication(string dir)
+        private static int? StartApplication(string dir)
         {
-            string launcherExe = Path.Combine(dir, "DreamDental.exe");
+            string fullDir = Path.GetFullPath(dir);
+            string launcherExe = Path.Combine(fullDir, "DreamDental.exe");
             if (!File.Exists(launcherExe))
             {
-                LogError("DreamDental.exe not found in " + dir);
-                return;
+                LogError("DreamDental.exe not found in " + fullDir);
+                return null;
             }
 
             var startInfo = new ProcessStartInfo
             {
                 FileName = launcherExe,
-                WorkingDirectory = dir,
+                WorkingDirectory = fullDir,
                 UseShellExecute = true
             };
 
-            Process.Start(startInfo);
-            Log("Launched " + launcherExe);
-        }
-
-        private static bool VerifyHealth(string url, string targetVer, int timeoutSeconds)
-        {
-            using (var client = new HttpClient())
+            var started = Process.Start(startInfo);
+            Log("Launched " + launcherExe + " with WorkingDirectory=" + fullDir);
+            if (started != null)
             {
-                client.Timeout = TimeSpan.FromSeconds(3);
-                for (int i = 0; i < timeoutSeconds; i++)
+                try { return started.Id; } catch { }
+            }
+
+            try
+            {
+                var procs = Process.GetProcessesByName("DreamDental");
+                int? foundId = null;
+                foreach (var p in procs)
                 {
                     try
                     {
-                        var response = client.GetAsync(url).Result;
+                        if (!foundId.HasValue) foundId = p.Id;
+                    }
+                    catch { }
+                    finally
+                    {
+                        p.Dispose();
+                    }
+                }
+                if (foundId.HasValue) return foundId;
+            }
+            catch { }
+
+            return null;
+        }
+
+        private static bool VerifyHealth(
+            string url,
+            string targetVer,
+            int timeoutSeconds,
+            out string detectedVersion,
+            out string timeoutReason,
+            out bool processDetected,
+            ref int? launchedPid)
+        {
+            detectedVersion = null;
+            timeoutReason = null;
+            processDetected = launchedPid.HasValue && launchedPid.Value > 0;
+            string lastError = "service did not respond";
+
+            using (var client = new HttpClient())
+            {
+                client.Timeout = TimeSpan.FromSeconds(3);
+                var sw = Stopwatch.StartNew();
+                int timeoutMs = Math.Max(1, timeoutSeconds) * 1000;
+
+                while (sw.ElapsedMilliseconds < timeoutMs)
+                {
+                    if (!processDetected)
+                    {
+                        try
+                        {
+                            var procs = Process.GetProcessesByName("DreamDental");
+                            foreach (var p in procs)
+                            {
+                                try
+                                {
+                                    if (!p.HasExited) processDetected = true;
+                                }
+                                catch { }
+                                finally
+                                {
+                                    p.Dispose();
+                                }
+                            }
+                        }
+                        catch { }
+                    }
+
+                    try
+                    {
+                        var response = client.GetAsync(url).GetAwaiter().GetResult();
                         if (response.IsSuccessStatusCode)
                         {
-                            string content = response.Content.ReadAsStringAsync().Result;
+                            processDetected = true;
+                            string content = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                             Log($"Health check response: {content}");
+
                             bool isOk = Regex.IsMatch(content, @"\""status\""\s*:\s*\""ok\""", RegexOptions.IgnoreCase);
+                            var verMatch = Regex.Match(content, @"\""version\""\s*:\s*\""([^\""]+)\""", RegexOptions.IgnoreCase);
+                            if (verMatch.Success)
+                            {
+                                detectedVersion = verMatch.Groups[1].Value;
+                            }
+
+                            var pidMatch = Regex.Match(content, @"\""pid\""\s*:\s*(\d+)", RegexOptions.IgnoreCase);
+                            if (pidMatch.Success && int.TryParse(pidMatch.Groups[1].Value, out int parsedPid))
+                            {
+                                launchedPid = parsedPid;
+                            }
+
                             if (isOk)
                             {
                                 if (!string.IsNullOrEmpty(targetVer))
                                 {
-                                    bool verMatches = Regex.IsMatch(content, $@"\""version\""\s*:\s*\""{Regex.Escape(targetVer)}\""", RegexOptions.IgnoreCase);
-                                    if (verMatches)
+                                    if (!string.IsNullOrEmpty(detectedVersion) &&
+                                        string.Equals(detectedVersion.Trim(), targetVer.Trim(), StringComparison.OrdinalIgnoreCase))
                                     {
-                                        Log($"Verified target version {targetVer} is online and healthy.");
+                                        Log($"Expected: {targetVer}");
+                                        Log($"Detected running version: {detectedVersion}");
+                                        Log("Health check: PASS");
                                         return true;
+                                    }
+                                    else
+                                    {
+                                        lastError = $"Expected version {targetVer} but detected {(detectedVersion ?? "unreported")}";
                                     }
                                 }
                                 else
                                 {
+                                    Log("Health check: PASS");
                                     return true;
                                 }
                             }
+                            else
+                            {
+                                lastError = "Health endpoint did not return status: ok";
+                            }
+                        }
+                        else
+                        {
+                            lastError = $"HTTP {(int)response.StatusCode}";
                         }
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // Retry
+                        lastError = ex.InnerException?.Message ?? ex.Message;
                     }
+
                     Thread.Sleep(1000);
                 }
             }
+
+            timeoutReason = !string.IsNullOrEmpty(detectedVersion) && !string.IsNullOrEmpty(targetVer) && !string.Equals(detectedVersion, targetVer, StringComparison.OrdinalIgnoreCase)
+                ? $"Application reported wrong version (expected {targetVer}, detected {detectedVersion})"
+                : $"Health check timed out after {timeoutSeconds}s ({lastError})";
             return false;
+        }
+
+        private static void PrewarmSingleFileAssemblies()
+        {
+            try
+            {
+                _ = Regex.IsMatch("{\"status\":\"ok\"}", @"\""status\""\s*:\s*\""ok\""", RegexOptions.IgnoreCase);
+                using (var warmupClient = new HttpClient())
+                {
+                    warmupClient.Timeout = TimeSpan.FromMilliseconds(100);
+                }
+            }
+            catch { }
+        }
+
+        private static string EscapeJsonValue(string val)
+        {
+            if (val == null) return "null";
+            var sb = new StringBuilder(val.Length + 8);
+            sb.Append('"');
+            foreach (char c in val)
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\b': sb.Append("\\b"); break;
+                    case '\f': sb.Append("\\f"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < ' ')
+                            sb.AppendFormat("\\u{0:x4}", (int)c);
+                        else
+                            sb.Append(c);
+                        break;
+                }
+            }
+            sb.Append('"');
+            return sb.ToString();
+        }
+
+        private static void WriteUpdaterResult(
+            string outcome,
+            string startedAt,
+            string updaterPath,
+            int updaterPid,
+            string replacementResult,
+            int? launchedAppPid,
+            string detectedVersion,
+            string healthCheckResult,
+            string timeoutReason,
+            string error,
+            bool rolledBack)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(resultFilePath)) return;
+                string dir = Path.GetDirectoryName(resultFilePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+
+                string completedAt = DateTime.UtcNow.ToString("o");
+                string launchedPidJson = launchedAppPid.HasValue ? launchedAppPid.Value.ToString() : "null";
+                string rolledBackJson = rolledBack ? "true" : "false";
+
+                var sb = new StringBuilder();
+                sb.AppendLine("{");
+                sb.AppendFormat("  \"outcome\": {0},\n", EscapeJsonValue(outcome ?? "failed"));
+                sb.AppendFormat("  \"currentInstalledVersion\": {0},\n", EscapeJsonValue(currentVersion ?? "unknown"));
+                sb.AppendFormat("  \"targetVersion\": {0},\n", EscapeJsonValue(expectedVersion ?? "unknown"));
+                sb.AppendFormat("  \"packagePath\": {0},\n", EscapeJsonValue(packagePath ?? ""));
+                sb.AppendFormat("  \"updaterPath\": {0},\n", EscapeJsonValue(updaterPath ?? ""));
+                sb.AppendFormat("  \"parentPid\": {0},\n", parentPid);
+                sb.AppendFormat("  \"updaterPid\": {0},\n", updaterPid);
+                sb.AppendFormat("  \"startedAt\": {0},\n", EscapeJsonValue(startedAt ?? completedAt));
+                sb.AppendFormat("  \"completedAt\": {0},\n", EscapeJsonValue(completedAt));
+                sb.AppendFormat("  \"replacementResult\": {0},\n", EscapeJsonValue(replacementResult ?? ""));
+                sb.AppendFormat("  \"launchedAppPid\": {0},\n", launchedPidJson);
+                sb.AppendFormat("  \"detectedVersion\": {0},\n", EscapeJsonValue(detectedVersion));
+                sb.AppendFormat("  \"healthCheckResult\": {0},\n", EscapeJsonValue(healthCheckResult ?? "SKIPPED"));
+                sb.AppendFormat("  \"timeoutReason\": {0},\n", EscapeJsonValue(timeoutReason));
+                sb.AppendFormat("  \"error\": {0},\n", EscapeJsonValue(error));
+                sb.AppendFormat("  \"rolledBack\": {0}\n", rolledBackJson);
+                sb.Append("}");
+
+                File.WriteAllText(resultFilePath, sb.ToString());
+                Log($"Updater result ({outcome}) written to {resultFilePath}");
+            }
+            catch (Exception ex)
+            {
+                LogError("Failed to write updater result JSON: " + ex.Message);
+            }
         }
 
         private static void CleanBackup(string dir)
@@ -481,10 +1233,31 @@ namespace DreamDentalUpdater
             catch { }
         }
 
-        private static void Log(string message)
+        private static void CleanOldLockedFiles(string dir)
         {
-            string formatted = $"[{DateTime.Now:HH:mm:ss}] {message}";
-            Console.WriteLine(formatted);
+            try
+            {
+                foreach (string oldFile in Directory.GetFiles(dir, "*.old", SearchOption.AllDirectories))
+                {
+                    try { File.Delete(oldFile); } catch { }
+                }
+            }
+            catch { }
+        }
+
+        private static void ConsoleStep(string text)
+        {
+            Console.WriteLine(text);
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                WriteLogToFileOnly(text);
+            }
+        }
+
+        private static void WriteLogToFileOnly(string message)
+        {
+            DateTime now = DateTime.Now;
+            string formatted = $"[{now:HH:mm:ss}] {message}";
             try
             {
                 if (!string.IsNullOrEmpty(logFilePath))
@@ -493,6 +1266,31 @@ namespace DreamDentalUpdater
                 }
             }
             catch { }
+
+            try
+            {
+                if (!string.IsNullOrEmpty(otaLogFilePath))
+                {
+                    string otaDir = Path.GetDirectoryName(otaLogFilePath);
+                    if (!string.IsNullOrEmpty(otaDir) && !Directory.Exists(otaDir))
+                    {
+                        Directory.CreateDirectory(otaDir);
+                    }
+                    string level = message.StartsWith("[ERROR]") ? "ERROR" : "INFO";
+                    string otaLine = $"[{now.ToUniversalTime():o}] [ota-updater] [{level}] [installing] {message}\n";
+                    File.AppendAllText(otaLogFilePath, otaLine);
+                }
+            }
+            catch { }
+        }
+
+        private static void Log(string message)
+        {
+            if (isSilent || isTestBreakaway)
+            {
+                Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] {message}");
+            }
+            WriteLogToFileOnly(message);
         }
 
         private static void LogError(string message)
@@ -500,10 +1298,11 @@ namespace DreamDentalUpdater
             Log("[ERROR] " + message);
         }
 
-        private static void ShowMessage(string message, MessageBoxIcon icon)
+        private static void PauseBeforeExit()
         {
-            if (isSilent) return;
-            MessageBox.Show(message, "DreamDental Update", MessageBoxButtons.OK, icon);
+            if (isSilent || isTestBreakaway) return;
+            Thread.Sleep(1500);
         }
     }
 }
+

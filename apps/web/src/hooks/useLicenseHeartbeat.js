@@ -1,12 +1,17 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 
+const LICENSE_CACHE_TTL_MS = 60 * 1000;
+let lastVerifiedAt = 0;
+let lastLicensedResult = true;
+let inFlightCheckPromise = null;
+
 export function useLicenseHeartbeat() {
   // Assume licensed initially to prevent flicker, until proven otherwise
-  const [isLicensed, setIsLicensed] = useState(true); 
+  const [isLicensed, setIsLicensed] = useState(lastLicensedResult); 
   const [isOnline, setIsOnline] = useState(typeof window !== "undefined" ? window.navigator.onLine : true);
   const [isLocked, setIsLocked] = useState(false);
-  const [isLicenseLoading, setIsLicenseLoading] = useState(true);
+  const [isLicenseLoading, setIsLicenseLoading] = useState(lastVerifiedAt === 0);
   
   const offlineTimer = useRef(null);
   const failedPingsRef = useRef(0);
@@ -31,13 +36,27 @@ export function useLicenseHeartbeat() {
     }
   };
 
-  const checkLicenseStatus = async () => {
+  const checkLicenseStatus = async (force = false) => {
+    if (!force && lastVerifiedAt > 0 && Date.now() - lastVerifiedAt < LICENSE_CACHE_TTL_MS) {
+      setIsLicensed(lastLicensedResult);
+      setIsLicenseLoading(false);
+      return;
+    }
+
     try {
-      const res = await fetch(`/api/license/check?t=${Date.now()}`, { cache: 'no-store' });
-      const data = await res.json();
+      if (!inFlightCheckPromise || force) {
+        inFlightCheckPromise = fetch(`/api/license/check?t=${Date.now()}`, { cache: 'no-store' })
+          .then((res) => res.json())
+          .finally(() => {
+            inFlightCheckPromise = null;
+          });
+      }
+      const data = await inFlightCheckPromise;
       
       if (data.valid) {
         failedPingsRef.current = 0;
+        lastVerifiedAt = Date.now();
+        lastLicensedResult = true;
         setIsLicensed(true);
         handleOnline();
       } else if (data.offline) {
@@ -48,6 +67,8 @@ export function useLicenseHeartbeat() {
       } else {
         // Explicitly invalid or revoked
         failedPingsRef.current = 0;
+        lastVerifiedAt = Date.now();
+        lastLicensedResult = false;
         setIsLicensed(false);
       }
     } catch (e) {
@@ -62,7 +83,7 @@ export function useLicenseHeartbeat() {
   };
 
   useEffect(() => {
-    checkLicenseStatus();
+    checkLicenseStatus(false);
   }, []);
 
   useEffect(() => {
@@ -70,7 +91,7 @@ export function useLicenseHeartbeat() {
 
     const onWindowOnline = () => {
       handleOnline();
-      checkLicenseStatus();
+      checkLicenseStatus(true);
     };
 
     const onWindowOffline = () => {
@@ -80,7 +101,7 @@ export function useLicenseHeartbeat() {
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        checkLicenseStatus();
+        checkLicenseStatus(false);
       }
     };
 
@@ -91,7 +112,7 @@ export function useLicenseHeartbeat() {
     // Periodic heartbeat check every 5 minutes (reduced from 20s to eliminate DB query storms)
     const HEARTBEAT_INTERVAL_MS = 5 * 60 * 1000;
     const pingInterval = setInterval(() => {
-      checkLicenseStatus();
+      checkLicenseStatus(true);
     }, HEARTBEAT_INTERVAL_MS);
 
     return () => {
@@ -104,7 +125,7 @@ export function useLicenseHeartbeat() {
   }, [isLicensed]);
 
   const forceRetry = async () => {
-    await checkLicenseStatus();
+    await checkLicenseStatus(true);
   };
 
   return {

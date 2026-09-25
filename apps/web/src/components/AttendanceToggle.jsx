@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/utils/useLanguage";
 import { Card } from "@/components/ui";
+import { toast } from "sonner";
 
 export default function AttendanceToggle({ user }) {
   const { t, isRTL } = useLanguage();
@@ -84,11 +85,11 @@ export default function AttendanceToggle({ user }) {
         }
       } else {
         const errData = await res.json().catch(() => ({}));
-        alert(errData.error || "Failed to update attendance status.");
+        toast.error(errData.error || "Failed to update attendance status.");
       }
     } catch (err) {
       console.error("Attendance action failed", err);
-      alert("Network error. Failed to update attendance status.");
+      toast.error("Network error. Failed to update attendance status.");
     } finally {
       setLoading(false);
     }

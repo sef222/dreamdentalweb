@@ -10,6 +10,7 @@ import LicenseLockModal from "./LicenseLockModal";
 import LicenseActivationModal from "./LicenseActivationModal";
 import UpdateModal from "./UpdateModal";
 import BackgroundUpdateIndicator from "./BackgroundUpdateIndicator";
+import GlobalUpdateNotification from "./GlobalUpdateNotification";
 import { useLicenseHeartbeat } from "@/hooks/useLicenseHeartbeat";
 import { useUpdateStatus } from "@/hooks/useUpdateStatus";
 import { useLanguage } from "@/utils/useLanguage";
@@ -65,23 +66,48 @@ export default function AppLayout({ children }) {
   const {
     status: updateStatus,
     startDownload,
+    startBackgroundDownload,
+    startUpdateNow,
+    updateNow,
     pauseDownload,
     resumeDownload,
-    deferUpdate,
     applyUpdate,
+    retryUpdate,
     skipVersion,
     cancelDownload,
+    showNotification,
+    hasPromptedAvailable,
+    markAvailablePrompted,
+    hasPromptedStaged,
+    markStagedPrompted,
   } = useUpdateStatus();
 
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
-  const [hasPromptedAvailable, setHasPromptedAvailable] = useState(false);
 
   useEffect(() => {
-    if (updateStatus?.state === "available" && !hasPromptedAvailable) {
+    const availVer = updateStatus?.availableUpdate?.version || "available";
+    const stagedVer = updateStatus?.stagedUpdate?.version || updateStatus?.availableUpdate?.version || "staged";
+    if (updateStatus?.state === "available" && !hasPromptedAvailable(availVer)) {
+      markAvailablePrompted(availVer);
       setIsUpdateModalOpen(true);
-      setHasPromptedAvailable(true);
+    } else if (
+      updateStatus?.state === "staged" &&
+      updateStatus?.mode === "immediate" &&
+      !hasPromptedStaged(stagedVer)
+    ) {
+      markStagedPrompted(stagedVer);
+      setIsUpdateModalOpen(true);
     }
-  }, [updateStatus?.state, hasPromptedAvailable]);
+  }, [
+    updateStatus?.state,
+    updateStatus?.mode,
+    updateStatus?.availableUpdate?.version,
+    updateStatus?.stagedUpdate?.version,
+    hasPromptedAvailable,
+    markAvailablePrompted,
+    hasPromptedStaged,
+    markStagedPrompted,
+  ]);
 
   const isArabic = language === "ar";
   const searchRef = useRef(null);
@@ -429,25 +455,38 @@ export default function AppLayout({ children }) {
       )}
       <LicenseLockModal isLocked={isLicensed && isLocked} forceRetry={forceRetry} />
 
+      {/* Global Top-Right Persistent OTA Update Notification */}
+      <GlobalUpdateNotification />
+
       {/* In-App OTA Update Modal */}
       <UpdateModal
         status={updateStatus}
         isOpen={isUpdateModalOpen}
         onClose={() => setIsUpdateModalOpen(false)}
         onUpdate={() => {
-          startDownload();
+          const isAlreadyStaged = updateStatus?.state === "staged";
+          startUpdateNow();
+          if (!isAlreadyStaged) {
+            setIsUpdateModalOpen(false);
+          }
+        }}
+        onDownloadBackground={() => {
+          startBackgroundDownload();
           setIsUpdateModalOpen(false);
         }}
-        onApply={applyUpdate}
+        onApply={() => {
+          applyUpdate();
+          setIsUpdateModalOpen(false);
+        }}
+        onRetry={() => {
+          retryUpdate();
+          setIsUpdateModalOpen(false);
+        }}
         onSkip={(ver) => {
           skipVersion(ver);
           setIsUpdateModalOpen(false);
         }}
         onCancel={cancelDownload}
-        onDefer={(installOnRestart) => {
-          deferUpdate(installOnRestart);
-          setIsUpdateModalOpen(false);
-        }}
         onPause={pauseDownload}
         onResume={resumeDownload}
       />

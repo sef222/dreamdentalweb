@@ -70,31 +70,82 @@ describe('BackgroundUpdateIndicator component', () => {
     expect(onResume).toHaveBeenCalledTimes(1);
   });
 
-  it('renders staged ready state', () => {
+  it('renders available state and remains visible even when notificationVisible is false', () => {
+    render(
+      <BackgroundUpdateIndicator
+        status={{
+          state: 'available',
+          availableUpdate: mockUpdate,
+          notificationVisible: false,
+        }}
+      />
+    );
+
+    expect(screen.getByTestId('background-update-available')).toBeInTheDocument();
+    expect(screen.getByText(/Update Available v1\.4\.0/)).toBeInTheDocument();
+  });
+
+  it('renders staged ready state and remains visible even when notificationVisible is false', () => {
     render(
       <BackgroundUpdateIndicator
         status={{
           state: 'staged',
-          stagedUpdate: { version: '1.4.0', installOnRestart: false },
+          stagedUpdate: { version: '1.4.0' },
+          notificationVisible: false,
         }}
       />
     );
 
     expect(screen.getByTestId('background-update-staged')).toBeInTheDocument();
-    expect(screen.getByText(/Update v1\.4\.0 ready/)).toBeInTheDocument();
+    expect(screen.getByText(/Install v1\.4\.0 \(Update Ready\)/)).toBeInTheDocument();
   });
 
-  it('renders install-on-restart state correctly', () => {
+  it('renders installing state correctly', () => {
     render(
       <BackgroundUpdateIndicator
         status={{
-          state: 'waiting_for_install',
-          stagedUpdate: { version: '1.4.0', installOnRestart: true },
+          state: 'installing',
+          stagedUpdate: { version: '1.4.0' },
         }}
       />
     );
 
-    expect(screen.getByTestId('background-update-staged')).toBeInTheDocument();
-    expect(screen.getByText(/Update v1\.4\.0 on restart/)).toBeInTheDocument();
+    expect(screen.getByTestId('background-update-installing')).toBeInTheDocument();
+    expect(screen.getByText(/Closing for update\.\.\./)).toBeInTheDocument();
+  });
+
+  it('renders failed state correctly and hides when completed or skipped', () => {
+    const { rerender, container } = render(
+      <BackgroundUpdateIndicator
+        status={{
+          state: 'failed',
+          stagedUpdate: { version: '1.4.0' },
+        }}
+      />
+    );
+
+    expect(screen.getByTestId('background-update-failed')).toBeInTheDocument();
+    expect(screen.getByText(/Update Failed/)).toBeInTheDocument();
+
+    rerender(
+      <BackgroundUpdateIndicator
+        status={{
+          state: 'completed',
+          availableUpdate: null,
+        }}
+      />
+    );
+    expect(container.firstChild).toBeNull();
+
+    rerender(
+      <BackgroundUpdateIndicator
+        status={{
+          state: 'skipped',
+          availableUpdate: mockUpdate,
+        }}
+      />
+    );
+    expect(container.firstChild).toBeNull();
   });
 });
+

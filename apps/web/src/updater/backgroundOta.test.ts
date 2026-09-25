@@ -184,8 +184,8 @@ describe('True Background OTA Updates', () => {
     });
   });
 
-  describe('Staging & Install Deferral (installOnRestart)', () => {
-    it('manages 16-state transitions for pausing, resuming, staging, and deferral', () => {
+  describe('Staging & Direct Installation Transitions (no installOnRestart)', () => {
+    it('manages state transitions for pausing, resuming, staging, and direct installation without waiting_for_install', () => {
       const sm = new UpdateStateMachine('idle');
 
       sm.transitionTo('checking');
@@ -207,27 +207,18 @@ describe('True Background OTA Updates', () => {
       sm.transitionTo('staged');
       expect(sm.getState()).toBe('staged');
 
-      // Deferral to restart
-      expect(sm.canTransitionTo('waiting_for_install')).toBe(true);
-      sm.transitionTo('waiting_for_install');
-      expect(sm.getState()).toBe('waiting_for_install');
-
-      // Direct installation trigger
-      expect(sm.canTransitionTo('preparing')).toBe(true);
-      sm.transitionTo('preparing');
+      // Direct installation trigger (no waiting_for_install)
+      expect(sm.canTransitionTo('installing')).toBe(true);
       sm.transitionTo('installing');
       sm.transitionTo('health_check');
       sm.transitionTo('completed');
       expect(sm.getState()).toBe('completed');
     });
 
-    it('enforces that deferral requires an active staged update', () => {
-      const manager = UpdateManager.getInstance();
-
-      // Calling setInstallOnRestart without a staged update throws descriptive error
-      expect(() => manager.setInstallOnRestart(true)).toThrow(
-        /No staged update available to schedule for restart/
-      );
+    it('confirms install-on-restart API is completely removed from UpdateManager', () => {
+      const manager = UpdateManager.getInstance() as unknown as Record<string, unknown>;
+      expect(manager.setInstallOnRestart).toBeUndefined();
     });
   });
 });
+

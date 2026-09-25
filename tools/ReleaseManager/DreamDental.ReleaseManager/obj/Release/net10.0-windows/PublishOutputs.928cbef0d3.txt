@@ -1,7 +1,0 @@
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDentalReleaseManager.exe
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDentalReleaseManager.dll
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDentalReleaseManager.deps.json
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDentalReleaseManager.runtimeconfig.json
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDentalReleaseManager.pdb
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDental.ReleaseCore.dll
-C:\Users\seifs\Downloads\anything\tools\ReleaseManager\bin\DreamDental.ReleaseCore.pdb

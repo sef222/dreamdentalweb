@@ -8,7 +8,6 @@
     <AssemblyName>DreamDentalSetup</AssemblyName>
     <BaseIntermediateOutputPath>obj\DreamDentalSetup\</BaseIntermediateOutputPath>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

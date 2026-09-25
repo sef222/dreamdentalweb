@@ -100,9 +100,13 @@ public class PackagerService
             CopyFileIfExists(Path.Combine(webDir, "bun.lock"), Path.Combine(webStaging, "bun.lock"), onProgress);
             CopyFileIfExists(Path.Combine(webDir, "db", "schema.sql"), Path.Combine(webStaging, "db", "schema.sql"), onProgress);
             CopyFileIfExists(Path.Combine(webDir, "scripts", "init-db.mjs"), Path.Combine(webStaging, "scripts", "init-db.mjs"), onProgress);
+            CopyFileIfExists(Path.Combine(webDir, "src", "config", "version.ts"), Path.Combine(webStaging, "src", "config", "version.ts"), onProgress);
 
             CopyDirectoryIfExists(Path.Combine(webDir, "build"), Path.Combine(webStaging, "build"), onProgress);
             CopyDirectoryIfExists(Path.Combine(webDir, "public"), Path.Combine(webStaging, "public"), onProgress);
+
+            // 2b. Stamp targetVersion across all version metadata files in stagingDir (and source version.ts)
+            StampPackageVersionMetadata(webDir, stagingDir, webStaging, targetVersion, onProgress);
 
             // 3. Security Audit: Check every single staged file against protected patterns
             onProgress?.Invoke("[Packager] Running security audit against staged payload...");
@@ -201,5 +205,86 @@ public class PackagerService
         }
 
         onProgress?.Invoke($"[Packager] Included directory: {Path.GetFileName(srcDir)}");
+    }
+
+    private static void StampPackageVersionMetadata(
+        string webDir,
+        string stagingDir,
+        string webStaging,
+        string targetVersion,
+        Action<string>? onProgress)
+    {
+        try
+        {
+            // 1. Write root version.txt inside staging package
+            File.WriteAllText(Path.Combine(stagingDir, "version.txt"), targetVersion);
+
+            // 2. Stamp staged web/src/config/version.ts
+            string stagedVersionTsPath = Path.Combine(webStaging, "src", "config", "version.ts");
+            string? stagedVersionDir = Path.GetDirectoryName(stagedVersionTsPath);
+            if (!string.IsNullOrEmpty(stagedVersionDir) && !Directory.Exists(stagedVersionDir))
+            {
+                Directory.CreateDirectory(stagedVersionDir);
+            }
+
+            if (File.Exists(stagedVersionTsPath))
+            {
+                string content = File.ReadAllText(stagedVersionTsPath);
+                string updated = System.Text.RegularExpressions.Regex.Replace(
+                    content,
+                    @"CURRENT_VERSION\s*=\s*['""][^'""]+['""]",
+                    $"CURRENT_VERSION = '{targetVersion}'");
+                File.WriteAllText(stagedVersionTsPath, updated);
+            }
+
+            // 3. Stamp staged web/package.json
+            string stagedPkgJsonPath = Path.Combine(webStaging, "package.json");
+            if (File.Exists(stagedPkgJsonPath))
+            {
+                string content = File.ReadAllText(stagedPkgJsonPath);
+                string updated = System.Text.RegularExpressions.Regex.Replace(
+                    content,
+                    @"(\""version\""\s*:\s*)\""[^\""]+\""",
+                    $"$1\"{targetVersion}\"");
+                File.WriteAllText(stagedPkgJsonPath, updated);
+            }
+
+            // 4. Stamp staged web/build/server/assets/version*.js and web/build/server/index.js bundles
+            string serverAssetsDir = Path.Combine(webStaging, "build", "server", "assets");
+            if (Directory.Exists(serverAssetsDir))
+            {
+                foreach (var assetFile in Directory.GetFiles(serverAssetsDir, "version*.js"))
+                {
+                    string assetContent = File.ReadAllText(assetFile);
+                    string updatedAsset = System.Text.RegularExpressions.Regex.Replace(
+                        assetContent,
+                        @"CURRENT_VERSION\s*=\s*['""][^'""]+['""]",
+                        $"CURRENT_VERSION = \"{targetVersion}\"");
+                    File.WriteAllText(assetFile, updatedAsset);
+                }
+            }
+            string serverIndexJs = Path.Combine(webStaging, "build", "server", "index.js");
+            if (File.Exists(serverIndexJs))
+            {
+                string indexContent = File.ReadAllText(serverIndexJs);
+                string updatedIndex = System.Text.RegularExpressions.Regex.Replace(
+                    indexContent,
+                    @"CURRENT_VERSION\s*=\s*['""][^'""]+['""]",
+                    $"CURRENT_VERSION = \"{targetVersion}\"");
+                File.WriteAllText(serverIndexJs, updatedIndex);
+            }
+
+            // 5. Write web/data/installed-version.json inside staged package
+            string stagedDataDir = Path.Combine(webStaging, "data");
+            Directory.CreateDirectory(stagedDataDir);
+            string installedVersionJson = $"{{\n  \"version\": \"{targetVersion}\",\n  \"installedAt\": \"{DateTime.UtcNow:O}\"\n}}";
+            File.WriteAllText(Path.Combine(stagedDataDir, "installed-version.json"), installedVersionJson);
+
+            onProgress?.Invoke($"[Packager] Stamped version '{targetVersion}' into version.ts, package.json, build/server/assets, and installed-version.json.");
+        }
+        catch (Exception ex)
+        {
+            onProgress?.Invoke($"[Packager] Warning while stamping version metadata: {ex.Message}");
+        }
     }
 }

@@ -39,6 +39,11 @@ export default function SettingsPage() {
     checkForUpdates,
     setChannel,
     startDownload,
+    startBackgroundDownload,
+    updateNow,
+    applyUpdate,
+    retryUpdate,
+    showNotification,
   } = useUpdateStatus();
 
   const { data: settingsData, isLoading: settingsLoading } = useCachedFetch("/api/settings");
@@ -476,7 +481,7 @@ export default function SettingsPage() {
                     {isArabic ? "الإصدار الحالي" : "Current version"}
                   </span>
                   <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", fontFamily: "Outfit, Inter, sans-serif" }}>
-                    {updateStatus.currentVersion || "1.1.6"}
+                    {updateStatus.currentVersion || "1.2.0"}
                   </span>
                 </div>
 
@@ -508,10 +513,12 @@ export default function SettingsPage() {
                     {isArabic ? "الحالة" : "Status"}
                   </span>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    {updateStatus.availableUpdate ? (
+                    {(updateStatus.stagedUpdate || updateStatus.availableUpdate) ? (
                       <span style={{ fontSize: 14, fontWeight: 600, color: "#0d9488", display: "flex", alignItems: "center", gap: 6 }}>
                         <ArrowUpCircle size={16} />
-                        {isArabic ? `تحديث متاح: ${updateStatus.availableUpdate.version}` : `Update available: ${updateStatus.availableUpdate.version}`}
+                        {isArabic
+                          ? `تحديث متاح: ${(updateStatus.stagedUpdate || updateStatus.availableUpdate).version}`
+                          : `Update available: ${(updateStatus.stagedUpdate || updateStatus.availableUpdate).version}`}
                       </span>
                     ) : (
                       <span style={{ fontSize: 14, fontWeight: 600, color: "#16a34a", display: "flex", alignItems: "center", gap: 6 }}>
@@ -523,41 +530,118 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {updateStatus.availableUpdate && (
+              {(updateStatus.stagedUpdate || updateStatus.availableUpdate) && (
                 <div style={{
                   padding: "16px",
                   borderRadius: "var(--radius-lg)",
                   backgroundColor: "rgba(13, 148, 136, 0.06)",
                   border: "1px solid rgba(13, 148, 136, 0.2)",
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 12,
+                  flexDirection: "column",
+                  gap: 14,
                 }}>
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: "var(--text-main)" }}>
-                        DreamDental {updateStatus.availableUpdate.version}
-                      </span>
-                      <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-                        ({updateStatus.availableUpdate.releaseDate})
-                      </span>
+                  <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: 12,
+                  }}>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 15, fontWeight: 600, color: "var(--text-main)" }}>
+                          DreamDental {(updateStatus.stagedUpdate || updateStatus.availableUpdate).version}
+                        </span>
+                        <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                          ({(updateStatus.stagedUpdate || updateStatus.availableUpdate).releaseDate})
+                        </span>
+                      </div>
+                      <p style={{ margin: "4px 0 0 0", fontSize: 13, color: "var(--text-secondary)" }}>
+                        {updateStatus.stageMessage && updateStatus.stageMessage !== "Idle"
+                          ? updateStatus.stageMessage
+                          : isArabic
+                          ? "حزمة الإصدار جاهزة للتنزيل والتثبيت"
+                          : "Release package is ready for download and installation"}
+                      </p>
                     </div>
-                    <p style={{ margin: "4px 0 0 0", fontSize: 13, color: "var(--text-secondary)" }}>
-                      {isArabic ? "حزمة الإصدار جاهزة للتنزيل والتثبيت" : "Release package is ready for download and installation"}
-                    </p>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      {updateStatus.state === "staged" ? (
+                        <Button
+                          type="button"
+                          onClick={applyUpdate}
+                          loading={isUpdating}
+                          style={{ display: "flex", alignItems: "center", gap: 8 }}
+                        >
+                          <RefreshCw size={16} />
+                          <span>{isArabic ? "تثبيت الآن" : "Install Now"}</span>
+                        </Button>
+                      ) : updateStatus.state === "failed" || updateStatus.error ? (
+                        <Button
+                          type="button"
+                          onClick={retryUpdate}
+                          loading={isUpdating}
+                          style={{ display: "flex", alignItems: "center", gap: 8, backgroundColor: "#dc2626", color: "#fff" }}
+                        >
+                          <RefreshCw size={16} />
+                          <span>{isArabic ? "إعادة المحاولة" : "Retry"}</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          onClick={startBackgroundDownload}
+                          loading={isUpdating}
+                          disabled={updateStatus.state === "downloading" || updateStatus.state === "verifying"}
+                          style={{ display: "flex", alignItems: "center", gap: 8 }}
+                        >
+                          <Download size={15} />
+                          <span>{isArabic ? "التنزيل في الخلفية" : "Download in background"}</span>
+                        </Button>
+                      )}
+                    </div>
                   </div>
 
-                  <Button
-                    type="button"
-                    onClick={startDownload}
-                    loading={isUpdating}
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
-                  >
-                    <Download size={16} />
-                    <span>{isArabic ? "بدء التحديث" : "Download and install"}</span>
-                  </Button>
+                  {(updateStatus.state === "downloading" || updateStatus.state === "verifying") && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      <div style={{ height: 6, width: "100%", borderRadius: 999, backgroundColor: "rgba(13, 148, 136, 0.15)", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            height: "100%",
+                            width: `${updateStatus.progress?.percentage || 0}%`,
+                            backgroundColor: "#0d9488",
+                            transition: "width 0.2s ease",
+                          }}
+                        />
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--text-secondary)" }}>
+                        <span>{updateStatus.stageMessage || "Downloading..."}</span>
+                        <span>{updateStatus.progress?.percentage || 0}%</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {updateStatus.error && (
+                    <div
+                      style={{
+                        padding: "10px 12px",
+                        borderRadius: "8px",
+                        backgroundColor: "rgba(220, 38, 38, 0.08)",
+                        border: "1px solid rgba(220, 38, 38, 0.25)",
+                        color: "#dc2626",
+                        fontSize: 12,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 4,
+                      }}
+                    >
+                      <div style={{ fontWeight: 600 }}>
+                        Update Failed: {updateStatus.error}
+                      </div>
+                      <div style={{ color: "var(--text-secondary)" }}>
+                        DreamDental {updateStatus.currentVersion || "1.2.0"} is still running. The current installation was not modified.
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </Card>

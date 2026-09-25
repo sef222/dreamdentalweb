@@ -6,6 +6,7 @@ import { Button, Input, Select, Badge, Card } from "@/components/ui";
 import { useLanguage } from "@/utils/useLanguage";
 import { cachedFetch, cacheDelete } from "@/utils/cache";
 import { useCurrency } from "@/utils/currency";
+import { toast } from "sonner";
 
 const STATUS_OPTIONS = [
   { value: "draft", label: "Draft" },
@@ -190,7 +191,7 @@ export default function LabsPage() {
     } catch (e) {
       console.error(e);
       setOrders(previousOrders);
-      alert(`Failed to update status: ${e.message}`);
+      toast.error(`Failed to update status: ${e.message}`);
     }
   };
 

@@ -7,7 +7,7 @@ import { authHandler, initAuthConfig } from '@hono/auth-js';
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { hash, verify } from 'argon2';
 import { Hono } from 'hono';
-import { contextStorage, getContext } from 'hono/context-storage';
+import { contextStorage } from 'hono/context-storage';
 import { cors } from 'hono/cors';
 import { proxy } from 'hono/proxy';
 import { bodyLimit } from 'hono/body-limit';
@@ -16,7 +16,7 @@ import { createHonoServer } from 'react-router-hono-server/node';
 import { serializeError } from 'serialize-error';
 import ws from 'ws';
 import { initMdnsService } from '../src/lib/mdnsService';
-import { CURRENT_VERSION } from '../src/config/version';
+import { CURRENT_VERSION, getInstalledVersion } from '../src/config/version';
 import NeonAdapter from './adapter';
 import { getHTMLForErrorPage } from './get-html-for-error-page';
 import { isAuthAction } from './is-auth-action';
@@ -314,7 +314,14 @@ app.all('/integrations/:path{.+}', async (c, next) => {
   });
 });
 
-app.get('/api/health', (c) => c.json({ status: 'ok', version: CURRENT_VERSION }));
+app.get('/api/health', (c) =>
+  c.json({
+    status: 'ok',
+    version: getInstalledVersion(),
+    pid: process.pid,
+    timestamp: new Date().toISOString(),
+  })
+);
 
 app.use('/api/auth/*', async (c, next) => {
   if (isAuthAction(c.req.path)) {

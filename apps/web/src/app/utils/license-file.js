@@ -29,8 +29,10 @@ export function getLicenseCandidatePaths() {
   // 4. Working directory root
   paths.push(path.join(process.cwd(), "license.txt"));
 
-  // 5. apps directory relative to process.cwd()
-  paths.push(path.join(process.cwd(), "apps", "license.txt"));
+  // 5. apps directory relative to process.cwd() (only when cwd is the repo root)
+  if (fs.existsSync(path.join(process.cwd(), "apps"))) {
+    paths.push(path.join(process.cwd(), "apps", "license.txt"));
+  }
 
   return Array.from(new Set(paths));
 }

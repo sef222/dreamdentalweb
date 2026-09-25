@@ -28,12 +28,36 @@ export default function BackgroundUpdateIndicator({
   const available = status.availableUpdate;
   const targetVersion = staged?.version || available?.version;
 
-  // Format bytes for display
-  const formatSpeed = (bytes) => {
-    if (!bytes || bytes <= 0) return "";
-    const mb = bytes / (1024 * 1024);
-    return `${mb.toFixed(1)} MB`;
-  };
+  if (state === "available") {
+    return (
+      <div
+        data-testid="background-update-available"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "4px 12px",
+          borderRadius: "20px",
+          backgroundColor: "rgba(13, 148, 136, 0.12)",
+          border: "1px solid rgba(13, 148, 136, 0.30)",
+          color: "#0d9488",
+          fontSize: 12,
+          fontWeight: 600,
+          cursor: "pointer",
+          direction: isRTL ? "rtl" : "ltr",
+        }}
+        onClick={onOpenModal}
+        title={isArabic ? "يتوفر تحديث جديد" : "Update Available"}
+      >
+        <Sparkles size={14} />
+        <span>
+          {isArabic
+            ? `تحديث متاح${targetVersion ? ` v${targetVersion}` : ""}`
+            : `Update Available${targetVersion ? ` v${targetVersion}` : ""}`}
+        </span>
+      </div>
+    );
+  }
 
   if (state === "downloading") {
     return (
@@ -161,14 +185,12 @@ export default function BackgroundUpdateIndicator({
         onClick={onOpenModal}
       >
         <RefreshCw size={13} className="animate-spin" />
-        <span>{isArabic ? "جاري التحقق من التحديث..." : "Verifying update..."}</span>
+        <span>{isArabic ? "جاري التحقق..." : "Verifying..."}</span>
       </div>
     );
   }
 
-  if (state === "staged" || state === "waiting_for_install" || state === "preparing") {
-    const isInstallOnRestart = staged?.installOnRestart || state === "waiting_for_install";
-
+  if (state === "staged" || state === "preparing") {
     return (
       <div
         data-testid="background-update-staged"
@@ -178,13 +200,9 @@ export default function BackgroundUpdateIndicator({
           gap: 8,
           padding: "4px 12px",
           borderRadius: "20px",
-          backgroundColor: isInstallOnRestart
-            ? "rgba(59, 130, 246, 0.10)"
-            : "rgba(16, 185, 129, 0.12)",
-          border: isInstallOnRestart
-            ? "1px solid rgba(59, 130, 246, 0.3)"
-            : "1px solid rgba(16, 185, 129, 0.3)",
-          color: isInstallOnRestart ? "#1d4ed8" : "#047857",
+          backgroundColor: "rgba(16, 185, 129, 0.12)",
+          border: "1px solid rgba(16, 185, 129, 0.3)",
+          color: "#047857",
           fontSize: 12,
           fontWeight: 600,
           cursor: "pointer",
@@ -192,35 +210,47 @@ export default function BackgroundUpdateIndicator({
           boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
         }}
         onClick={onOpenModal}
-        title={
-          isInstallOnRestart
-            ? isArabic
-              ? "سيتم تثبيت التحديث عند إعادة التشغيل القادمة"
-              : "Update will install on next restart"
-            : isArabic
-              ? "التحديث جاهز للتثبيت"
-              : "Update ready to install"
-        }
+        title={isArabic ? "التحديث جاهز للتثبيت" : "Update ready to install"}
       >
-        {isInstallOnRestart ? (
-          <CheckCircle2 size={14} color="#1d4ed8" />
-        ) : (
-          <Sparkles size={14} color="#047857" />
-        )}
+        <Sparkles size={14} color="#047857" />
         <span>
-          {isInstallOnRestart
-            ? isArabic
-              ? `تحديث v${targetVersion || ""} عند إعادة التشغيل`
-              : `Update v${targetVersion || ""} on restart`
-            : isArabic
-              ? `تحديث v${targetVersion || ""} جاهز`
-              : `Update v${targetVersion || ""} ready`}
+          {isArabic
+            ? `تثبيت v${targetVersion || ""} (جاهز)`
+            : targetVersion
+              ? `Install v${targetVersion} (Update Ready)`
+              : "Update Ready"}
         </span>
       </div>
     );
   }
 
-  if (state === "download_failed") {
+  if (state === "installing" || state === "restarting" || state === "health_checking") {
+    return (
+      <div
+        data-testid="background-update-installing"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "4px 10px",
+          borderRadius: "20px",
+          backgroundColor: "rgba(13, 148, 136, 0.10)",
+          border: "1px solid rgba(13, 148, 136, 0.25)",
+          color: "#0d9488",
+          fontSize: 12,
+          fontWeight: 600,
+          cursor: "pointer",
+          direction: isRTL ? "rtl" : "ltr",
+        }}
+        onClick={onOpenModal}
+      >
+        <RefreshCw size={13} className="animate-spin" />
+        <span>{isArabic ? "جاري الإغلاق للتحديث..." : "Closing for update..."}</span>
+      </div>
+    );
+  }
+
+  if (state === "download_failed" || state === "failed") {
     return (
       <div
         data-testid="background-update-failed"
@@ -239,10 +269,10 @@ export default function BackgroundUpdateIndicator({
           direction: isRTL ? "rtl" : "ltr",
         }}
         onClick={onOpenModal}
-        title={isArabic ? "فشل التنزيل. انقر للمحاولة مرة أخرى" : "Download failed. Click to retry"}
+        title={status.error || (isArabic ? "فشل التحديث. انقر للمحاولة مرة أخرى" : "Update failed. Click to retry")}
       >
         <AlertCircle size={14} />
-        <span>{isArabic ? "فشل التنزيل" : "Download failed"}</span>
+        <span>{isArabic ? "فشل التحديث" : "Update Failed"}</span>
       </div>
     );
   }

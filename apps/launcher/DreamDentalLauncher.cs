@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
@@ -16,6 +17,7 @@ namespace DreamDentalLauncher
     {
         private const string AppUrl = "http://localhost:4000";
         private const string HealthUrl = "http://127.0.0.1:4000/api/health";
+        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
         private const int JobObjectExtendedLimitInformation = 9;
         private const uint JobObjectLimitKillOnJobClose = 0x00002000;
         private const uint JobObjectLimitBreakawayOk = 0x00000800;
@@ -105,9 +107,6 @@ namespace DreamDentalLauncher
                     return;
                 }
 
-                Console.WriteLine("Checking for pending staged updates...");
-                CheckAndApplyPendingStagedUpdate(baseDir, webDir);
-
                 Console.WriteLine("Cleaning up any existing processes on port 4000...");
                 KillServers();
                 Thread.Sleep(1500);
@@ -121,8 +120,18 @@ namespace DreamDentalLauncher
                 Console.WriteLine("Dream Dental is running.");
                 Console.WriteLine("Press Ctrl+C or close this window to stop the server.");
 
-                // Keep process running until closed
-                Thread.Sleep(Timeout.Infinite);
+                // Wait for the web server process to exit (e.g. during controlled OTA shutdown)
+                if (webServerProcess != null)
+                {
+                    webServerProcess.WaitForExit();
+                    Console.WriteLine("Web server process exited. Shutting down launcher...");
+                    Shutdown();
+                    Environment.Exit(0);
+                }
+                else
+                {
+                    Thread.Sleep(Timeout.Infinite);
+                }
             }
             catch (Exception ex)
             {
@@ -293,8 +302,8 @@ namespace DreamDentalLauncher
                     string output = p?.StandardOutput.ReadToEnd() ?? "";
                     p?.WaitForExit(2000);
 
-                    string pattern = @":4000\s+.*\s+(\d+)";
-                    var matches = Regex.Matches(output, pattern, RegexOptions.IgnoreCase);
+                    string pattern = @"^\s*TCP\s+\S+:4000\s+\S+\s+LISTENING\s+(\d+)";
+                    var matches = Regex.Matches(output, pattern, RegexOptions.IgnoreCase | RegexOptions.Multiline);
                     foreach (Match m in matches)
                     {
                         if (m.Groups.Count > 1 && int.TryParse(m.Groups[1].Value, out int pid))
@@ -440,10 +449,7 @@ namespace DreamDentalLauncher
         {
             try
             {
-                var request = (HttpWebRequest)WebRequest.Create(HealthUrl);
-                request.Method = "GET";
-                request.Timeout = 3000;
-                using (var response = (HttpWebResponse)request.GetResponse())
+                using (var response = Http.GetAsync(HealthUrl).GetAwaiter().GetResult())
                 {
                     return (int)response.StatusCode >= 200 && (int)response.StatusCode < 500;
                 }
@@ -479,109 +485,6 @@ namespace DreamDentalLauncher
             }
             catch { }
             return "127.0.0.1";
-        }
-
-        private static void CheckAndApplyPendingStagedUpdate(string baseDir, string webDir)
-        {
-            try
-            {
-                string configPath = Path.Combine(webDir, "data", "updater-config.json");
-                if (!File.Exists(configPath))
-                {
-                    configPath = Path.Combine(baseDir, "data", "updater-config.json");
-                }
-
-                if (!File.Exists(configPath))
-                {
-                    return;
-                }
-
-                string json = File.ReadAllText(configPath);
-                using (var doc = JsonDocument.Parse(json))
-                {
-                    if (doc.RootElement.TryGetProperty("stagedUpdate", out var staged) &&
-                        staged.ValueKind == JsonValueKind.Object)
-                    {
-                        bool installOnRestart = false;
-                        if (staged.TryGetProperty("installOnRestart", out var prop) &&
-                            prop.ValueKind == JsonValueKind.True)
-                        {
-                            installOnRestart = true;
-                        }
-
-                        if (!installOnRestart)
-                        {
-                            return;
-                        }
-
-                        string packagePath = staged.TryGetProperty("packagePath", out var pkgProp) ? pkgProp.GetString() : null;
-                        string version = staged.TryGetProperty("version", out var verProp) ? verProp.GetString() : null;
-
-                        if (string.IsNullOrEmpty(packagePath) || !File.Exists(packagePath))
-                        {
-                            Console.WriteLine("Pending update package was not found on disk. Skipping install.");
-                            return;
-                        }
-
-                        Console.WriteLine($"Applying staged update v{version ?? "latest"} before startup...");
-
-                        // Locate DreamDentalUpdater.exe
-                        string updaterExe = null;
-                        string[] candidateUpdaters = new[]
-                        {
-                            Path.Combine(baseDir, "DreamDentalUpdater.exe"),
-                            Path.Combine(baseDir, "apps", "DreamDentalUpdater.exe"),
-                            Path.Combine(baseDir, "..", "DreamDentalUpdater.exe"),
-                            Path.Combine(baseDir, "..", "apps", "DreamDentalUpdater.exe"),
-                            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DreamDentalUpdater.exe"),
-                            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "DreamDentalUpdater.exe"),
-                        };
-
-                        foreach (var path in candidateUpdaters)
-                        {
-                            if (File.Exists(path))
-                            {
-                                updaterExe = Path.GetFullPath(path);
-                                break;
-                            }
-                        }
-
-                        if (updaterExe == null)
-                        {
-                            Console.WriteLine("DreamDentalUpdater.exe not found. Proceeding with regular launch.");
-                            return;
-                        }
-
-                        string targetDir = baseDir;
-
-                        var updaterProcess = new Process
-                        {
-                            StartInfo = new ProcessStartInfo
-                            {
-                                FileName = updaterExe,
-                                Arguments = $"--package \"{packagePath}\" --target-dir \"{targetDir}\" --expected-version \"{version ?? ""}\" --no-launch --silent",
-                                UseShellExecute = false,
-                                CreateNoWindow = true,
-                            }
-                        };
-
-                        updaterProcess.Start();
-                        bool finished = updaterProcess.WaitForExit(90000); // 90 seconds timeout
-                        if (finished && updaterProcess.ExitCode == 0)
-                        {
-                            Console.WriteLine($"Staged update v{version} installed successfully.");
-                        }
-                        else
-                        {
-                            Console.WriteLine($"Staged update exited with code {(finished ? updaterProcess.ExitCode.ToString() : "timed out")}.");
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Note: Unable to process pending staged update: " + ex.Message);
-            }
         }
 
         private static void Fail(string message)

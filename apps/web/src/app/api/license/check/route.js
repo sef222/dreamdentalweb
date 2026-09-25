@@ -42,16 +42,19 @@ async function checkLicense() {
     let rows = null;
     let dbOffline = false;
 
+    let timeoutId = null;
     try {
       const sql = getLicenseSql();
       const dbPromise = sql`SELECT * FROM licenses WHERE code = ${code} LIMIT 1`;
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("License DB query timeout")), 4000)
-      );
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("License DB query timeout")), 4000);
+      });
       rows = await Promise.race([dbPromise, timeoutPromise]);
     } catch (dbErr) {
       console.warn("[Check] License DB query failed/timed out:", dbErr?.message || dbErr);
       dbOffline = true;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
 
     // ── 4. Offline Fallback using 7-day Cryptographic Grace Period ────────

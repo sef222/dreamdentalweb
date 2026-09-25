@@ -4,7 +4,8 @@ import {
   mkdirSync,
   readFileSync,
   writeFileSync,
-  createReadStream,
+  readdirSync,
+  cpSync,
   rmSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -64,9 +65,27 @@ try {
   process.exit(1);
 }
 
-// 2. Compile Web Application locally
-console.log('\n--- Step 2: Compiling Web Application (Production Build) ---');
+// 2. Stamp targetVersion & Compile Web Application locally
+console.log('\n--- Step 2: Stamping Version & Compiling Web Application (Production Build) ---');
 try {
+  const srcVersionTs = path.join(webDir, 'src', 'config', 'version.ts');
+  if (existsSync(srcVersionTs)) {
+    const vContent = readFileSync(srcVersionTs, 'utf8');
+    writeFileSync(
+      srcVersionTs,
+      vContent.replace(/CURRENT_VERSION\s*=\s*['"][^'"]+['"]/, `CURRENT_VERSION = '${targetVersion}'`),
+      'utf8'
+    );
+  }
+  const srcPkgJson = path.join(webDir, 'package.json');
+  if (existsSync(srcPkgJson)) {
+    const pContent = readFileSync(srcPkgJson, 'utf8');
+    writeFileSync(
+      srcPkgJson,
+      pContent.replace(/("version"\s*:\s*)"[^"]+"/, `$1"${targetVersion}"`),
+      'utf8'
+    );
+  }
   execSync('bun run build', { cwd: webDir, stdio: 'inherit' });
   console.log('[Step 2] Production build succeeded.');
 } catch (err) {
@@ -77,14 +96,21 @@ try {
 // 3. Compile Windows Desktop Launchers & Updater
 console.log('\n--- Step 3: Compiling C# Native Launchers and Updater ---');
 try {
-  execSync('dotnet publish apps/launcher/DreamDental.csproj -c Release -r win-x64 --self-contained true -o apps', {
-    cwd: rootDir,
-    stdio: 'inherit',
-  });
-  execSync('dotnet publish apps/launcher/DreamDentalUpdater.csproj -c Release -r win-x64 --self-contained true -o apps', {
-    cwd: rootDir,
-    stdio: 'inherit',
-  });
+  const csprojs = [
+    'apps/launcher/DreamDental.csproj',
+    'apps/launcher/DreamDentalUpdater.csproj',
+    'apps/launcher/StopDreamDental.csproj',
+    'apps/launcher/KillPort4000.csproj',
+    'apps/launcher/DreamDentalSetup.csproj',
+  ];
+  for (const csproj of csprojs) {
+    if (existsSync(path.join(rootDir, csproj))) {
+      execSync(`dotnet publish ${csproj} -c Release -r win-x64 --self-contained true -o apps`, {
+        cwd: rootDir,
+        stdio: 'inherit',
+      });
+    }
+  }
   console.log('[Step 3] C# executables compiled and published to apps/.');
 } catch (err) {
   console.error('[Error] Dotnet compilation failed.');
@@ -120,7 +146,7 @@ const executables = [
 for (const exe of executables) {
   const src = path.join(appsDir, exe);
   if (existsSync(src)) {
-    execFileSync('powershell.exe', ['-Command', `Copy-Item "${src}" "${stagingDir}" -Force`]);
+    cpSync(src, path.join(stagingDir, exe), { force: true });
   } else {
     console.warn(`[Warning] Executable not found: ${src}`);
   }
@@ -137,15 +163,58 @@ const webFiles = [
   { src: path.join(webDir, 'public'), dest: path.join(webStagingDir, 'public') },
   { src: path.join(webDir, 'db', 'schema.sql'), dest: path.join(webStagingDir, 'db', 'schema.sql') },
   { src: path.join(webDir, 'scripts', 'init-db.mjs'), dest: path.join(webStagingDir, 'scripts', 'init-db.mjs') },
+  { src: path.join(webDir, 'src', 'config', 'version.ts'), dest: path.join(webStagingDir, 'src', 'config', 'version.ts') },
 ];
 
 for (const item of webFiles) {
   if (existsSync(item.src)) {
     const parent = path.dirname(item.dest);
     if (!existsSync(parent)) mkdirSync(parent, { recursive: true });
-    execFileSync('powershell.exe', ['-Command', `Copy-Item "${item.src}" "${item.dest}" -Recurse -Force`]);
+    cpSync(item.src, item.dest, { recursive: true, force: true });
   }
 }
+
+// Stamp targetVersion across staged version metadata files
+writeFileSync(path.join(stagingDir, 'version.txt'), targetVersion, 'utf8');
+const stagedVersionTs = path.join(webStagingDir, 'src', 'config', 'version.ts');
+if (existsSync(stagedVersionTs)) {
+  const vContent = readFileSync(stagedVersionTs, 'utf8');
+  writeFileSync(
+    stagedVersionTs,
+    vContent.replace(/CURRENT_VERSION\s*=\s*['"][^'"]+['"]/, `CURRENT_VERSION = '${targetVersion}'`),
+    'utf8'
+  );
+}
+const stagedPkgJson = path.join(webStagingDir, 'package.json');
+if (existsSync(stagedPkgJson)) {
+  const pContent = readFileSync(stagedPkgJson, 'utf8');
+  writeFileSync(
+    stagedPkgJson,
+    pContent.replace(/("version"\s*:\s*)"[^"]+"/, `$1"${targetVersion}"`),
+    'utf8'
+  );
+}
+const serverAssetsDir = path.join(webStagingDir, 'build', 'server', 'assets');
+if (existsSync(serverAssetsDir)) {
+  for (const file of readdirSync(serverAssetsDir)) {
+    if (file.startsWith('version') && file.endsWith('.js')) {
+      const assetPath = path.join(serverAssetsDir, file);
+      const assetContent = readFileSync(assetPath, 'utf8');
+      writeFileSync(
+        assetPath,
+        assetContent.replace(/CURRENT_VERSION\s*=\s*['"][^'"]+['"]/, `CURRENT_VERSION = "${targetVersion}"`),
+        'utf8'
+      );
+    }
+  }
+}
+const stagedDataDir = path.join(webStagingDir, 'data');
+mkdirSync(stagedDataDir, { recursive: true });
+writeFileSync(
+  path.join(stagedDataDir, 'installed-version.json'),
+  JSON.stringify({ version: targetVersion, installedAt: new Date().toISOString() }, null, 2),
+  'utf8'
+);
 
 // 5. CRITICAL AUDIT: Enforce zero protected clinic data inside staging payload
 console.log('\n--- Step 5: Enforcing Zero Protected Data in Package ---');

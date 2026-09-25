@@ -13,7 +13,7 @@ public class ProjectDetectorTests
 
         Assert.True(info.IsValidDreamDentalProject);
         Assert.False(string.IsNullOrWhiteSpace(info.RootDir));
-        Assert.Equal("1.1.6", info.CurrentVersion);
+        Assert.Equal("1.2.0", info.CurrentVersion);
         Assert.Equal("sef222", info.OtaRepoOwner);
         Assert.Equal("dreamdental-releases-ota", info.OtaRepoName);
         Assert.True(Directory.Exists(info.WebDir));

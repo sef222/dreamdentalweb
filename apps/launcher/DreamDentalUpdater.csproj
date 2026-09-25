@@ -6,7 +6,6 @@
     <ApplicationManifest>updater.manifest</ApplicationManifest>
     <ApplicationIcon>..\icon.ico</ApplicationIcon>
     <AssemblyName>DreamDentalUpdater</AssemblyName>
-    <BaseIntermediateOutputPath>obj\DreamDentalUpdater\</BaseIntermediateOutputPath>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>

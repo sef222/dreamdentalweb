@@ -96,8 +96,8 @@ namespace StopDreamDental
                     string output = p.StandardOutput.ReadToEnd();
                     p.WaitForExit();
 
-                    string pattern = $@":{port}\s+.*\s+(\d+)";
-                    var matches = Regex.Matches(output, pattern, RegexOptions.IgnoreCase);
+                    string pattern = $@"^\s*TCP\s+\S+:{port}\s+\S+\s+LISTENING\s+(\d+)";
+                    var matches = Regex.Matches(output, pattern, RegexOptions.IgnoreCase | RegexOptions.Multiline);
                     foreach (Match m in matches)
                     {
                         if (m.Groups.Count > 1 && int.TryParse(m.Groups[1].Value, out int pid))

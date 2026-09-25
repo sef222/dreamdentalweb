@@ -5,7 +5,7 @@ import {
   logAudit,
 } from "../../utils/auth-helper.js";
 import { populateAppointmentData } from "../route.js";
-import { parseWorkingHours, getAppointmentTimeMinutes } from "../../utils/working-hours.js";
+import { parseWorkingHours, getAppointmentTimeMinutes } from "@/utils/working-hours";
 import { getClinicTimezone, localDatetimeToUtcIso } from "../../utils/time-service.js";
 import { syncAppointmentProceduresToTreatmentPlan, updatePlanEstimatedCost } from "../../utils/treatment-plan-schema.js";
 

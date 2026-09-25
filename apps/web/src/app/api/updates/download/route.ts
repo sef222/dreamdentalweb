@@ -4,15 +4,21 @@ export async function POST(req: Request) {
   const manager = UpdateManager.getInstance();
   try {
     let wait = false;
+    let autoInstall = false;
+    let mode: 'background' | 'immediate' | undefined = undefined;
     try {
       const body = await req.json();
       wait = Boolean(body?.wait);
+      autoInstall = Boolean(body?.autoInstall);
+      if (body?.mode === 'immediate' || body?.mode === 'background') {
+        mode = body.mode;
+      }
     } catch {
       // Default to background non-blocking
     }
 
     if (wait) {
-      const packagePath = await manager.startDownload();
+      const packagePath = await manager.startDownload({ autoInstall, mode });
       return Response.json({
         status: manager.getStatus(),
         packagePath,
@@ -20,7 +26,7 @@ export async function POST(req: Request) {
     }
 
     // Trigger asynchronous download in background
-    const downloadPromise = manager.startDownload();
+    const downloadPromise = manager.startDownload({ autoInstall, mode });
     downloadPromise.catch((err) => {
       console.error('[OTA Background Download Error]:', err);
     });

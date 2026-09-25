@@ -527,6 +527,38 @@ public class BuildReleaseControl : UserControl
             var config = BuildCurrentConfig();
             string webDir = Path.Combine(ProjectDir, "apps", "web");
 
+            // Stamp target release version into apps/web/src/config/version.ts and apps/web/package.json before building
+            try
+            {
+                string versionTsPath = Path.Combine(webDir, "src", "config", "version.ts");
+                if (File.Exists(versionTsPath))
+                {
+                    string tsContent = File.ReadAllText(versionTsPath);
+                    string updatedTs = System.Text.RegularExpressions.Regex.Replace(
+                        tsContent,
+                        @"CURRENT_VERSION\s*=\s*['""][^'""]+['""]",
+                        $"CURRENT_VERSION = '{config.Version}'");
+                    File.WriteAllText(versionTsPath, updatedTs);
+                    Log($"[INFO] Stamped CURRENT_VERSION = '{config.Version}' into src/config/version.ts");
+                }
+
+                string pkgJsonPath = Path.Combine(webDir, "package.json");
+                if (File.Exists(pkgJsonPath))
+                {
+                    string pkgContent = File.ReadAllText(pkgJsonPath);
+                    string updatedPkg = System.Text.RegularExpressions.Regex.Replace(
+                        pkgContent,
+                        @"(\""version\""\s*:\s*)\""[^\""]+\""",
+                        $"$1\"{config.Version}\"");
+                    File.WriteAllText(pkgJsonPath, updatedPkg);
+                    Log($"[INFO] Stamped version \"{config.Version}\" into package.json");
+                }
+            }
+            catch (Exception stampEx)
+            {
+                Log($"[WARN] Could not stamp version before build: {stampEx.Message}", UITheme.Warning);
+            }
+
             // Step 3: Web Production Build
             progressBar.Value = 40;
             Log("==================================================================", Color.Cyan);
@@ -547,22 +579,25 @@ public class BuildReleaseControl : UserControl
             Log("STEP 4: COMPILING C# LAUNCHER & UPDATER (dotnet publish)...", Color.Cyan);
             Log("==================================================================", Color.Cyan);
 
-            string launcherProj = Path.Combine(ProjectDir, "apps", "launcher", "DreamDental.csproj");
-            string updaterProj = Path.Combine(ProjectDir, "apps", "launcher", "DreamDentalUpdater.csproj");
+            string[] launcherProjs = new[]
+            {
+                Path.Combine(ProjectDir, "apps", "launcher", "DreamDental.csproj"),
+                Path.Combine(ProjectDir, "apps", "launcher", "DreamDentalUpdater.csproj"),
+                Path.Combine(ProjectDir, "apps", "launcher", "StopDreamDental.csproj"),
+                Path.Combine(ProjectDir, "apps", "launcher", "KillPort4000.csproj"),
+                Path.Combine(ProjectDir, "apps", "launcher", "DreamDentalSetup.csproj")
+            };
             string appsOutput = Path.Combine(ProjectDir, "apps");
 
-            var launcherRes = await ProcessRunner.RunAsync("dotnet", $"publish \"{launcherProj}\" -c Release -r win-x64 --self-contained true -o \"{appsOutput}\"", ProjectDir, line => Log(line));
-            if (!launcherRes.Success)
+            foreach (var projPath in launcherProjs)
             {
-                Log($"[FAIL] Launcher publish failed with exit code {launcherRes.ExitCode}.", UITheme.Danger);
-                return;
-            }
-
-            var updaterRes = await ProcessRunner.RunAsync("dotnet", $"publish \"{updaterProj}\" -c Release -r win-x64 --self-contained true -o \"{appsOutput}\"", ProjectDir, line => Log(line));
-            if (!updaterRes.Success)
-            {
-                Log($"[FAIL] Updater publish failed with exit code {updaterRes.ExitCode}.", UITheme.Danger);
-                return;
+                if (!File.Exists(projPath)) continue;
+                var publishRes = await ProcessRunner.RunAsync("dotnet", $"publish \"{projPath}\" -c Release -r win-x64 --self-contained true -o \"{appsOutput}\"", ProjectDir, line => Log(line));
+                if (!publishRes.Success)
+                {
+                    Log($"[FAIL] Publish of {Path.GetFileName(projPath)} failed with exit code {publishRes.ExitCode}.", UITheme.Danger);
+                    return;
+                }
             }
             Log("[PASS] C# native binaries published to apps/.", UITheme.Success);
 

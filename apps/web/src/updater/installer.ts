@@ -16,9 +16,20 @@ export const PROTECTED_PATH_PATTERNS = [
   /\.env($|\.)/i,
   /license\.txt/i,
   /license_cache\.json/i,
+  /updater-config\.json/i,
+  /updater-result\.json/i,
+  /data\/updates(\/|$)/i,
   /Patients/i,
   /xrays/i,
 ];
+
+const EXCLUDED_BACKUP_DIRS = new Set([
+  'node_modules',
+  '.git',
+  'dreamdentalbackup',
+  'bin',
+  'obj',
+]);
 
 export function isProtectedPath(targetPath: string): boolean {
   const normalized = targetPath.replace(/\\/g, '/');
@@ -73,6 +84,9 @@ export function createApplicationBackup(options: BackupOptions): string {
   function copyRecursive(src: string, dest: string, rel: string = '') {
     const entries = readdirSync(src);
     for (const entry of entries) {
+      if (EXCLUDED_BACKUP_DIRS.has(entry.toLowerCase())) {
+        continue;
+      }
       const relPath = path.join(rel, entry);
       if (isProtectedPath(relPath)) {
         // Skip protected data from backup (it remains untouched in sourceDir)
@@ -222,37 +236,136 @@ $archive.Dispose();
   return { extracted, skippedProtected };
 }
 
+export interface HealthCheckPollResult {
+  healthy: boolean;
+  version?: string;
+  detectedVersion?: string;
+  expectedVersion?: string;
+  pid?: number;
+  error?: string;
+  timeoutReason?: string;
+  logs: string[];
+}
+
 export async function pollHealthCheck(
   healthUrl: string,
-  options: { timeoutMs?: number; intervalMs?: number; expectedVersion?: string } = {}
-): Promise<{ healthy: boolean; version?: string; error?: string }> {
+  options: {
+    timeoutMs?: number;
+    intervalMs?: number;
+    requestTimeoutMs?: number;
+    expectedVersion?: string;
+  } = {}
+): Promise<HealthCheckPollResult> {
   const timeoutMs = options.timeoutMs ?? 45000;
   const intervalMs = options.intervalMs ?? 1000;
+  const requestTimeoutMs = options.requestTimeoutMs ?? 3000;
+  const expectedVersion = options.expectedVersion;
   const startTime = Date.now();
 
+  let lastDetectedVersion: string | undefined;
+  let lastError: string | undefined;
+
   while (Date.now() - startTime < timeoutMs) {
+    const remainingMs = timeoutMs - (Date.now() - startTime);
+    if (remainingMs <= 0) break;
+
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(new Error('Health check request timed out')),
+      Math.min(requestTimeoutMs, Math.max(50, remainingMs))
+    );
+
     try {
-      const res = await fetch(healthUrl, { method: 'GET' });
+      const res = await fetch(healthUrl, {
+        method: 'GET',
+        signal: controller.signal,
+      });
       if (res.ok) {
-        const body = (await res.json()) as { status?: string; version?: string };
+        const body = (await res.json()) as {
+          status?: string;
+          version?: string;
+          pid?: number;
+        };
         if (body && body.status === 'ok') {
-          if (options.expectedVersion && body.version) {
-            if (body.version === options.expectedVersion) {
-              return { healthy: true, version: body.version };
+          const detected = typeof body.version === 'string' && body.version.trim().length > 0
+            ? body.version.trim()
+            : undefined;
+          if (detected) {
+            lastDetectedVersion = detected;
+          }
+
+          if (expectedVersion) {
+            if (detected === expectedVersion) {
+              return {
+                healthy: true,
+                version: detected,
+                detectedVersion: detected,
+                expectedVersion,
+                pid: body.pid,
+                logs: [
+                  `Expected: ${expectedVersion}`,
+                  `Detected running version: ${detected}`,
+                  'Health check: PASS',
+                ],
+              };
+            } else {
+              lastDetectedVersion = detected ?? 'unreported';
+              lastError = `Expected version ${expectedVersion} but detected ${lastDetectedVersion}`;
             }
           } else {
-            return { healthy: true, version: body.version };
+            return {
+              healthy: true,
+              version: detected,
+              detectedVersion: detected,
+              pid: body.pid,
+              logs: [
+                ...(detected ? [`Detected running version: ${detected}`] : []),
+                'Health check: PASS',
+              ],
+            };
           }
+        } else {
+          lastError = `Endpoint returned status: ${body?.status ?? 'invalid'}`;
         }
+      } else {
+        lastError = `HTTP ${res.status}`;
       }
-    } catch {
-      // Continue polling until timeout
+    } catch (err: unknown) {
+      lastError = err instanceof Error ? err.message : String(err);
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const timeAfterAttempt = Date.now() - startTime;
+    if (timeAfterAttempt + intervalMs >= timeoutMs) {
+      const remainingSleep = Math.max(0, timeoutMs - timeAfterAttempt);
+      if (remainingSleep > 0) {
+        await new Promise((resolve) => setTimeout(resolve, remainingSleep));
+      }
+      break;
     }
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
 
+  const actualVersionStr = lastDetectedVersion ?? 'unreachable';
+  const timeoutReason = lastDetectedVersion && expectedVersion && lastDetectedVersion !== expectedVersion
+    ? `Application started with wrong version (expected ${expectedVersion}, detected ${lastDetectedVersion}) within ${timeoutMs}ms`
+    : `Health check at ${healthUrl} timed out after ${timeoutMs}ms (${lastError || 'service unreachable'})`;
+
+  const failureLogs = [
+    'Health check: FAILED',
+    ...(expectedVersion ? [`Expected version: ${expectedVersion}`] : []),
+    `Detected version: ${actualVersionStr}`,
+  ];
+
   return {
     healthy: false,
-    error: `Health check at ${healthUrl} failed to report healthy within ${timeoutMs}ms.`,
+    version: lastDetectedVersion,
+    detectedVersion: actualVersionStr,
+    expectedVersion,
+    timeoutReason,
+    error: `${failureLogs.join(' | ')} (${timeoutReason})`,
+    logs: failureLogs,
   };
 }
+

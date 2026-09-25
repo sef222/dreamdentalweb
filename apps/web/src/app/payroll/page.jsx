@@ -6,6 +6,7 @@ import { useCurrency } from "@/utils/currency";
 import { useLanguage } from "@/utils/useLanguage";
 import { useTime } from "@/utils/useTime";
 import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 
 export default function PayrollPage() {
   const navigate = useNavigate();
@@ -82,7 +83,7 @@ export default function PayrollPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      alert(`Successfully synced ${data.count} new commission(s)!`);
+      toast.success(`Successfully synced ${data.count} new commission(s)!`);
       loadPayrolls();
     } catch (err) {
       console.error(err);

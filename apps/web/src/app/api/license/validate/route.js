@@ -29,16 +29,19 @@ export async function GET() {
     let rows = null;
     let dbOffline = false;
 
+    let timeoutId = null;
     try {
       const sql = getLicenseSql();
       const dbPromise = sql`SELECT * FROM licenses WHERE code = ${code} LIMIT 1`;
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("License DB query timeout")), 4000)
-      );
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("License DB query timeout")), 4000);
+      });
       rows = await Promise.race([dbPromise, timeoutPromise]);
     } catch (dbErr) {
       console.warn("[Validate] License DB query failed/timed out:", dbErr?.message || dbErr);
       dbOffline = true;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
 
     // Offline Grace Period Fallback

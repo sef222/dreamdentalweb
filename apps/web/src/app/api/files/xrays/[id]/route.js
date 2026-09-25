@@ -41,7 +41,7 @@ export async function GET(request, { params }) {
     const dataDirWithSep = DATA_DIR.endsWith(path.sep) ? DATA_DIR : DATA_DIR + path.sep;
 
     // Prevent path traversal outside DATA_DIR
-    if (!absolutePath.startsWith(dataDirWithSep) && absolutePath !== DATA_DIR) {
+    if (!absolutePath.startsWith(dataDirWithSep)) {
       console.error(`[X-Ray 403] Path traversal attempt: ${relativePath}`);
       return Response.json({ error: "Access denied" }, { status: 403 });
     }
@@ -52,6 +52,9 @@ export async function GET(request, { params }) {
     }
 
     const stat = fs.statSync(absolutePath);
+    if (!stat.isFile()) {
+      return Response.json({ error: "Invalid file path" }, { status: 400 });
+    }
     const buffer = fs.readFileSync(absolutePath);
 
     const ext = path.extname(absolutePath);

@@ -8,6 +8,7 @@ import { useTime } from "@/utils/useTime";
 import { cachedFetch, invalidateCache, prefetchCached } from "@/utils/cache";
 import { calculateProcedurePricing, normalizeProcedureCatalog, applyPricingRuleToItems } from "@/utils/pricing-engine";
 import { CheckCircle2, Hourglass, ClipboardList, Search, X, CircleDollarSign, FileText } from "lucide-react";
+import { toast } from "sonner";
 
 const STATUS_COLORS = {
   draft: "var(--text-secondary)",
@@ -413,13 +414,13 @@ export default function FinancialPage() {
       });
       const d = await res.json();
       if (!res.ok) {
-        alert(d.error || "Failed to cancel invoice");
+        toast.error(d.error || "Failed to cancel invoice");
         return;
       }
       invalidateCache("/api/financial/invoices");
       load();
     } catch (e) {
-      alert("Failed to cancel invoice");
+      toast.error("Failed to cancel invoice");
     }
   };
 

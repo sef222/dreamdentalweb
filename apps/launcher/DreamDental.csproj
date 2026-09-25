@@ -6,7 +6,6 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\icon.ico</ApplicationIcon>
     <AssemblyName>DreamDental</AssemblyName>
-    <BaseIntermediateOutputPath>obj\DreamDental\</BaseIntermediateOutputPath>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>

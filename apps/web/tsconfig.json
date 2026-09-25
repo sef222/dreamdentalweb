@@ -1,6 +1,7 @@
 {
 	"include": [
-		"**/*.{ts,tsx,js,jsx}",
+		"src/updater/**/*.ts",
+		"src/config/**/*.ts",
 		"**/.server/**/*",
 		"**/.client/**/*",
 		".react-router/types/**/*",

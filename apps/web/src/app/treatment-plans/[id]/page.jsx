@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import AppLayout from "@/components/AppLayout";
 import { Button, Badge } from "@/components/ui";
 import { useCurrency } from "@/utils/currency";
@@ -213,7 +214,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast("Treatment plan updated successfully");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to update plan");
     } finally {
       setSavingAction(false);
     }
@@ -236,7 +237,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast(`Plan status changed to ${newStatus}`);
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to change status");
     } finally {
       setSavingAction(false);
     }
@@ -301,7 +302,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast(isEdit ? "Procedure updated" : "Procedure added to plan");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to save procedure");
     } finally {
       setSavingAction(false);
     }
@@ -321,7 +322,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       cacheDelete("/api/treatment-plans");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to update procedure status");
     } finally {
       setSavingAction(false);
     }
@@ -343,7 +344,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast("Procedure removed");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to delete procedure");
     } finally {
       setSavingAction(false);
     }
@@ -399,7 +400,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast("Discount updated");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to update discount");
     } finally {
       setSavingAction(false);
     }
@@ -422,7 +423,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast("Note added");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to add note");
     } finally {
       setSavingAction(false);
     }
@@ -448,7 +449,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast("General notes updated successfully");
       fetchPlan();
     } catch (err) {
-      alert(err.message);
+      toast.error(err.message || "Failed to update general notes");
     } finally {
       setSavingAction(false);
     }
@@ -479,7 +480,7 @@ export default function TreatmentPlanDetailPage({ params }) {
     });
 
     if (completableItems.length === 0) {
-      alert("No completed appointment procedures found to invoice. Only procedures whose linked appointment is marked as Complete can be invoiced.");
+      toast.warning("No completed appointment procedures found to invoice. Only procedures whose linked appointment is marked as Complete can be invoiced.");
       return;
     }
 
@@ -505,7 +506,7 @@ export default function TreatmentPlanDetailPage({ params }) {
     if (e && e.preventDefault) e.preventDefault();
     const selected = (invoiceForm.items || []).filter((it) => it.selected);
     if (selected.length === 0) {
-      alert("Please select at least one procedure to invoice");
+      toast.warning("Please select at least one procedure to invoice");
       return;
     }
     setSavingAction(true);
@@ -540,7 +541,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       showToast("Invoice created successfully");
       fetchPlan();
     } catch (err) {
-      alert(err.message || "Failed to create invoice");
+      toast.error(err.message || "Failed to create invoice");
     } finally {
       setSavingAction(false);
     }

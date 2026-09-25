@@ -1,6 +1,26 @@
+# Logs & OS
 .DS_Store
-/node_modules/
+Thumbs.db
+*.log
+server.log
 
-# React Router
+# Dependencies & Build
+/node_modules/
 /.react-router/
 /build/
+/.vitest/
+/.cache/
+
+# Environment & Protected Clinic Data
+.env
+.env.*
+!.env.example
+license.txt
+license_cache.json
+/apps/
+/DreamDentalData/
+/data/database.json
+/data/updater-config.json
+/data/installed-version.json
+/data/updater-result.json
+/data/updates/

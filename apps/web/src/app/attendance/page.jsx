@@ -7,6 +7,7 @@ import { useTime } from "@/utils/useTime";
 import { formatTime as formatTzTime, utcToLocalDatetimeInput, localDatetimeToUtcIso } from "@/utils/time";
 import { getAppointmentTimeMinutes } from "@/utils/working-hours";
 import { Download, Settings, Users, AlertTriangle, X, Stethoscope, Clock } from "lucide-react";
+import { toast } from "sonner";
 import Papa from "papaparse";
 
 function formatDuration(start, end) {
@@ -179,7 +180,7 @@ export default function AttendancePage() {
       
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        alert(errData.error || "Failed to save configuration. You might not have permission.");
+        toast.error(errData.error || "Failed to save configuration. You might not have permission.");
         return;
       }
 
@@ -191,7 +192,7 @@ export default function AttendancePage() {
       fetchUsers();
     } catch (err) {
       console.error("Failed to update user config");
-      alert("Network error. Failed to save configuration.");
+      toast.error("Network error. Failed to save configuration.");
     }
   };
 
@@ -228,7 +229,7 @@ export default function AttendancePage() {
   const handleEditLogSave = async () => {
     if (!activeLog) return;
     if (!editReason.trim()) {
-      alert("Please provide a reason for overriding this log.");
+      toast.error("Please provide a reason for overriding this log.");
       return;
     }
     try {

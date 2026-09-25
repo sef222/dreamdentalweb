@@ -23,8 +23,6 @@ async function registerRoutes() {
 
   for (const path of paths) {
     try {
-      if (isProd && path.includes('ssr-test')) continue;
-      
       const importFn = routeModules[path] as () => Promise<any>;
       const route = await importFn();
 

@@ -6,7 +6,7 @@ import {
 } from "../utils/auth-helper.js";
 import { ensureBundleWorkflowSchema } from "../utils/procedure-pricing.js";
 import { syncAppointmentProceduresToTreatmentPlan } from "../utils/treatment-plan-schema.js";
-import { parseWorkingHours, getAppointmentTimeMinutes } from "../utils/working-hours.js";
+import { parseWorkingHours, getAppointmentTimeMinutes } from "@/utils/working-hours";
 import { getClinicTimezone, getDayRange, localDatetimeToUtcIso } from "../utils/time-service.js";
 
 function procedureIdFromValue(value) {

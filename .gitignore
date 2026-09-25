@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build & Compiler Outputs
+bin/
+obj/
+**/bin/
+**/obj/
+dist/
+build/
+.react-router/
+.vitest/
+*.pdb
+*.Up2Date
+PublishOutputs.*.txt
+
+# Stale / Temporary Publish & Installer Outputs
+apps/pub_*/
+apps/launcher/pub_*/
+apps/win-x64/
+apps/Output/*.exe
+DreamDentalBackup/
+
+# Runtime Logs & Temporary Files
+*.log
+*.tmp
+*.bak
+apps/updater.log
+apps/version.txt
+
+# Local Environment & Protected Clinic Data
+.env
+.env.*
+!.env.example
+**/license.txt
+**/license_cache.json
+apps/web/DreamDentalData/
+apps/web/data/database.json
+apps/web/data/updater-config.json
+apps/web/data/installed-version.json
+apps/web/data/updater-result.json
+apps/web/data/updates/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
