@@ -15,39 +15,13 @@ import { useLicenseHeartbeat } from "@/hooks/useLicenseHeartbeat";
 import { useUpdateStatus } from "@/hooks/useUpdateStatus";
 import { useLanguage } from "@/utils/useLanguage";
 import { Card } from "./ui";
-import { cachedFetch, clearCache } from "@/utils/cache";
+import { cachedFetch } from "@/utils/cache";
 import { useKeyboardShortcuts } from "@/utils/useKeyboardShortcuts";
 import AttendanceToggle from "./AttendanceToggle";
+import { getToken, getUser, clearAuth, hasPermission } from "@/lib/auth";
 
-export function getToken() {
-  if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("dental_token");
-}
+export { getToken, getUser, clearAuth, hasPermission };
 
-export function getUser() {
-  if (typeof window === "undefined") return null;
-  try {
-    const u = sessionStorage.getItem("dental_user");
-    return u ? JSON.parse(u) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearAuth() {
-  sessionStorage.removeItem("dental_user");
-  sessionStorage.removeItem("dental_token");
-  clearCache();
-}
-
-export function hasPermission(user, permission) {
-  if (!user) return false;
-  if (user.role_name === "Administrator") return true;
-  if (!permission) return true;
-  const allowedList = Array.isArray(permission) ? permission : [permission];
-  const userPerms = user.permissions || [];
-  return allowedList.some((p) => userPerms.includes(p));
-}
 
 export default function AppLayout({ children }) {
   const [theme, setTheme] = useState("light");

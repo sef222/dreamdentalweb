@@ -216,13 +216,19 @@ export default function AttendancePage() {
   const handleForceClockOut = async () => {
     try {
       const token = sessionStorage.getItem("dental_token");
-      await fetch("/api/attendance/force-clock-out", {
+      const res = await fetch("/api/attendance/force-clock-out", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        toast.error(d.error || "Failed to force clock out");
+        return;
+      }
       fetchLogs();
     } catch (err) {
       console.error("Failed to force clock out");
+      toast.error("Failed to force clock out");
     }
   };
 
@@ -236,16 +242,22 @@ export default function AttendancePage() {
       const token = sessionStorage.getItem("dental_token");
       const inUtc = localDatetimeToUtcIso(editInTime, timezone);
       const outUtc = editOutTime ? localDatetimeToUtcIso(editOutTime, timezone) : null;
-      await fetch(`/api/attendance/logs/${activeLog.id}`, {
+      const res = await fetch(`/api/attendance/logs/${activeLog.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ clock_in_time: inUtc, clock_out_time: outUtc, override_reason: editReason })
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        toast.error(d.error || "Failed to save log edit");
+        return;
+      }
       setActiveLog(null);
       setEditReason("");
       fetchLogs();
     } catch (err) {
       console.error("Failed to save log edit");
+      toast.error("Failed to save log edit");
     }
   };
 

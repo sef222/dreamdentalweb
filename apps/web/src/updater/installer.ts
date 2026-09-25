@@ -5,10 +5,9 @@ import {
   rmSync,
   readdirSync,
   statSync,
-  unlinkSync,
 } from 'node:fs';
 import path from 'node:path';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
 export const PROTECTED_PATH_PATTERNS = [
   /DreamDentalData/i,
@@ -201,7 +200,7 @@ if (-not $fullDest.EndsWith([System.IO.Path]::DirectorySeparatorChar.ToString())
 
 foreach ($entry in $archive.Entries) {
     $norm = $entry.FullName -replace '\\\\', '/';
-    if ($norm -match 'DreamDentalData' -or $norm -match 'database\\.json' -or $norm -match '\\.env' -or $norm -match 'license\\.txt' -or $norm -match 'license_cache\\.json' -or $norm -match 'Patients' -or $norm -match 'xrays') {
+    if ($norm -match 'DreamDentalData' -or $norm -match 'database\\.json' -or $norm -match '\\.env($|\\.)' -or $norm -match 'license\\.txt' -or $norm -match 'license_cache\\.json' -or $norm -match 'updater-config\\.json' -or $norm -match 'updater-result\\.json' -or $norm -match 'data/updates(/|$)' -or $norm -match 'Patients' -or $norm -match 'xrays') {
         continue;
     }
     if ($norm.Contains('..') -or $norm.StartsWith('/')) {

@@ -78,6 +78,7 @@ export async function GET() {
     }
 
     if (!license.is_activated) {
+      clearLicenseVerificationCache();
       return Response.json({ valid: false, error: "License not activated" });
     }
 
@@ -85,6 +86,7 @@ export async function GET() {
     const equal = storedMachineId === machineId;
 
     if (!equal) {
+      clearLicenseVerificationCache();
       return Response.json({ valid: false, error: "License is bound to a different machine" });
     }
 

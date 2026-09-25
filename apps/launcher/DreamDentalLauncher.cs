@@ -319,12 +319,6 @@ namespace DreamDentalLauncher
             catch { }
         }
 
-        private static void Pause()
-        {
-            Console.WriteLine("\nPress Enter to close this window...");
-            Console.ReadLine();
-        }
-
         private static string FindBun()
         {
             string baseBun = Path.Combine(ExeDir, "bun.exe");
@@ -415,26 +409,6 @@ namespace DreamDentalLauncher
             }
         }
 
-        private static void StartMobileServer(string bun, string mobileDir)
-        {
-            var info = new ProcessStartInfo
-            {
-                FileName = "cmd.exe",
-                Arguments = "/c \"\"" + bun + "\" x expo start --clear\"",
-                WorkingDirectory = mobileDir,
-                UseShellExecute = false
-            };
-            
-            string machinePath = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.Machine) ?? "";
-            string userPath = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.User) ?? "";
-            info.EnvironmentVariables["Path"] = machinePath + ";" + userPath;
-
-            using (var process = Process.Start(info))
-            {
-                process.WaitForExit();
-            }
-        }
-
         private static void WaitForServer()
         {            for (int i = 0; i < 90; i++)
             {
@@ -467,24 +441,6 @@ namespace DreamDentalLauncher
                 FileName = url,
                 UseShellExecute = true
             });
-        }
-
-        private static string GetLocalIpAddress()
-        {
-            try
-            {
-                var host = Dns.GetHostEntry(Dns.GetHostName());
-                foreach (var ip in host.AddressList)
-                {
-                    if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && 
-                        !ip.ToString().EndsWith(".1")) // Skip WSL/VirtualBox adapters typically ending in .1
-                    {
-                        return ip.ToString();
-                    }
-                }
-            }
-            catch { }
-            return "127.0.0.1";
         }
 
         private static void Fail(string message)

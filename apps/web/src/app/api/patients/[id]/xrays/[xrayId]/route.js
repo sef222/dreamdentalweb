@@ -7,7 +7,7 @@ const DATA_DIR = path.resolve(process.cwd(), "DreamDentalData");
 
 export async function DELETE(request, { params }) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, "edit_patients"); // Assuming edit_patients is enough, or maybe delete_patients
+  const denied = requirePermission(user, ["edit_xrays", "edit_patients", "delete_patients"]);
   if (denied) return denied;
 
   const { id, xrayId } = await params;
@@ -23,10 +23,13 @@ export async function DELETE(request, { params }) {
     // Delete from database
     await sql`DELETE FROM dental_patient_xrays WHERE id = ${xrayId}`;
 
-    // Delete physical file
-    const absolutePath = path.join(DATA_DIR, xray.relative_path);
-    if (fs.existsSync(absolutePath)) {
-      fs.unlinkSync(absolutePath);
+    // Delete physical file safely within DATA_DIR
+    if (xray.relative_path && !xray.relative_path.includes("..")) {
+      const absolutePath = path.resolve(DATA_DIR, xray.relative_path);
+      const dataDirWithSep = DATA_DIR.endsWith(path.sep) ? DATA_DIR : DATA_DIR + path.sep;
+      if (absolutePath.startsWith(dataDirWithSep) && fs.existsSync(absolutePath)) {
+        fs.unlinkSync(absolutePath);
+      }
     }
 
     await logAudit(

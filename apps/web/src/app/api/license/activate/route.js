@@ -1,6 +1,6 @@
 import { getLicenseSql } from "../../../utils/license-sql.js";
 import { getMachineId } from "../../../utils/machine-id.js";
-import { writeLicenseCode, removeLicenseCode } from "../../../utils/license-file.js";
+import { writeLicenseCode, removeLicenseCode, writeLicenseVerificationCache } from "../../../utils/license-file.js";
 
 function normStored(raw) {
   if (!raw) return "";
@@ -67,6 +67,12 @@ export async function POST(request) {
       if (equal) {
         // Same machine — re-write storage file in case it was deleted
         writeLicenseCode(cleanCode);
+        writeLicenseVerificationCache({
+          code: cleanCode,
+          machineId,
+          clinicName: license.clinic_name || clinic_name || null,
+          verifiedAt: Date.now(),
+        });
         return Response.json({ success: true, message: "License re-activated on this machine." });
       }
 
@@ -131,6 +137,13 @@ export async function POST(request) {
         );
       }
     }
+
+    writeLicenseVerificationCache({
+      code: cleanCode,
+      machineId,
+      clinicName: clinic_name || license.clinic_name || null,
+      verifiedAt: Date.now(),
+    });
 
     console.log(`[Activate] Success — atomic activation completed for id=${license.id}`);
     return Response.json({ success: true, message: "License activated successfully! Welcome to Dream Dental." });

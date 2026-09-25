@@ -150,9 +150,9 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
       };
     });
 
+    render(<FullFlowHarness initialModalOpen={true} />);
     await act(async () => {
-      render(<FullFlowHarness initialModalOpen={true} />);
-      await new Promise((r) => setTimeout(r, 0));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     await waitFor(() => {
@@ -168,6 +168,7 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
     // Click "Skip this version"
     await act(async () => {
       fireEvent.click(screen.getByTestId("modal-skip-btn"));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     // Modal closes immediately
@@ -221,9 +222,9 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
       };
     });
 
+    render(<FullFlowHarness initialModalOpen={true} />);
     await act(async () => {
-      render(<FullFlowHarness initialModalOpen={true} />);
-      await new Promise((r) => setTimeout(r, 0));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     await waitFor(() => {
@@ -233,6 +234,7 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
     // Click "Download in background"
     await act(async () => {
       fireEvent.click(screen.getByTestId("modal-download-background-btn"));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     // 1. Modal closes immediately
@@ -267,6 +269,7 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
 
     await act(async () => {
       fireEvent.click(screen.getByTestId("harness-refresh-status"));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     // Notification shows "Update ready" and NO restart modal pops open
@@ -330,9 +333,9 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
       };
     });
 
+    render(<FullFlowHarness initialModalOpen={true} />);
     await act(async () => {
-      render(<FullFlowHarness initialModalOpen={true} />);
-      await new Promise((r) => setTimeout(r, 0));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     await waitFor(() => {
@@ -340,7 +343,10 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
     });
 
     // Click primary action in modal when already staged
-    fireEvent.click(screen.getByTestId("modal-restart-install-btn"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("modal-restart-install-btn"));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    });
 
     // 1. Must NOT download the package again
     expect(downloadCalled).toBe(false);
@@ -352,6 +358,7 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
     const confirmInstallButtons = screen.getAllByText("Install Now");
     await act(async () => {
       fireEvent.click(confirmInstallButtons[confirmInstallButtons.length - 1]);
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     await waitFor(() => {
@@ -381,11 +388,9 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
       }),
     }));
 
-    let container;
+    const { container } = render(<FullFlowHarness />);
     await act(async () => {
-      const rendered = render(<FullFlowHarness />);
-      container = rendered.container;
-      await new Promise((r) => setTimeout(r, 0));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     await waitFor(() => {
@@ -399,7 +404,7 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
     // Clicking X dismisses the notification bar, while navbar update pill remains visible!
     await act(async () => {
       fireEvent.click(screen.getByLabelText("Dismiss update notification"));
-      await Promise.resolve();
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
     expect(screen.queryByTestId("global-update-notification")).toBeNull();
     expect(screen.getByTestId("background-update-downloading")).toBeInTheDocument();
@@ -440,25 +445,25 @@ describe("OTA Update Modal Actions & GlobalUpdateNotification", () => {
       );
     }
 
-    let unmount;
+    const { unmount } = render(<SimulatedPageLayout />);
     await act(async () => {
-      const rendered = render(<SimulatedPageLayout />);
-      unmount = rendered.unmount;
-      await new Promise((r) => setTimeout(r, 0));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
     await waitFor(() => {
       expect(screen.getByTestId("simulated-modal")).toBeInTheDocument();
     });
 
     // User closes the modal on Dashboard
-    fireEvent.click(screen.getByTestId("close-modal"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("close-modal"));
+    });
     expect(screen.queryByTestId("simulated-modal")).toBeNull();
 
     // User navigates to Patients (unmounting previous AppLayout and mounting a fresh one)
     unmount();
+    render(<SimulatedPageLayout />);
     await act(async () => {
-      render(<SimulatedPageLayout />);
-      await new Promise((r) => setTimeout(r, 0));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
     });
 
     // Modal must NOT pop up a second time for the same v1.4.0 update

@@ -1552,26 +1552,7 @@ export class UpdateManager {
       throw err;
     }
   }
-
-  public getHistory(): Array<{ version: string; releaseDate: string; mandatory: boolean }> {
-    return [
-      {
-        version: this.currentVersion,
-        releaseDate: '2026-09-20',
-        mandatory: false,
-      },
-      {
-        version: '1.1.5',
-        releaseDate: '2026-08-15',
-        mandatory: false,
-      },
-      {
-        version: '1.1.0',
-        releaseDate: '2026-07-01',
-        mandatory: false,
-      },
-    ];
-  }
 }
+
 
 

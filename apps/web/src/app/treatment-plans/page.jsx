@@ -419,6 +419,7 @@ export default function TreatmentPlansPage() {
       notes: "",
     });
     setWizardError("");
+    setCreating(false);
   };
 
   // Create Treatment Plan
@@ -500,6 +501,7 @@ export default function TreatmentPlansPage() {
       }
     } catch (err) {
       setWizardError(err.message || "Failed to create plan");
+    } finally {
       setCreating(false);
     }
   };

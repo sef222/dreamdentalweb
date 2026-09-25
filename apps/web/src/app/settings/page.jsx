@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import AppLayout from "@/components/AppLayout";
+import { clearAuth } from "@/lib/auth";
 import { setLanguage as saveLanguage, useLanguage } from "@/utils/useLanguage";
 import { useCachedFetch, invalidateCache } from "@/utils/cache";
 import { useTime } from "@/utils/useTime";
@@ -175,7 +176,7 @@ export default function SettingsPage() {
       if (!res.ok) throw new Error(data.error || "Failed to update database");
       setDatabaseUrl(data.databaseUrl || "");
       try { await fetch("/api/auth/logout", { method: "POST" }); } catch (e) {}
-      sessionStorage.removeItem("dental_user");
+      clearAuth();
       setSuccess("Database updated. The new database is ready; sign in or run setup again.");
     } catch (e) {
       setError(e.message || "Failed to update database");
@@ -204,6 +205,7 @@ export default function SettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to reset data");
+      clearAuth();
       localStorage.clear();
       window.location.href = "/login";
     } catch (e) {

@@ -178,15 +178,21 @@ export default function ProceduresPage() {
     if (!window.confirm(message)) return;
     try {
       const token = sessionStorage.getItem("dental_token");
-      await fetch(`/api/procedures/${id}`, {
+      const res = await fetch(`/api/procedures/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || "Failed to delete template");
+        return;
+      }
       invalidateCache("/api/procedures");
       invalidateCache("/api/procedures/catalog");
       loadTemplates();
     } catch (err) {
       console.error(err);
+      setError("Failed to delete template");
     }
   };
 
@@ -223,15 +229,21 @@ export default function ProceduresPage() {
     if (!window.confirm(message)) return;
     try {
       const token = sessionStorage.getItem("dental_token");
-      await fetch(`/api/procedures/bundles/${id}`, {
+      const res = await fetch(`/api/procedures/bundles/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || "Failed to delete bundle");
+        return;
+      }
       invalidateCache("/api/procedures/bundles");
       invalidateCache("/api/procedures/catalog");
       loadBundles();
     } catch (err) {
       console.error(err);
+      setError("Failed to delete bundle");
     }
   };
 
@@ -264,15 +276,21 @@ export default function ProceduresPage() {
     if (!window.confirm(t("Delete this pricing rule?"))) return;
     try {
       const token = sessionStorage.getItem("dental_token");
-      await fetch(`/api/procedures/pricing/${id}`, {
+      const res = await fetch(`/api/procedures/pricing/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || "Failed to delete pricing rule");
+        return;
+      }
       invalidateCache("/api/procedures/pricing");
       invalidateCache("/api/procedures/catalog");
       loadPricing(selectedTemplate.id);
     } catch (err) {
       console.error(err);
+      setError("Failed to delete pricing rule");
     }
   };
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { existsSync, writeFileSync, unlinkSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
+import { existsSync, writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { downloadPackage, cleanDownloadFiles } from './downloader';
 import { UpdateManager } from './updateManager';

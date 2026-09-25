@@ -206,9 +206,13 @@ export default function LabsPage() {
       if (res.ok) {
         cacheDelete("/api/labs");
         loadData();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        toast.error(d.error || "Failed to delete lab order");
       }
     } catch (e) {
       console.error(e);
+      toast.error("Failed to delete lab order");
     }
   };
 

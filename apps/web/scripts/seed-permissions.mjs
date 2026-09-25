@@ -1,61 +1,79 @@
 import sql from "../src/app/api/utils/sql.js";
 
-// All permissions used in the system, organized by category
+// All 23 permissions used in the system, organized by category (matching schema.sql)
 const permissions = [
   // Patients
-  { key: "view_patients",        name: "View Patients",          category: "Patients",       description: "View patient records and profiles" },
-  { key: "edit_patients",        name: "Edit Patients",          category: "Patients",       description: "Create and edit patient records" },
+  { key: "view_patients",        name: "View patients",           category: "Patients",         description: "Open patient profiles and patient lists" },
+  { key: "edit_patients",        name: "Edit patients",           category: "Patients",         description: "Create and update patient records" },
+  { key: "delete_patients",      name: "Delete patients",         category: "Patients",         description: "Deactivate patient records" },
 
   // Appointments
-  { key: "view_appointments",    name: "View Appointments",      category: "Appointments",   description: "View the appointments calendar" },
-  { key: "edit_appointments",    name: "Edit Appointments",      category: "Appointments",   description: "Create, edit and cancel appointments" },
+  { key: "view_appointments",    name: "View appointments",       category: "Appointments",     description: "Open appointment schedules" },
+  { key: "edit_appointments",    name: "Edit appointments",       category: "Appointments",     description: "Create and update appointments" },
+  { key: "delete_appointments",  name: "Delete appointments",     category: "Appointments",     description: "Delete appointments" },
 
-  // Treatment Plans
-  { key: "view_treatment_plans", name: "View Treatment Plans",   category: "Clinical",       description: "View patient treatment plans" },
-  { key: "edit_treatment_plans", name: "Edit Treatment Plans",   category: "Clinical",       description: "Create and modify treatment plans" },
-  { key: "dental_charting",      name: "Dental Charting",        category: "Clinical",       description: "Access the dental charting tool" },
+  // Clinical
+  { key: "dental_charting",      name: "Dental charting",         category: "Clinical",         description: "Add and remove dental chart entries" },
+  { key: "view_treatment_plans", name: "View treatment plans",    category: "Clinical",         description: "Open treatment plans" },
+  { key: "edit_treatment_plans", name: "Edit treatment plans",    category: "Clinical",         description: "Create and approve treatment plans" },
+  { key: "view_procedures",      name: "View procedures",         category: "Clinical",         description: "Open procedures and templates" },
+  { key: "edit_procedures",      name: "Edit procedures",         category: "Clinical",         description: "Create and edit procedure templates and bundles" },
 
-  // Procedures
-  { key: "view_procedures",      name: "View Procedures",        category: "Clinical",       description: "View procedure templates and catalog" },
-  { key: "edit_procedures",      name: "Edit Procedures",        category: "Clinical",       description: "Create and modify procedure templates" },
+  // Imaging & X-Rays
+  { key: "xray_viewer",          name: "View X-rays",             category: "Imaging & X-Rays", description: "Open and inspect dental radiographs and scans" },
+  { key: "edit_xrays",           name: "Upload & Manage X-rays",  category: "Imaging & X-Rays", description: "Upload, annotate, and manage patient radiographs" },
+
+  // Lab Orders
+  { key: "view_labs",            name: "View Lab Orders",         category: "Lab Orders",       description: "Open and track laboratory orders and dental work" },
+  { key: "edit_labs",            name: "Manage Lab Orders",       category: "Lab Orders",       description: "Create, update, and receive dental laboratory orders" },
 
   // Inventory
-  { key: "view_inventory",       name: "View Inventory",         category: "Inventory",      description: "View inventory items and stock levels" },
-  { key: "edit_inventory",       name: "Edit Inventory",         category: "Inventory",      description: "Add and edit inventory items" },
+  { key: "view_inventory",       name: "View inventory",          category: "Inventory",        description: "Open inventory lists and stock levels" },
+  { key: "edit_inventory",       name: "Edit inventory",          category: "Inventory",        description: "Create, update, and adjust inventory" },
 
-  // Reports & Admin
-  { key: "view_reports",         name: "View Reports",           category: "Administration", description: "Access financial and clinical reports" },
-  { key: "view_audit_logs",      name: "View Audit Logs",        category: "Administration", description: "View system audit trail" },
-  { key: "settings_access",      name: "Settings Access",        category: "Administration", description: "Access and modify clinic settings" },
-  { key: "user_management",      name: "User Management",        category: "Administration", description: "Manage users, roles, and permissions" },
+  // Financial
+  { key: "view_financial",       name: "View financial",          category: "Financial",        description: "Open invoices and payments" },
+  { key: "edit_financial",       name: "Edit financial",          category: "Financial",        description: "Create invoices and record payments" },
+
+  // Reports & Administration
+  { key: "view_reports",         name: "View reports",            category: "Reports",          description: "Open reporting dashboards" },
+  { key: "view_audit_logs",      name: "View audit logs",         category: "Administration",   description: "Open system activity logs" },
+  { key: "settings_access",      name: "Clinic settings",         category: "Administration",   description: "Change clinic settings and chairs" },
+  { key: "user_management",      name: "User management",         category: "Administration",   description: "Create users, roles, and permissions" },
 ];
 
-// Role permission mapping
+// Role permission mapping (matching schema.sql)
 const rolePermissions = {
   "Administrator": permissions.map((p) => p.key),
   "Dentist": [
     "view_patients", "edit_patients",
     "view_appointments", "edit_appointments",
+    "dental_charting", "xray_viewer", "edit_xrays", "view_labs", "edit_labs",
     "view_treatment_plans", "edit_treatment_plans",
-    "dental_charting",
-    "view_procedures",
+    "view_procedures", "edit_procedures",
+    "view_inventory", "view_reports",
+  ],
+  "Dental Assistant": [
+    "view_patients", "edit_patients",
+    "view_appointments", "edit_appointments",
+    "dental_charting", "xray_viewer", "edit_xrays", "view_labs", "edit_labs",
+    "view_treatment_plans", "view_procedures",
     "view_inventory",
-    "view_reports",
   ],
   "Receptionist": [
     "view_patients", "edit_patients",
     "view_appointments", "edit_appointments",
-    "view_treatment_plans",
+    "view_labs",
+    "view_financial", "edit_financial",
     "view_inventory",
-    "view_reports",
   ],
-  "Assistant": [
-    "view_patients",
-    "view_appointments",
-    "view_treatment_plans",
-    "dental_charting",
-    "view_procedures",
-    "view_inventory",
+  "Office Manager": [
+    "view_patients", "edit_patients",
+    "view_appointments", "edit_appointments",
+    "xray_viewer", "view_labs", "edit_labs",
+    "view_inventory", "edit_inventory",
+    "view_financial", "edit_financial",
+    "view_reports", "settings_access",
   ],
 };
 
@@ -107,3 +125,4 @@ async function run() {
 }
 
 run().catch(console.error);
+

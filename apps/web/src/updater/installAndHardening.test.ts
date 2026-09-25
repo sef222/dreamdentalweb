@@ -451,7 +451,7 @@ describe('OTA Hardening and Installation Lifecycle', () => {
 
       // Copy the real DreamDentalUpdater.exe into installTargetDir so it runs IN-PLACE from installTargetDir!
       const inPlaceUpdaterExe = path.join(installTargetDir, 'DreamDentalUpdater.exe');
-      const { cpSync, execFileSync, readFileSync } = require('node:fs');
+      const { cpSync, readFileSync } = require('node:fs');
       const childProc = require('node:child_process');
       cpSync(realUpdaterExe, inPlaceUpdaterExe, { force: true });
       writeFileSync(path.join(installTargetDir, 'version.txt'), '1.1.6', 'utf8');

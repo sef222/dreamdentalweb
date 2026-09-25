@@ -280,9 +280,13 @@ export default function UsersPage() {
       if (res.ok) {
         setCommissionForm({ procedure_id: "", commission_rate: 0 });
         loadCommissions(activeDoctor.id);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || "Failed to save commission rate");
       }
     } catch (err) {
       console.error(err);
+      setError("Failed to save commission rate");
     }
   };
 
@@ -293,9 +297,15 @@ export default function UsersPage() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (res.ok) loadCommissions(activeDoctor.id);
+      if (res.ok) {
+        loadCommissions(activeDoctor.id);
+      } else {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || "Failed to delete commission rate");
+      }
     } catch (err) {
       console.error(err);
+      setError("Failed to delete commission rate");
     }
   };
 
@@ -311,9 +321,13 @@ export default function UsersPage() {
       if (res.ok) {
         setActiveDoctor({ ...activeDoctor, commission_rate: val });
         load();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || "Failed to update base commission rate");
       }
     } catch (err) {
       console.error(err);
+      setError("Failed to update base commission rate");
     }
   };
 
