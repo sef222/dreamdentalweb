@@ -219,7 +219,8 @@ CREATE TABLE IF NOT EXISTS dental_treatment_plans (
   approved_by INTEGER REFERENCES dental_users(id),
   approved_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_dental_treatment_plans_id_patient UNIQUE (id, patient_id)
 );
 
 ALTER TABLE dental_appointments
@@ -246,7 +247,8 @@ CREATE TABLE IF NOT EXISTS dental_treatment_plan_items (
   notes TEXT,
   sort_order INTEGER NOT NULL DEFAULT 0,
   is_invoiced BOOLEAN NOT NULL DEFAULT false,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_dental_treatment_plan_items_id_plan UNIQUE (id, plan_id)
 );
 
 ALTER TABLE dental_treatment_plan_items
@@ -799,12 +801,36 @@ CREATE TABLE IF NOT EXISTS dental_lab_orders (
   cost NUMERIC(12,2) NOT NULL DEFAULT 0,
   appointment_id INTEGER REFERENCES dental_appointments(id) ON DELETE SET NULL,
   invoice_id INTEGER REFERENCES dental_invoices(id) ON DELETE SET NULL,
-  treatment_plan_id INTEGER REFERENCES dental_treatment_plans(id) ON DELETE SET NULL,
-  procedure_id INTEGER REFERENCES dental_treatment_plan_items(id) ON DELETE SET NULL,
+  treatment_plan_id INTEGER,
+  procedure_id INTEGER,
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT fk_dental_lab_orders_plan_patient
+    FOREIGN KEY (treatment_plan_id, patient_id)
+    REFERENCES dental_treatment_plans (id, patient_id)
+    ON DELETE SET NULL (treatment_plan_id),
+  CONSTRAINT fk_dental_lab_orders_proc_plan
+    FOREIGN KEY (procedure_id, treatment_plan_id)
+    REFERENCES dental_treatment_plan_items (id, plan_id)
+    ON DELETE SET NULL (procedure_id)
 );
+
+CREATE OR REPLACE FUNCTION trg_fn_dental_lab_order_sync()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.treatment_plan_id IS NULL THEN
+    NEW.procedure_id := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_dental_lab_order_sync ON dental_lab_orders;
+CREATE TRIGGER trg_dental_lab_order_sync
+  BEFORE INSERT OR UPDATE ON dental_lab_orders
+  FOR EACH ROW
+  EXECUTE FUNCTION trg_fn_dental_lab_order_sync();
 
 -- Comprehensive Index Coverage Across All Tables
 
@@ -1026,5 +1052,15 @@ CREATE TABLE IF NOT EXISTS dental_tooth_state_history (
   change_reason TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_dental_tooth_state_history_patient ON dental_tooth_state_history(patient_id);
+
+CREATE TABLE IF NOT EXISTS dental_schema_migrations (
+  version VARCHAR(100) PRIMARY KEY,
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  description TEXT
+);
+
+INSERT INTO dental_schema_migrations (version, description)
+VALUES ('20261013_lab_order_plan_link_v3', 'Composite FKs, sync trigger, and index coverage for lab order plan link')
+ON CONFLICT (version) DO NOTHING;
 
 

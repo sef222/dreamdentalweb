@@ -1,4 +1,5 @@
 import sql from "./sql.js";
+import { runLabOrderPlanLinkMigration } from "./migration.js";
 
 let treatmentSchemaEnsured = false;
 
@@ -84,21 +85,8 @@ export async function ensureTreatmentPlanSchema() {
       END $$;
     `.catch(() => {});
 
-    // 6. Ensure lab order columns for treatment plan and procedure linking
-    await sql`
-      ALTER TABLE dental_lab_orders
-        ADD COLUMN IF NOT EXISTS treatment_plan_id INTEGER REFERENCES dental_treatment_plans(id) ON DELETE SET NULL,
-        ADD COLUMN IF NOT EXISTS procedure_id INTEGER REFERENCES dental_treatment_plan_items(id) ON DELETE SET NULL
-    `;
-
-    await sql`
-      CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_treatment_plan
-        ON dental_lab_orders (treatment_plan_id)
-    `;
-    await sql`
-      CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_procedure
-        ON dental_lab_orders (procedure_id)
-    `;
+    // 6. Ensure lab order plan link schema via version-gated migration
+    await runLabOrderPlanLinkMigration();
 
     // 7. Ensure all clinical roles have treatment plan permissions
     await sql`
@@ -171,10 +159,26 @@ export async function syncAppointmentProceduresToTreatmentPlan(appointmentId, ta
 
     for (const prev of previousPlans) {
       if (!planId || Number(prev.plan_id) !== Number(planId)) {
+        const detachedLabs = await sql`
+          SELECT lo.id, lo.item_name, tpi.procedure_name
+          FROM dental_lab_orders lo
+          JOIN dental_treatment_plan_items tpi ON lo.procedure_id = tpi.id
+          WHERE tpi.appointment_id = ${appointmentId} AND tpi.plan_id = ${prev.plan_id}
+        `.catch(() => []);
         await sql`
           DELETE FROM dental_treatment_plan_items
           WHERE appointment_id = ${appointmentId} AND plan_id = ${prev.plan_id}
         `;
+        for (const dl of detachedLabs) {
+          await sql`
+            INSERT INTO dental_treatment_plan_history (plan_id, change_type, description, details)
+            VALUES (
+              ${prev.plan_id}, 'lab_order_procedure_detached',
+              ${`Lab order #${dl.id} ("${dl.item_name}") detached from procedure "${dl.procedure_name}" (appointment moved)`},
+              ${JSON.stringify({ order_id: dl.id, procedure_name: dl.procedure_name })}::jsonb
+            )
+          `.catch(() => {});
+        }
         await updatePlanEstimatedCost(prev.plan_id);
       }
     }

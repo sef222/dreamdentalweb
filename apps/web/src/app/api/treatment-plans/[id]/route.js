@@ -131,31 +131,44 @@ export async function GET(request, context) {
   }
 
   // 4. Lab Orders from source of truth (dental_lab_orders)
-  const labOrders = await sql`
-    SELECT lo.*,
-      u.first_name || ' ' || u.last_name as doctor_name,
-      a.scheduled_at as appointment_scheduled_at,
-      i.invoice_number,
-      tpi.procedure_name
-    FROM dental_lab_orders lo
-    LEFT JOIN dental_users u ON lo.doctor_id = u.id
-    LEFT JOIN dental_appointments a ON lo.appointment_id = a.id
-    LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
-    LEFT JOIN dental_treatment_plan_items tpi ON lo.procedure_id = tpi.id
-    WHERE lo.treatment_plan_id = ${id}
-       OR lo.procedure_id IN (SELECT id FROM dental_treatment_plan_items WHERE plan_id = ${id})
-       OR (
-         lo.treatment_plan_id IS NULL
-         AND lo.procedure_id IS NULL
-         AND lo.appointment_id IS NOT NULL
-         AND lo.appointment_id IN (
-           SELECT id FROM dental_appointments WHERE treatment_plan_id = ${id}
-           UNION
-           SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_id IS NOT NULL
-         )
-       )
-    ORDER BY lo.created_at DESC
-  `;
+  // Restricted to users with view_labs or view_appointments (with Admin bypass)
+  const canViewLabs =
+    user.role_name === "Administrator" ||
+    user.permissions?.includes("view_labs") ||
+    user.permissions?.includes("view_appointments");
+
+  const canViewFinancial =
+    user.role_name === "Administrator" ||
+    user.permissions?.includes("view_financial");
+
+  let labOrders = [];
+  if (canViewLabs) {
+    const rawLabOrders = await sql`
+      SELECT lo.*,
+        u.first_name || ' ' || u.last_name as doctor_name,
+        a.scheduled_at as appointment_scheduled_at,
+        i.invoice_number,
+        tpi.procedure_name
+      FROM dental_lab_orders lo
+      LEFT JOIN dental_users u ON lo.doctor_id = u.id
+      LEFT JOIN dental_appointments a ON lo.appointment_id = a.id
+      LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
+      LEFT JOIN dental_treatment_plan_items tpi ON lo.procedure_id = tpi.id
+      WHERE lo.treatment_plan_id = ${id}
+      ORDER BY lo.created_at DESC
+    `;
+    labOrders = rawLabOrders.map((lo) => {
+      if (!canViewFinancial) {
+        const sanitized = { ...lo };
+        delete sanitized.cost;
+        delete sanitized.patient_fee;
+        return sanitized;
+      }
+      return lo;
+    });
+  }
+
+  plan.lab_orders = labOrders;
 
   const labOrdersByProcId = new Map();
   for (const lo of labOrders) {
@@ -166,38 +179,11 @@ export async function GET(request, context) {
     }
   }
 
-  // Count items associated with each appointment to prevent cross-procedure bleed
-  const itemsByApptId = new Map();
-  for (const item of items) {
-    if (item.appointment_id) {
-      const list = itemsByApptId.get(Number(item.appointment_id)) || [];
-      list.push(item);
-      itemsByApptId.set(Number(item.appointment_id), list);
-    }
-  }
-
   for (const item of items) {
     const directLabs = labOrdersByProcId.get(Number(item.id)) || [];
-    // Only associate an unassigned appointment-level lab if this procedure is the single procedure on the appointment
-    const apptLabs = [];
-    if (item.appointment_id) {
-      const procsOnAppt = itemsByApptId.get(Number(item.appointment_id)) || [];
-      if (procsOnAppt.length === 1) {
-        for (const lo of labOrders) {
-          if (!lo.procedure_id && Number(lo.appointment_id) === Number(item.appointment_id)) {
-            apptLabs.push(lo);
-          }
-        }
-      }
-    }
-
-    const combined = [...directLabs];
-    for (const al of apptLabs) {
-      if (!combined.some(x => x.id === al.id)) combined.push(al);
-    }
-    item.lab_orders = combined;
-    item.lab_order = combined[0] || null;
-    item.has_lab_order = combined.length > 0;
+    item.lab_orders = directLabs;
+    item.lab_order = directLabs[0] || null;
+    item.has_lab_order = directLabs.length > 0;
   }
 
   // 5. Invoices & actual amount_paid from Financial module (reference only)
@@ -486,6 +472,12 @@ export async function PUT(request, context) {
     `;
     if (existingItem.length) {
       const prev = existingItem[0];
+
+      // Audit and detach linked lab orders
+      const linkedOrders = await sql`
+        SELECT id, item_name, lab_name FROM dental_lab_orders WHERE procedure_id = ${item_id}
+      `;
+
       await sql`DELETE FROM dental_treatment_plan_items WHERE id = ${item_id} AND plan_id = ${id}`;
       if (prev.appointment_procedure_id) {
         await sql`DELETE FROM dental_appointment_procedures WHERE id = ${prev.appointment_procedure_id}`;
@@ -500,6 +492,26 @@ export async function PUT(request, context) {
           ${JSON.stringify({ removed: prev })}::jsonb
         )
       `;
+
+      for (const lo of linkedOrders) {
+        await logAudit(
+          user.id,
+          "DETACH_LAB_ORDER_PROCEDURE",
+          "lab_order",
+          lo.id,
+          { procedure_id: item_id },
+          { procedure_id: null },
+          request
+        );
+        await sql`
+          INSERT INTO dental_treatment_plan_history (plan_id, user_id, user_name, change_type, description, details)
+          VALUES (
+            ${id}, ${user.id}, ${userName}, 'lab_order_procedure_detached',
+            ${`Lab order #${lo.id} ("${lo.item_name}") detached from procedure "${prev.procedure_name}" (procedure deleted)`},
+            ${JSON.stringify({ order_id: lo.id, procedure_id: item_id, procedure_name: prev.procedure_name })}::jsonb
+          )
+        `.catch((e) => console.error("Error logging history for detached lab order:", e));
+      }
     }
 
     return Response.json({ success: true });
@@ -666,6 +678,36 @@ export async function DELETE(request, context) {
 
     await logAudit(user.id, "CANCEL_TREATMENT_PLAN", "treatment_plan", id, existing[0], updated[0], request);
     return Response.json({ success: true, plan: updated[0], archived: true });
+  }
+
+  // Hard delete: R7 guard against deleting plan with linked lab orders
+  const linkedOrders = await sql`
+    SELECT id, item_name FROM dental_lab_orders WHERE treatment_plan_id = ${id}
+  `;
+  if (linkedOrders.length > 0 && url.searchParams.get("unlink_lab_orders") !== "true") {
+    return Response.json({
+      error: `Cannot delete treatment plan with ${linkedOrders.length} linked lab order(s). Pass unlink_lab_orders=true to confirm unlinking.`,
+      linked_orders_count: linkedOrders.length,
+    }, { status: 409 });
+  }
+
+  if (linkedOrders.length > 0) {
+    await sql`
+      UPDATE dental_lab_orders
+      SET treatment_plan_id = NULL, procedure_id = NULL, updated_at = NOW()
+      WHERE treatment_plan_id = ${id}
+    `;
+    for (const lo of linkedOrders) {
+      await logAudit(
+        user.id,
+        "UNLINK_LAB_ORDER_FROM_PLAN",
+        "lab_order",
+        lo.id,
+        { treatment_plan_id: id },
+        { treatment_plan_id: null },
+        request
+      );
+    }
   }
 
   await sql`DELETE FROM dental_treatment_plans WHERE id = ${id}`;

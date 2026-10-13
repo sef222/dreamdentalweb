@@ -4,6 +4,12 @@ import {
   requirePermission,
   logAudit,
 } from "../utils/auth-helper.js";
+import {
+  createLabOrder,
+  getEligibleOrdersForPlan,
+  LabOrderValidationError,
+  sanitizeLabOrderFinancials,
+} from "../utils/lab-orders-data.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -13,6 +19,12 @@ export async function GET(request) {
   try {
 
     const url = new URL(request.url);
+    const eligiblePlanId = url.searchParams.get("eligible_for_plan_id");
+    if (eligiblePlanId) {
+      const eligibleOrders = await getEligibleOrdersForPlan(eligiblePlanId, user);
+      return Response.json({ orders: eligibleOrders, lab_orders: eligibleOrders });
+    }
+
     const rawPatientId = url.searchParams.get("patient_id");
     const patient_id = (rawPatientId && rawPatientId !== "undefined" && rawPatientId !== "null" && !isNaN(parseInt(rawPatientId, 10)))
       ? parseInt(rawPatientId, 10)
@@ -116,7 +128,8 @@ export async function GET(request) {
       stats = countsRows[0] || {};
     }
 
-    return Response.json({ orders, lab_orders: orders, stats });
+    const sanitizedOrders = orders.map((o) => sanitizeLabOrderFinancials(o, user));
+    return Response.json({ orders: sanitizedOrders, lab_orders: sanitizedOrders, stats });
   } catch (err) {
     console.error("GET /api/labs error:", err);
     return Response.json({ error: err.message || "Failed to load lab orders", orders: [], lab_orders: [], stats: {} }, { status: 500 });
@@ -130,95 +143,17 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
-    const {
-      patient_id,
-      doctor_id,
-      lab_name,
-      item_name,
-      status,
-      patient_fee,
-      cost,
-      appointment_id,
-      treatment_plan_id,
-      procedure_id,
-      notes,
-    } = body;
-
-    if (!patient_id || !lab_name || !item_name) {
-      return Response.json(
-        { error: "Patient, lab name, and item name are required" },
-        { status: 400 },
-      );
+    if (body.treatment_plan_id) {
+      const planDenied = requirePermission(user, ["view_treatment_plans", "edit_treatment_plans"]);
+      if (planDenied) return planDenied;
     }
 
-    let effPlanId = treatment_plan_id || null;
-    let effProcId = procedure_id || body.treatment_plan_item_id || null;
-    let effApptId = appointment_id || null;
-
-    if (effProcId && (!effPlanId || !effApptId)) {
-      const procRows = await sql`
-        SELECT plan_id, appointment_id FROM dental_treatment_plan_items WHERE id = ${effProcId} LIMIT 1
-      `;
-      if (procRows.length) {
-        if (!effPlanId) effPlanId = procRows[0].plan_id;
-        if (!effApptId) effApptId = procRows[0].appointment_id;
-      } else {
-        const apRows = await sql`
-          SELECT ap.appointment_id, tpi.id as tpi_id, tpi.plan_id
-          FROM dental_appointment_procedures ap
-          LEFT JOIN dental_treatment_plan_items tpi ON tpi.appointment_procedure_id = ap.id
-          WHERE ap.id = ${effProcId} LIMIT 1
-        `;
-        if (apRows.length) {
-          if (!effApptId) effApptId = apRows[0].appointment_id;
-          if (apRows[0].plan_id && !effPlanId) effPlanId = apRows[0].plan_id;
-          if (apRows[0].tpi_id) effProcId = apRows[0].tpi_id;
-        }
-      }
-    }
-
-    if (effApptId && !effPlanId) {
-      const apptRows = await sql`
-        SELECT treatment_plan_id FROM dental_appointments WHERE id = ${effApptId} LIMIT 1
-      `;
-      if (apptRows.length && apptRows[0].treatment_plan_id) {
-        effPlanId = apptRows[0].treatment_plan_id;
-      }
-    }
-
-    const order = await sql`
-      INSERT INTO dental_lab_orders (
-        patient_id, doctor_id, lab_name, item_name, status,
-        patient_fee, cost, appointment_id, treatment_plan_id, procedure_id, notes
-      )
-      VALUES (
-        ${patient_id},
-        ${doctor_id || user.id},
-        ${lab_name},
-        ${item_name},
-        ${status || "sent"},
-        ${patient_fee || 0},
-        ${cost || 0},
-        ${effApptId || null},
-        ${effPlanId || null},
-        ${effProcId || null},
-        ${notes || null}
-      )
-      RETURNING *
-    `;
-
-    await logAudit(
-      user.id,
-      "CREATE_LAB_ORDER",
-      "lab_order",
-      order[0].id,
-      null,
-      order[0],
-      request,
-    );
-
-    return Response.json({ order: order[0] }, { status: 201 });
+    const order = await createLabOrder(body, user, request);
+    return Response.json({ order }, { status: 201 });
   } catch (e) {
+    if (e instanceof LabOrderValidationError) {
+      return Response.json({ error: e.message, ...(e.details || {}) }, { status: e.statusCode });
+    }
     console.error("Create lab order error:", e);
     return Response.json({ error: e.message || "Failed to create lab order" }, { status: 500 });
   }

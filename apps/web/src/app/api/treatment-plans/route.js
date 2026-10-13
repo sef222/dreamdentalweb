@@ -6,6 +6,7 @@ import {
 } from "../utils/auth-helper.js";
 import { ensureBundleWorkflowSchema } from "../utils/procedure-pricing.js";
 import { ensureTreatmentPlanSchema, syncAppointmentProceduresToTreatmentPlan, updatePlanEstimatedCost } from "../utils/treatment-plan-schema.js";
+import { linkLabOrderToPlan } from "../utils/lab-orders-data.js";
 
 function procedureIdFromValue(value) {
   const raw = String(value || "");
@@ -343,12 +344,19 @@ export async function POST(request) {
     )
   `.catch(err => console.error("Error writing plan history:", err));
 
-  if (body.lab_order_id && appointment) {
-    await sql`
-      UPDATE dental_lab_orders
-      SET appointment_id = ${appointment.id}, updated_at = NOW()
-      WHERE id = ${body.lab_order_id}
-    `;
+  if (body.lab_order_id) {
+    try {
+      await linkLabOrderToPlan(body.lab_order_id, plan[0].id, body.procedure_id || null, user, {}, request);
+      if (appointment) {
+        await sql`
+          UPDATE dental_lab_orders
+          SET appointment_id = ${appointment.id}, updated_at = NOW()
+          WHERE id = ${body.lab_order_id}
+        `;
+      }
+    } catch (err) {
+      console.warn("Failed to link lab order during plan creation:", err.message);
+    }
   }
 
   await logAudit(

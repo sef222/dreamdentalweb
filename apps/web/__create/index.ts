@@ -21,6 +21,7 @@ import NeonAdapter from './adapter';
 import { getHTMLForErrorPage } from './get-html-for-error-page';
 import { isAuthAction } from './is-auth-action';
 import { API_BASENAME, api } from './route-builder';
+import { runLabOrderPlanLinkMigration } from '../src/app/api/utils/migration.js';
 neonConfig.webSocketConstructor = ws;
 
 const als = new AsyncLocalStorage<{ requestId: string }>();
@@ -383,6 +384,9 @@ const honoServer = await createHonoServer({
   port: process.env.PORT ? parseInt(process.env.PORT, 10) : 4000,
   host: '0.0.0.0',
   onServe(server) {
+    runLabOrderPlanLinkMigration().catch(err => {
+      console.error('[Server Start] Lab order plan link migration check failed:', err);
+    });
     cleanupMdns = initMdnsService('dreamdental.local');
     proxyServer.listen(80, '0.0.0.0', () => {
       console.log(`[Internal Proxy] Listening on Port 80 and forwarding to Port 4000.`);

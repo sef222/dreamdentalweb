@@ -4,6 +4,14 @@ import {
   requirePermission,
   logAudit,
 } from "../../utils/auth-helper.js";
+import {
+  linkLabOrderToPlan,
+  unlinkLabOrder,
+  moveLabOrder,
+  validateOrderUpdate,
+  sanitizeLabOrderFinancials,
+  LabOrderValidationError,
+} from "../../utils/lab-orders-data.js";
 
 export async function GET(request, { params }) {
   const user = await getAuthUser(request);
@@ -48,7 +56,7 @@ export async function GET(request, { params }) {
   return Response.json({ order: orderData });
 }
 
-export async function PUT(request, { params }) {
+export async function handleUpdate(request, { params }) {
   const user = await getAuthUser(request);
   const denied = requirePermission(user, ["edit_labs", "edit_appointments"]);
   if (denied) return denied;
@@ -59,13 +67,32 @@ export async function PUT(request, { params }) {
     return Response.json({ error: "Invalid lab order ID" }, { status: 400 });
   }
 
-  const old = await sql`SELECT * FROM dental_lab_orders WHERE id = ${id}`;
-  if (!old.length) {
-    return Response.json({ error: "Lab order not found" }, { status: 404 });
-  }
-
   try {
     const body = await request.json();
+
+    // 1. Action-based routing
+    if (body.action === "link") {
+      const planDenied = requirePermission(user, ["view_treatment_plans", "edit_treatment_plans"]);
+      if (planDenied) return planDenied;
+      const res = await linkLabOrderToPlan(id, body.treatment_plan_id, body.procedure_id, user, body, request);
+      return Response.json({ order: res.order, success: true });
+    }
+
+    if (body.action === "unlink") {
+      const res = await unlinkLabOrder(id, user, body, request);
+      return Response.json({ order: res.order, success: true });
+    }
+
+    if (body.action === "move") {
+      const planDenied = requirePermission(user, ["view_treatment_plans", "edit_treatment_plans"]);
+      if (planDenied) return planDenied;
+      const res = await moveLabOrder(id, body.treatment_plan_id, body.procedure_id, user, body, request);
+      return Response.json({ order: res.order, success: true });
+    }
+
+    // 2. Standard field updates with R6 and R2 validation
+    const oldOrder = await validateOrderUpdate(id, body);
+
     const {
       patient_id,
       doctor_id,
@@ -81,37 +108,32 @@ export async function PUT(request, { params }) {
       notes,
     } = body;
 
-    let nextPatientId = patient_id !== undefined ? patient_id : old[0].patient_id;
-    let nextDoctorId = doctor_id !== undefined ? doctor_id : old[0].doctor_id;
-    let nextLabName = lab_name !== undefined ? lab_name : old[0].lab_name;
-    let nextItemName = item_name !== undefined ? item_name : old[0].item_name;
-    let nextStatus = status !== undefined ? status : old[0].status;
-    let nextPatientFee = patient_fee !== undefined ? Number(patient_fee) : Number(old[0].patient_fee || 0);
-    let nextCost = cost !== undefined ? Number(cost) : Number(old[0].cost || 0);
-    let nextApptId = appointment_id !== undefined ? appointment_id : old[0].appointment_id;
-    let nextPlanId = treatment_plan_id !== undefined ? treatment_plan_id : old[0].treatment_plan_id;
-    let nextProcId = procedure_id !== undefined ? procedure_id : (body.treatment_plan_item_id !== undefined ? body.treatment_plan_item_id : old[0].procedure_id);
-    let nextInvoiceId = invoice_id !== undefined ? invoice_id : old[0].invoice_id;
-    let nextNotes = notes !== undefined ? notes : old[0].notes;
-
-    if (nextProcId && !nextPlanId) {
-      const procRows = await sql`
-        SELECT plan_id, appointment_id FROM dental_treatment_plan_items WHERE id = ${nextProcId} LIMIT 1
-      `;
-      if (procRows.length) {
-        nextPlanId = procRows[0].plan_id;
-        if (!nextApptId) nextApptId = procRows[0].appointment_id;
+    // If changing treatment_plan_id directly via PUT
+    if (
+      treatment_plan_id !== undefined &&
+      Number(treatment_plan_id) !== Number(oldOrder.treatment_plan_id)
+    ) {
+      const planDenied = requirePermission(user, ["view_treatment_plans", "edit_treatment_plans"]);
+      if (planDenied) return planDenied;
+      if (treatment_plan_id === null || treatment_plan_id === 0) {
+        await unlinkLabOrder(id, user, body, request);
+      } else {
+        await linkLabOrderToPlan(id, treatment_plan_id, procedure_id, user, { allow_move: true, ...body }, request);
       }
     }
 
-    if (nextApptId && !nextPlanId) {
-      const apptRows = await sql`
-        SELECT treatment_plan_id FROM dental_appointments WHERE id = ${nextApptId} LIMIT 1
-      `;
-      if (apptRows.length && apptRows[0].treatment_plan_id) {
-        nextPlanId = apptRows[0].treatment_plan_id;
-      }
-    }
+    let nextPatientId = patient_id !== undefined ? patient_id : oldOrder.patient_id;
+    let nextDoctorId = doctor_id !== undefined ? doctor_id : oldOrder.doctor_id;
+    let nextLabName = lab_name !== undefined ? lab_name : oldOrder.lab_name;
+    let nextItemName = item_name !== undefined ? item_name : oldOrder.item_name;
+    let nextStatus = status !== undefined ? status : oldOrder.status;
+    let nextPatientFee = patient_fee !== undefined ? Number(patient_fee) : Number(oldOrder.patient_fee || 0);
+    let nextCost = cost !== undefined ? Number(cost) : Number(oldOrder.cost || 0);
+    let nextApptId = appointment_id !== undefined ? appointment_id : oldOrder.appointment_id;
+    let nextPlanId = treatment_plan_id !== undefined ? treatment_plan_id : oldOrder.treatment_plan_id;
+    let nextProcId = procedure_id !== undefined ? procedure_id : (body.treatment_plan_item_id !== undefined ? body.treatment_plan_item_id : oldOrder.procedure_id);
+    let nextInvoiceId = invoice_id !== undefined ? invoice_id : oldOrder.invoice_id;
+    let nextNotes = notes !== undefined ? notes : oldOrder.notes;
 
     const updated = await sql`
       UPDATE dental_lab_orders SET
@@ -136,17 +158,23 @@ export async function PUT(request, { params }) {
       "UPDATE_LAB_ORDER",
       "lab_order",
       id,
-      old[0],
+      oldOrder,
       updated[0],
       request,
     );
 
-    return Response.json({ order: updated[0] });
+    return Response.json({ order: sanitizeLabOrderFinancials(updated[0], user) });
   } catch (e) {
+    if (e instanceof LabOrderValidationError) {
+      return Response.json({ error: e.message, ...(e.details || {}) }, { status: e.statusCode });
+    }
     console.error("Update lab order error:", e);
     return Response.json({ error: e.message || "Failed to update lab order" }, { status: 500 });
   }
 }
+
+export const PUT = handleUpdate;
+export const PATCH = handleUpdate;
 
 export async function DELETE(request, { params }) {
   const user = await getAuthUser(request);

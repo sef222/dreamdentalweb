@@ -22,10 +22,30 @@ function loadEnv() {
 }
 
 function splitStatements(sql) {
-  return sql
-    .split(/;\s*(?:\r?\n|$)/)
-    .map((statement) => statement.trim())
-    .filter(Boolean);
+  const statements = [];
+  let current = "";
+  let inDollarQuote = false;
+
+  const lines = sql.split(/\r?\n/);
+  for (const line of lines) {
+    if (line.includes("$$")) {
+      const count = (line.match(/\$\$/g) || []).length;
+      if (count % 2 === 1) {
+        inDollarQuote = !inDollarQuote;
+      }
+    }
+    current += line + "\n";
+    if (!inDollarQuote && /;\s*$/.test(line.trim())) {
+      const stmt = current.trim().replace(/;$/, "");
+      if (stmt) statements.push(stmt);
+      current = "";
+    }
+  }
+  if (current.trim()) {
+    const stmt = current.trim().replace(/;$/, "");
+    if (stmt) statements.push(stmt);
+  }
+  return statements;
 }
 
 loadEnv();
