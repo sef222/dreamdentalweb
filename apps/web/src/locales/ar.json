@@ -1104,5 +1104,18 @@
   "Failed to link lab order": "فشل ربط طلب المعمل",
   "Failed to move lab order": "فشل نقل طلب المعمل",
   "Failed to load eligible lab orders": "فشل تحميل طلبات المعمل المؤهلة",
-  "Unlink lab order #{id} from plan": "إلغاء ربط طلب المعمل #{id} من الخطة"
+  "Unlink lab order #{id} from plan": "إلغاء ربط طلب المعمل #{id} من الخطة",
+  "Treatment Plan (Optional)": "خطة العلاج (اختياري)",
+  "Select a patient first": "اختر المريض أولاً",
+  "Select a treatment plan first": "اختر خطة العلاج أولاً",
+  "-- Standalone Lab Order (No Plan) --": "-- طلب معمل مستقل (بدون خطة) --",
+  "-- No specific procedure (Plan-level) --": "-- بدون إجراء محدد (على مستوى الخطة) --",
+  "No treatment plans for this patient (Standalone)": "لا توجد خطط علاج لهذا المريض (طلب مستقل)",
+  "No procedures in this plan (Plan-level)": "لا توجد إجراءات في هذه الخطة (على مستوى الخطة)",
+  "To change patient on a linked order, unlink the order first.": "لتغيير المريض لطلب مرتبط، قم بإلغاء ربط الطلب أولاً.",
+  "Plan-level": "على مستوى الخطة",
+  "Standalone": "مستقل",
+  "All Link States": "كافة حالات الربط",
+  "Linked to Plan": "مرتبط بخطة",
+  "Standalone Only": "الطلبات المستقلة فقط"
 }

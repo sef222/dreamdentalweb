@@ -1,5 +1,5 @@
 "use client";
-import { TestTube, Building2, CircleUser, UserCog, Calendar, Lock, Pencil, Trash2, X, CheckCircle2 } from "lucide-react";
+import { TestTube, Building2, CircleUser, UserCog, Calendar, Lock, Pencil, Trash2, X, CheckCircle2, ClipboardList } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
 import { Button, Input, Select, Badge, Card } from "@/components/ui";
@@ -31,6 +31,7 @@ export default function LabsPage() {
   const [error, setError] = useState("");
 
   const [filterStatus, setFilterStatus] = useState("all");
+  const [filterPlan, setFilterPlan] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   const [showModal, setShowModal] = useState(false);
@@ -41,8 +42,15 @@ export default function LabsPage() {
   const [patients, setPatients] = useState([]);
   const [patientSearch, setPatientSearch] = useState("");
 
+  const [patientPlans, setPatientPlans] = useState([]);
+  const [loadingPlans, setLoadingPlans] = useState(false);
+  const [planProcedures, setPlanProcedures] = useState([]);
+  const [loadingProcedures, setLoadingProcedures] = useState(false);
+
   const [form, setForm] = useState({
     patient_id: "",
+    treatment_plan_id: "",
+    procedure_id: "",
     doctor_id: "",
     lab_name: "",
     item_name: "",
@@ -81,6 +89,79 @@ export default function LabsPage() {
       .catch(() => {});
   }, []);
 
+  const loadPatientPlans = useCallback(async (patientId) => {
+    if (!patientId) {
+      setPatientPlans([]);
+      return;
+    }
+    setLoadingPlans(true);
+    try {
+      const d = await cachedFetch(`/api/treatment-plans?patient_id=${patientId}`, 15 * 1000);
+      setPatientPlans(d.plans || []);
+    } catch {
+      setPatientPlans([]);
+    } finally {
+      setLoadingPlans(false);
+    }
+  }, []);
+
+  const loadPlanProcedures = useCallback(async (planId) => {
+    if (!planId) {
+      setPlanProcedures([]);
+      return;
+    }
+    setLoadingProcedures(true);
+    try {
+      const d = await cachedFetch(`/api/treatment-plans/${planId}`, 15 * 1000);
+      const items = (d.items || []).filter((i) => i.status !== "cancelled");
+      setPlanProcedures(items);
+    } catch {
+      setPlanProcedures([]);
+    } finally {
+      setLoadingProcedures(false);
+    }
+  }, []);
+
+  // Pre-fill from URL query params (e.g. from patient profile or plan page)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const searchParams = new URLSearchParams(window.location.search);
+    const pId = searchParams.get("patient_id");
+    const tpId = searchParams.get("treatment_plan_id");
+    const isNew = searchParams.get("new") === "true";
+
+    if (isNew && pId) {
+      const pidNum = parseInt(pId, 10);
+      if (!isNaN(pidNum)) {
+        cachedFetch(`/api/patients/${pidNum}`, 60 * 1000)
+          .then((d) => {
+            const pt = d.patient;
+            if (pt) {
+              setPatientSearch(`${pt.first_name} ${pt.last_name} (${pt.file_number})`);
+            }
+          })
+          .catch(() => {});
+
+        const tpIdNum = tpId && !isNaN(parseInt(tpId, 10)) ? parseInt(tpId, 10) : "";
+
+        setForm((f) => ({
+          ...f,
+          patient_id: pidNum,
+          treatment_plan_id: tpIdNum,
+          procedure_id: "",
+        }));
+
+        loadPatientPlans(pidNum).then(() => {
+          if (tpIdNum) {
+            loadPlanProcedures(tpIdNum);
+          }
+        });
+
+        setShowModal(true);
+      }
+    }
+  }, [loadPatientPlans, loadPlanProcedures]);
+
   const searchPatients = async (query) => {
     if (!query || query.length < 2) {
       setPatients([]);
@@ -97,10 +178,38 @@ export default function LabsPage() {
     }
   };
 
+  const handlePatientSelect = (p) => {
+    setForm((f) => ({
+      ...f,
+      patient_id: p.id,
+      treatment_plan_id: "",
+      procedure_id: "",
+    }));
+    setPatientSearch(`${p.first_name} ${p.last_name} (${p.file_number})`);
+    setPatients([]);
+    setPlanProcedures([]);
+    loadPatientPlans(p.id);
+  };
+
+  const handlePlanChange = (planId) => {
+    setForm((f) => ({
+      ...f,
+      treatment_plan_id: planId,
+      procedure_id: "", // Changing plan clears procedure
+    }));
+    if (planId) {
+      loadPlanProcedures(planId);
+    } else {
+      setPlanProcedures([]);
+    }
+  };
+
   const handleOpenNew = () => {
     setEditingOrder(null);
     setForm({
       patient_id: "",
+      treatment_plan_id: "",
+      procedure_id: "",
       doctor_id: "",
       lab_name: "",
       item_name: "",
@@ -110,13 +219,18 @@ export default function LabsPage() {
       notes: "",
     });
     setPatientSearch("");
+    setPatientPlans([]);
+    setPlanProcedures([]);
+    setError("");
     setShowModal(true);
   };
 
-  const handleOpenEdit = (ord) => {
+  const handleOpenEdit = async (ord) => {
     setEditingOrder(ord);
     setForm({
       patient_id: ord.patient_id,
+      treatment_plan_id: ord.treatment_plan_id || "",
+      procedure_id: ord.procedure_id || "",
       doctor_id: ord.doctor_id || "",
       lab_name: ord.lab_name || "",
       item_name: ord.item_name || "",
@@ -126,13 +240,21 @@ export default function LabsPage() {
       notes: ord.notes || "",
     });
     setPatientSearch(`${ord.patient_name || ""} (${ord.file_number || ""})`);
+    setError("");
     setShowModal(true);
+
+    if (ord.patient_id) {
+      await loadPatientPlans(ord.patient_id);
+      if (ord.treatment_plan_id) {
+        await loadPlanProcedures(ord.treatment_plan_id);
+      }
+    }
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!form.patient_id || !form.lab_name || !form.item_name) {
-      setError("Please fill in patient, lab name, and item name.");
+      setError(t("Please fill in patient, lab name, and item name."));
       return;
     }
     setSaving(true);
@@ -142,24 +264,33 @@ export default function LabsPage() {
       const url = editingOrder ? `/api/labs/${editingOrder.id}` : "/api/labs";
       const method = editingOrder ? "PUT" : "POST";
 
+      const payload = {
+        ...form,
+        treatment_plan_id: form.treatment_plan_id ? Number(form.treatment_plan_id) : null,
+        procedure_id: form.procedure_id ? Number(form.procedure_id) : null,
+        patient_fee: form.patient_fee !== "" && form.patient_fee !== null ? Number(form.patient_fee) : null,
+        cost: form.cost !== "" && form.cost !== null ? Number(form.cost) : null,
+      };
+
       const res = await fetch(url, {
         method,
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to save lab order");
+      if (!res.ok) throw new Error(data.error || t("Failed to save lab order"));
 
       setShowModal(false);
       cacheDelete("/api/labs");
       cacheDelete("/api/treatment-plans");
+      toast.success(editingOrder ? t("Lab order updated successfully.") : t("Lab order created and linked successfully"));
       loadData();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || t("Failed to save lab order"));
     } finally {
       setSaving(false);
     }
@@ -220,13 +351,17 @@ export default function LabsPage() {
   };
 
   const filteredOrders = orders.filter((o) => {
+    if (filterPlan === "linked" && !o.treatment_plan_id) return false;
+    if (filterPlan === "standalone" && o.treatment_plan_id) return false;
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
     return (
       o.item_name?.toLowerCase().includes(q) ||
       o.lab_name?.toLowerCase().includes(q) ||
       o.patient_name?.toLowerCase().includes(q) ||
-      o.file_number?.toLowerCase().includes(q)
+      o.file_number?.toLowerCase().includes(q) ||
+      o.treatment_plan_title?.toLowerCase().includes(q) ||
+      (o.treatment_plan_id && String(o.treatment_plan_id).includes(q))
     );
   });
 
@@ -325,31 +460,53 @@ export default function LabsPage() {
         {/* Filter Bar */}
         <Card style={{ padding: 16, marginBottom: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-            {/* Status Tabs */}
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {[
-                { id: "all", label: "All Orders" },
-                { id: "sent", label: "Sent / In Progress" },
-                { id: "received", label: "Received at Clinic" },
-                { id: "delivered", label: "Delivered & Billed" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setFilterStatus(tab.id)}
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: 8,
-                    border: "none",
-                    backgroundColor: filterStatus === tab.id ? "var(--primary)" : "var(--bg-app)",
-                    color: filterStatus === tab.id ? "#fff" : "var(--text-main)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: "pointer",
-                  }}
-                >
-                  {t(tab.label)}
-                </button>
-              ))}
+            {/* Status Tabs & Link State Filter */}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {[
+                  { id: "all", label: "All Orders" },
+                  { id: "sent", label: "Sent / In Progress" },
+                  { id: "received", label: "Received at Clinic" },
+                  { id: "delivered", label: "Delivered & Billed" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setFilterStatus(tab.id)}
+                    style={{
+                      padding: "6px 14px",
+                      borderRadius: 8,
+                      border: "none",
+                      backgroundColor: filterStatus === tab.id ? "var(--primary)" : "var(--bg-app)",
+                      color: filterStatus === tab.id ? "#fff" : "var(--text-main)",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {t(tab.label)}
+                  </button>
+                ))}
+              </div>
+
+              {/* Link State Filter */}
+              <select
+                value={filterPlan}
+                onChange={(e) => setFilterPlan(e.target.value)}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 8,
+                  border: "1px solid var(--border-color)",
+                  backgroundColor: "var(--bg-surface)",
+                  color: "var(--text-main)",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  outline: "none",
+                }}
+              >
+                <option value="all">{t("All Link States")}</option>
+                <option value="linked">{t("Linked to Plan")}</option>
+                <option value="standalone">{t("Standalone Only")}</option>
+              </select>
             </div>
 
             {/* Search Input */}
@@ -390,6 +547,7 @@ export default function LabsPage() {
                     <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Order # & Item")}</th>
                     <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Lab Name")}</th>
                     <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Patient")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Treatment Plan")}</th>
                     <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Doctor")}</th>
                     <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Status")}</th>
                     <th style={{ padding: "12px 16px", textAlign: "end" }}>{t("Patient Fee")}</th>
@@ -424,9 +582,48 @@ export default function LabsPage() {
                           </div>
                         </td>
 
+                        <td style={{ padding: "14px 16px" }}>
+                          {ord.treatment_plan_id ? (
+                            <div>
+                              <a
+                                href={`/treatment-plans/${ord.treatment_plan_id}`}
+                                style={{
+                                  fontWeight: 600,
+                                  color: "var(--primary)",
+                                  textDecoration: "none",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  fontSize: 13,
+                                }}
+                                title={ord.treatment_plan_title || `${t("Plan")} #${ord.treatment_plan_id}`}
+                              >
+                                <ClipboardList className="h-3.5 w-3.5 flex-shrink-0" />
+                                <span style={{ maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                  {ord.treatment_plan_title || `${t("Plan")} #${ord.treatment_plan_id}`}
+                                </span>
+                              </a>
+                              {ord.procedure_name ? (
+                                <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 2 }}>
+                                  {ord.procedure_name}
+                                </div>
+                              ) : (
+                                <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                                  {t("Plan-level")}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                              {t("Standalone")}
+                            </span>
+                          )}
+                        </td>
+
                         <td style={{ padding: "14px 16px", color: "var(--text-secondary)" }}>
                           <UserCog className="h-5 w-5 inline-block" /> {ord.doctor_name || t("Unassigned")}
                         </td>
+
 
                         <td style={{ padding: "14px 16px" }}>
                           <select
@@ -571,10 +768,21 @@ export default function LabsPage() {
                       setPatientSearch(e.target.value);
                       searchPatients(e.target.value);
                     }}
-                    style={iStyle}
+                    style={{
+                      ...iStyle,
+                      ...(editingOrder?.treatment_plan_id
+                        ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed", opacity: 0.8 }
+                        : {}),
+                    }}
+                    disabled={!!editingOrder?.treatment_plan_id}
                     required
                   />
-                  {patients.length > 0 && (
+                  {editingOrder?.treatment_plan_id && (
+                    <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "4px 0 0" }}>
+                      {t("To change patient on a linked order, unlink the order first.")}
+                    </p>
+                  )}
+                  {patients.length > 0 && !editingOrder?.treatment_plan_id && (
                     <div
                       style={{
                         border: "1px solid var(--border-color)",
@@ -588,11 +796,7 @@ export default function LabsPage() {
                       {patients.map((p) => (
                         <div
                           key={p.id}
-                          onClick={() => {
-                            setForm((f) => ({ ...f, patient_id: p.id }));
-                            setPatientSearch(`${p.first_name} ${p.last_name} (${p.file_number})`);
-                            setPatients([]);
-                          }}
+                          onClick={() => handlePatientSelect(p)}
                           style={{
                             padding: "8px 12px",
                             cursor: "pointer",
@@ -608,6 +812,79 @@ export default function LabsPage() {
                   )}
                 </div>
 
+                {/* Treatment Plan Selector (Optional) */}
+                <div>
+                  <label style={lStyle}>{t("Treatment Plan (Optional)")}</label>
+                  <select
+                    value={form.treatment_plan_id}
+                    onChange={(e) => handlePlanChange(e.target.value)}
+                    disabled={!form.patient_id || loadingPlans}
+                    style={{
+                      ...iStyle,
+                      ...((!form.patient_id || loadingPlans)
+                        ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" }
+                        : {}),
+                    }}
+                  >
+                    {!form.patient_id ? (
+                      <option value="">{t("Select a patient first")}</option>
+                    ) : loadingPlans ? (
+                      <option value="">{t("Loading...")}</option>
+                    ) : (
+                      <>
+                        <option value="">{t("-- Standalone Lab Order (No Plan) --")}</option>
+                        {patientPlans.length === 0 && (
+                          <option value="" disabled>
+                            {t("No treatment plans for this patient (Standalone)")}
+                          </option>
+                        )}
+                        {patientPlans.map((tp) => (
+                          <option key={tp.id} value={tp.id}>
+                            {tp.title} (#{tp.id})
+                          </option>
+                        ))}
+                      </>
+                    )}
+                  </select>
+                </div>
+
+                {/* Procedure Selector (Optional) */}
+                <div>
+                  <label style={lStyle}>{t("Linked Procedure (Optional)")}</label>
+                  <select
+                    value={form.procedure_id}
+                    onChange={(e) => setForm((f) => ({ ...f, procedure_id: e.target.value }))}
+                    disabled={!form.treatment_plan_id || loadingProcedures}
+                    style={{
+                      ...iStyle,
+                      ...((!form.treatment_plan_id || loadingProcedures)
+                        ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" }
+                        : {}),
+                    }}
+                  >
+                    {!form.treatment_plan_id ? (
+                      <option value="">{t("Select a treatment plan first")}</option>
+                    ) : loadingProcedures ? (
+                      <option value="">{t("Loading...")}</option>
+                    ) : (
+                      <>
+                        <option value="">{t("-- No specific procedure (Plan-level) --")}</option>
+                        {planProcedures.length === 0 && (
+                          <option value="" disabled>
+                            {t("No procedures in this plan (Plan-level)")}
+                          </option>
+                        )}
+                        {planProcedures.map((proc) => (
+                          <option key={proc.id} value={proc.id}>
+                            {proc.procedure_name || t("Procedure")}
+                            {proc.tooth_numbers ? ` (${t("Tooth")} #${proc.tooth_numbers})` : ""}
+                          </option>
+                        ))}
+                      </>
+                    )}
+                  </select>
+                </div>
+
                 {/* Doctor Select */}
                 <div>
                   <label style={lStyle}>{t("Assigned Dentist")}</label>
@@ -619,7 +896,7 @@ export default function LabsPage() {
                     <option value="">{t("-- Select Dentist --")}</option>
                     {doctors.map((d) => (
                       <option key={d.id} value={d.id}>
-                        <UserCog className="h-5 w-5 inline-block" /> {d.first_name} {d.last_name} ({d.role_name})
+                        {d.first_name} {d.last_name} ({d.role_name})
                       </option>
                     ))}
                   </select>

@@ -1104,5 +1104,18 @@
   "Failed to link lab order": "Failed to link lab order",
   "Failed to move lab order": "Failed to move lab order",
   "Failed to load eligible lab orders": "Failed to load eligible lab orders",
-  "Unlink lab order #{id} from plan": "Unlink lab order #{id} from plan"
+  "Unlink lab order #{id} from plan": "Unlink lab order #{id} from plan",
+  "Treatment Plan (Optional)": "Treatment Plan (Optional)",
+  "Select a patient first": "Select a patient first",
+  "Select a treatment plan first": "Select a treatment plan first",
+  "-- Standalone Lab Order (No Plan) --": "-- Standalone Lab Order (No Plan) --",
+  "-- No specific procedure (Plan-level) --": "-- No specific procedure (Plan-level) --",
+  "No treatment plans for this patient (Standalone)": "No treatment plans for this patient (Standalone)",
+  "No procedures in this plan (Plan-level)": "No procedures in this plan (Plan-level)",
+  "To change patient on a linked order, unlink the order first.": "To change patient on a linked order, unlink the order first.",
+  "Plan-level": "Plan-level",
+  "Standalone": "Standalone",
+  "All Link States": "All Link States",
+  "Linked to Plan": "Linked to Plan",
+  "Standalone Only": "Standalone Only"
 }
