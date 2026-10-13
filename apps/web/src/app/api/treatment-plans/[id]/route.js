@@ -9,6 +9,7 @@ import {
   syncAppointmentProceduresToTreatmentPlan,
   updatePlanEstimatedCost,
 } from "../../utils/treatment-plan-schema.js";
+import { checkLabOrderPlanLinkEnabled } from "../../utils/migration.js";
 
 async function getIdFromParamsOrUrl(request, context, body) {
   if (context?.params?.id) return context.params.id;
@@ -131,15 +132,8 @@ export async function GET(request, context) {
   }
 
   // 4. Lab Orders from source of truth (dental_lab_orders)
-  // Restricted to users with view_labs or view_appointments (with Admin bypass)
-  const canViewLabs =
-    user.role_name === "Administrator" ||
-    user.permissions?.includes("view_labs") ||
-    user.permissions?.includes("view_appointments");
-
-  const canViewFinancial =
-    user.role_name === "Administrator" ||
-    user.permissions?.includes("view_financial");
+  // Restricted to users with view_labs or view_appointments (matching GET /api/labs permission rule)
+  const canViewLabs = !requirePermission(user, ["view_labs", "view_appointments"]);
 
   let labOrders = [];
   if (canViewLabs) {
@@ -157,18 +151,12 @@ export async function GET(request, context) {
       WHERE lo.treatment_plan_id = ${id}
       ORDER BY lo.created_at DESC
     `;
-    labOrders = rawLabOrders.map((lo) => {
-      if (!canViewFinancial) {
-        const sanitized = { ...lo };
-        delete sanitized.cost;
-        delete sanitized.patient_fee;
-        return sanitized;
-      }
-      return lo;
-    });
+    labOrders = rawLabOrders;
   }
 
   plan.lab_orders = labOrders;
+  plan.lab_orders_visible = canViewLabs;
+  plan.lab_link_enabled = checkLabOrderPlanLinkEnabled();
 
   const labOrdersByProcId = new Map();
   for (const lo of labOrders) {
@@ -301,6 +289,8 @@ export async function GET(request, context) {
     items,
     appointments,
     lab_orders: labOrders,
+    lab_orders_visible: canViewLabs,
+    lab_link_enabled: checkLabOrderPlanLinkEnabled(),
     invoices,
     history,
     financials: {

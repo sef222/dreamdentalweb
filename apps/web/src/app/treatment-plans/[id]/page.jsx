@@ -32,6 +32,7 @@ import {
   Percent,
   TestTube,
 } from "lucide-react";
+import TreatmentPlanLabOrdersTab from "./TreatmentPlanLabOrdersTab";
 
 const LAB_STATUS_BADGES = {
   draft: { bg: "var(--bg-surface)", border: "var(--border-color)", text: "var(--text-secondary)", label: "Draft" },
@@ -679,7 +680,9 @@ export default function TreatmentPlanDetailPage({ params }) {
     { id: "overview", label: t("Overview"), icon: <ClipboardList className="h-4 w-4" /> },
     { id: "procedures", label: `${t("Procedures")} (${items.length})`, icon: <CheckCircle2 className="h-4 w-4" /> },
     { id: "appointments", label: `${t("Appointments")} (${appointments.length})`, icon: <Calendar className="h-4 w-4" /> },
-    { id: "labs", label: `${t("Lab Orders")} (${lab_orders.length})`, icon: <TestTube className="h-4 w-4" /> },
+    ...(data?.lab_orders_visible !== false
+      ? [{ id: "labs", label: `${t("Lab Orders")} (${lab_orders.length})`, icon: <TestTube className="h-4 w-4" /> }]
+      : []),
     { id: "financial", label: t("Financial"), icon: <DollarSign className="h-4 w-4" /> },
     { id: "notes", label: t("Notes"), icon: <FileText className="h-4 w-4" /> },
     { id: "history", label: `${t("History")} (${history.length})`, icon: <History className="h-4 w-4" /> },
@@ -1704,132 +1707,14 @@ export default function TreatmentPlanDetailPage({ params }) {
         )}
 
         {/* TAB: LAB ORDERS */}
-        {activeTab === "labs" && (
-          <div style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-color)", borderRadius: 16, padding: 24 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
-              <div>
-                <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>
-                  {t("Lab Orders")} ({lab_orders.length})
-                </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "4px 0 0" }}>
-                  {t("Track restorations, prosthetics, and dental lab cases linked to this treatment plan.")}
-                </p>
-              </div>
-              <a
-                href="/labs"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "9px 18px",
-                  borderRadius: 8,
-                  backgroundColor: "var(--primary)",
-                  color: "#fff",
-                  textDecoration: "none",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
-              >
-                <TestTube className="h-4 w-4" /> {t("Open Labs Module")}
-              </a>
-            </div>
-
-            {lab_orders.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "48px 0", color: "var(--text-muted)" }}>
-                <TestTube className="h-10 w-10 mx-auto mb-3 opacity-40" />
-                <h4 style={{ fontSize: 16, fontWeight: 600, color: "var(--text-main)", margin: "0 0 6px" }}>
-                  {t("No lab orders linked")}
-                </h4>
-                <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "0 0 16px" }}>
-                  {t("Lab orders created for procedures in this treatment plan will automatically appear here.")}
-                </p>
-                <a
-                  href="/labs"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "8px 16px",
-                    borderRadius: 8,
-                    backgroundColor: "var(--primary)",
-                    color: "#fff",
-                    textDecoration: "none",
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  <TestTube className="h-4 w-4" /> {t("Go to Labs")}
-                </a>
-              </div>
-            ) : (
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                  <thead>
-                    <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "start", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase" }}>
-                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Order / Restoration")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Dental Lab")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Linked Procedure")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Doctor")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Status")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Patient Fee")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Lab Cost")}</th>
-                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Date Created")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lab_orders.map((lo) => {
-                      const badge = LAB_STATUS_BADGES[lo.status] || LAB_STATUS_BADGES.draft;
-                      return (
-                        <tr key={lo.id} style={{ borderBottom: "1px solid var(--border-color)" }}>
-                          <td style={{ padding: "12px 12px" }}>
-                            <div style={{ fontWeight: 700, color: "var(--text-main)" }}>
-                              {lo.item_name}
-                            </div>
-                            <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
-                              #{lo.id}
-                            </div>
-                          </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-main)", fontWeight: 500 }}>
-                            {lo.lab_name}
-                          </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
-                            {lo.procedure_name || (lo.procedure_id ? `${t("Procedure")} #${lo.procedure_id}` : "—")}
-                          </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
-                            {lo.doctor_name || "—"}
-                          </td>
-                          <td style={{ padding: "12px 12px" }}>
-                            <span
-                              style={{
-                                fontSize: 11,
-                                fontWeight: 600,
-                                padding: "2px 8px",
-                                borderRadius: 999,
-                                backgroundColor: badge.bg,
-                                color: badge.color,
-                                border: `1px solid ${badge.border}`,
-                              }}
-                            >
-                              {t(badge.label)}
-                            </span>
-                          </td>
-                          <td style={{ padding: "12px 12px", fontWeight: 600, color: "var(--text-main)", textAlign: "end" }}>
-                            {money.format(lo.patient_fee || 0)}
-                          </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)", textAlign: "end" }}>
-                            {money.format(lo.cost || 0)}
-                          </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-muted)", fontSize: 12 }}>
-                            {formatDateTime(lo.created_at)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+        {activeTab === "labs" && data?.lab_orders_visible !== false && (
+          <TreatmentPlanLabOrdersTab
+            plan={plan}
+            items={items}
+            labOrders={lab_orders}
+            labLinkEnabled={data?.lab_link_enabled !== false}
+            onRefresh={fetchPlan}
+          />
         )}
 
         {/* TAB 4: FINANCIAL */}

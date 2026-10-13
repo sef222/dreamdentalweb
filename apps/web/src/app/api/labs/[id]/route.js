@@ -71,20 +71,23 @@ export async function handleUpdate(request, { params }) {
     const body = await request.json();
 
     // 1. Action-based routing
-    if (body.action === "link") {
-      const planDenied = requirePermission(user, ["view_treatment_plans", "edit_treatment_plans"]);
+    if (body.action === "link" || body.action === "unlink") {
+      // link/unlink = (edit_labs or edit_appointments) AND view_treatment_plans
+      const planDenied = requirePermission(user, "view_treatment_plans");
       if (planDenied) return planDenied;
-      const res = await linkLabOrderToPlan(id, body.treatment_plan_id, body.procedure_id, user, body, request);
-      return Response.json({ order: res.order, success: true });
-    }
 
-    if (body.action === "unlink") {
-      const res = await unlinkLabOrder(id, user, body, request);
-      return Response.json({ order: res.order, success: true });
+      if (body.action === "link") {
+        const res = await linkLabOrderToPlan(id, body.treatment_plan_id, body.procedure_id, user, body, request);
+        return Response.json({ order: res.order, success: true });
+      } else {
+        const res = await unlinkLabOrder(id, user, body, request);
+        return Response.json({ order: res.order, success: true });
+      }
     }
 
     if (body.action === "move") {
-      const planDenied = requirePermission(user, ["view_treatment_plans", "edit_treatment_plans"]);
+      // move = (edit_labs or edit_appointments) AND view_treatment_plans (access to plans)
+      const planDenied = requirePermission(user, "view_treatment_plans");
       if (planDenied) return planDenied;
       const res = await moveLabOrder(id, body.treatment_plan_id, body.procedure_id, user, body, request);
       return Response.json({ order: res.order, success: true });

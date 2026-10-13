@@ -21,32 +21,9 @@ function loadEnv() {
   }
 }
 
-function splitStatements(sql) {
-  const statements = [];
-  let current = "";
-  let inDollarQuote = false;
+import { splitSqlStatements } from "./sql-splitter.mjs";
 
-  const lines = sql.split(/\r?\n/);
-  for (const line of lines) {
-    if (line.includes("$$")) {
-      const count = (line.match(/\$\$/g) || []).length;
-      if (count % 2 === 1) {
-        inDollarQuote = !inDollarQuote;
-      }
-    }
-    current += line + "\n";
-    if (!inDollarQuote && /;\s*$/.test(line.trim())) {
-      const stmt = current.trim().replace(/;$/, "");
-      if (stmt) statements.push(stmt);
-      current = "";
-    }
-  }
-  if (current.trim()) {
-    const stmt = current.trim().replace(/;$/, "");
-    if (stmt) statements.push(stmt);
-  }
-  return statements;
-}
+export { splitSqlStatements };
 
 loadEnv();
 
@@ -61,7 +38,7 @@ const { neon } = await import("@neondatabase/serverless");
 const sql = neon(process.env.DATABASE_URL);
 console.log(join(root, "db", "schema.sql"));
 const schema = readFileSync(join(root, "db", "schema.sql"), "utf8");
-const statements = splitStatements(schema);
+const statements = splitSqlStatements(schema);
 
 for (let i = 0; i < statements.length; i++) {
   const statement = statements[i];

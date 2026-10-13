@@ -21,6 +21,8 @@ export async function GET(request) {
     const url = new URL(request.url);
     const eligiblePlanId = url.searchParams.get("eligible_for_plan_id");
     if (eligiblePlanId) {
+      const eligibleDenied = requirePermission(user, "view_labs");
+      if (eligibleDenied) return eligibleDenied;
       const eligibleOrders = await getEligibleOrdersForPlan(eligiblePlanId, user);
       return Response.json({ orders: eligibleOrders, lab_orders: eligibleOrders });
     }

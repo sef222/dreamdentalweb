@@ -704,14 +704,20 @@ ADD COLUMN IF NOT EXISTS family_id INTEGER
 REFERENCES dental_families(id)
 ON DELETE SET NULL;
 
-ALTER TABLE dental_families
-DROP CONSTRAINT IF EXISTS fk_primary_contact;
-
-ALTER TABLE dental_families
-ADD CONSTRAINT fk_primary_contact
-FOREIGN KEY (primary_contact_id)
-REFERENCES dental_patients(id)
-ON DELETE SET NULL;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'fk_primary_contact'
+      AND conrelid = 'dental_families'::regclass
+  ) THEN
+    ALTER TABLE dental_families
+      ADD CONSTRAINT fk_primary_contact
+      FOREIGN KEY (primary_contact_id)
+      REFERENCES dental_patients(id)
+      ON DELETE SET NULL;
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS dental_patient_xrays (
   id SERIAL PRIMARY KEY,
@@ -831,6 +837,52 @@ CREATE TRIGGER trg_dental_lab_order_sync
   BEFORE INSERT OR UPDATE ON dental_lab_orders
   FOR EACH ROW
   EXECUTE FUNCTION trg_fn_dental_lab_order_sync();
+
+-- Composite constraint catalog guards for upgrade idempotence
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'uq_dental_treatment_plans_id_patient'
+      AND conrelid = 'dental_treatment_plans'::regclass
+  ) THEN
+    ALTER TABLE dental_treatment_plans
+      ADD CONSTRAINT uq_dental_treatment_plans_id_patient UNIQUE (id, patient_id);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'uq_dental_treatment_plan_items_id_plan'
+      AND conrelid = 'dental_treatment_plan_items'::regclass
+  ) THEN
+    ALTER TABLE dental_treatment_plan_items
+      ADD CONSTRAINT uq_dental_treatment_plan_items_id_plan UNIQUE (id, plan_id);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'fk_dental_lab_orders_plan_patient'
+      AND conrelid = 'dental_lab_orders'::regclass
+  ) THEN
+    ALTER TABLE dental_lab_orders
+      ADD CONSTRAINT fk_dental_lab_orders_plan_patient
+      FOREIGN KEY (treatment_plan_id, patient_id)
+      REFERENCES dental_treatment_plans (id, patient_id)
+      ON DELETE SET NULL (treatment_plan_id);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'fk_dental_lab_orders_proc_plan'
+      AND conrelid = 'dental_lab_orders'::regclass
+  ) THEN
+    ALTER TABLE dental_lab_orders
+      ADD CONSTRAINT fk_dental_lab_orders_proc_plan
+      FOREIGN KEY (procedure_id, treatment_plan_id)
+      REFERENCES dental_treatment_plan_items (id, plan_id)
+      ON DELETE SET NULL (procedure_id);
+  END IF;
+END $$;
 
 -- Comprehensive Index Coverage Across All Tables
 

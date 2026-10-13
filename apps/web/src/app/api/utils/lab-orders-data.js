@@ -105,6 +105,12 @@ export async function createLabOrder(data, userContext, request = null) {
         400
       );
     }
+    if (status === "cancelled" || status === "archived") {
+      throw new LabOrderValidationError(
+        "Cannot create a linked lab order with cancelled or archived status",
+        400
+      );
+    }
     if (plan.status === "completed" && !confirm_completed_plan) {
       throw new LabOrderValidationError(
         "Treatment plan is already completed. Explicit confirmation required to link additional lab orders.",
@@ -225,16 +231,21 @@ export async function linkLabOrderToPlan(
   }
 
   const orderRows = await sql`
-    SELECT * FROM dental_lab_orders WHERE id = ${oid}
+    SELECT * FROM dental_lab_orders WHERE id = ${oid} FOR UPDATE
   `;
   if (!orderRows.length) {
     throw new LabOrderValidationError("Lab order not found", 404);
   }
   const order = orderRows[0];
 
+  // Cannot link cancelled or archived lab orders
+  if (order.status === "cancelled" || order.status === "archived") {
+    throw new LabOrderValidationError("Cannot link a cancelled or archived lab order", 400);
+  }
+
   const planRows = await sql`
     SELECT id, patient_id, status, title
-    FROM dental_treatment_plans WHERE id = ${pid}
+    FROM dental_treatment_plans WHERE id = ${pid} FOR UPDATE
   `;
   if (!planRows.length) {
     throw new LabOrderValidationError("Treatment plan not found", 404);
@@ -259,6 +270,8 @@ export async function linkLabOrderToPlan(
         { current_plan_id: order.treatment_plan_id, target_plan_id: pid }
       );
     }
+    // Lock source plan as well during move
+    await sql`SELECT id FROM dental_treatment_plans WHERE id = ${order.treatment_plan_id} FOR UPDATE`;
   }
 
   // Idempotency check: if already linked to this plan and procedure, return unchanged
@@ -385,7 +398,7 @@ export async function unlinkLabOrder(
   if (isNaN(oid) || oid <= 0) throw new LabOrderValidationError("Invalid lab order ID", 400);
 
   const orderRows = await sql`
-    SELECT * FROM dental_lab_orders WHERE id = ${oid}
+    SELECT * FROM dental_lab_orders WHERE id = ${oid} FOR UPDATE
   `;
   if (!orderRows.length) {
     throw new LabOrderValidationError("Lab order not found", 404);
@@ -399,6 +412,10 @@ export async function unlinkLabOrder(
 
   const prevPlanId = order.treatment_plan_id;
   const prevProcId = order.procedure_id;
+
+  if (prevPlanId) {
+    await sql`SELECT id FROM dental_treatment_plans WHERE id = ${prevPlanId} FOR UPDATE`;
+  }
 
   const updatedRows = await sql`
     UPDATE dental_lab_orders
@@ -471,7 +488,10 @@ export async function moveLabOrder(
 
 /**
  * Returns lab orders for the patient of the specified plan that are
- * currently unlinked (eligible to be linked to this plan).
+ * eligible to be linked to this plan:
+ *  - Matches the plan's patient
+ *  - Status is NOT cancelled or archived
+ *  - Unlinked (treatment_plan_id IS NULL) OR already linked to this plan
  */
 export async function getEligibleOrdersForPlan(planId, userContext = null) {
   const pid = parseInt(planId, 10);
@@ -491,11 +511,12 @@ export async function getEligibleOrdersForPlan(planId, userContext = null) {
     LEFT JOIN dental_patients p ON lo.patient_id = p.id
     LEFT JOIN dental_users u ON lo.doctor_id = u.id
     WHERE lo.patient_id = ${patientId}
-      AND lo.treatment_plan_id IS NULL
+      AND lo.status NOT IN ('cancelled', 'archived')
+      AND (lo.treatment_plan_id IS NULL OR lo.treatment_plan_id = ${pid})
     ORDER BY lo.created_at DESC
   `;
 
-  return orders.map((o) => sanitizeLabOrderFinancials(o, userContext));
+  return orders;
 }
 
 /**
