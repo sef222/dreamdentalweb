@@ -414,13 +414,13 @@ export default function FinancialPage() {
       });
       const d = await res.json();
       if (!res.ok) {
-        toast.error(d.error || "Failed to cancel invoice");
+        toast.error(d.error || t("Failed to cancel invoice"));
         return;
       }
       invalidateCache("/api/financial/invoices");
       load();
     } catch (e) {
-      toast.error("Failed to cancel invoice");
+      toast.error(t("Failed to cancel invoice"));
     }
   };
 
@@ -755,7 +755,7 @@ export default function FinancialPage() {
                           key={h}
                           style={{
                             padding: "11px 14px",
-                            textAlign: "left",
+                            textAlign: ["Total", "Paid", "Outstanding", "Actions"].includes(h) ? "end" : "start",
                             fontSize: 12,
                             fontWeight: 600,
                             color: "var(--text-secondary)",
@@ -819,7 +819,7 @@ export default function FinancialPage() {
                               "transparent")
                           }
                         >
-                          <td data-label="Invoice #" style={{ padding: "11px 14px" }}>
+                          <td data-label="Invoice #" style={{ padding: "11px 14px", textAlign: "start" }}>
                             <span
                               style={{
                                 fontWeight: 600,
@@ -828,15 +828,15 @@ export default function FinancialPage() {
                                 fontSize: 13,
                               }}
                             >
-                              {inv.invoice_number}
+                              <bdi dir="ltr">{inv.invoice_number}</bdi>
                             </span>
                           </td>
-                          <td data-label="Patient" style={{ padding: "11px 14px" }}>
+                          <td data-label="Patient" style={{ padding: "11px 14px", textAlign: "start" }}>
                             <div style={{ fontWeight: 600, color: "var(--text-main)" }}>
                               {inv.patient_name}
                             </div>
                             <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                              {inv.file_number}
+                              <bdi dir="ltr">{inv.file_number}</bdi>
                             </div>
                           </td>
                           <td
@@ -845,6 +845,7 @@ export default function FinancialPage() {
                               padding: "11px 14px",
                               color: "var(--text-secondary)",
                               fontSize: 13,
+                              textAlign: "start",
                             }}
                           >
                             {formatDate(inv.created_at)}
@@ -855,6 +856,7 @@ export default function FinancialPage() {
                               padding: "11px 14px",
                               fontWeight: 600,
                               color: "var(--text-main)",
+                              textAlign: "end",
                             }}
                           >
                             {fmt(inv.total)}
@@ -865,6 +867,7 @@ export default function FinancialPage() {
                               padding: "11px 14px",
                               color: "var(--success)",
                               fontWeight: 500,
+                              textAlign: "end",
                             }}
                           >
                             {fmt(paid)}
@@ -875,11 +878,12 @@ export default function FinancialPage() {
                               padding: "11px 14px",
                               color: outstanding > 0 ? "var(--danger)" : "var(--text-secondary)",
                               fontWeight: outstanding > 0 ? 600 : 400,
+                              textAlign: "end",
                             }}
                           >
                             {fmt(outstanding)}
                           </td>
-                          <td data-label="Status" style={{ padding: "11px 14px" }}>
+                          <td data-label="Status" style={{ padding: "11px 14px", textAlign: "start" }}>
                             <span
                               style={{
                                 backgroundColor:
@@ -895,7 +899,7 @@ export default function FinancialPage() {
                               {inv.status.toUpperCase()}
                             </span>
                           </td>
-                          <td data-label="Actions" style={{ padding: "11px 14px" }}>
+                          <td data-label="Actions" style={{ padding: "11px 14px", textAlign: "end" }}>
                             {inv.status !== "paid" &&
                               inv.status !== "cancelled" && (
                                 <div style={{ display: "flex", gap: 6 }}>
@@ -926,9 +930,9 @@ export default function FinancialPage() {
                                       cursor: "pointer",
                                       fontWeight: 500,
                                     }}
-                                    title="Void / Cancel Invoice"
+                                    title={t("Void / Cancel Invoice")}
                                   >
-                                    Void
+                                    {t("Void")}
                                   </button>
                                 </div>
                               )}
@@ -975,7 +979,7 @@ export default function FinancialPage() {
                         key={h}
                         style={{
                           padding: "11px 14px",
-                          textAlign: "left",
+                          textAlign: h === "Amount" ? "end" : "start",
                           fontSize: 12,
                           fontWeight: 600,
                           color: "var(--text-secondary)",
@@ -1025,6 +1029,7 @@ export default function FinancialPage() {
                             padding: "11px 14px",
                             color: "var(--text-secondary)",
                             fontSize: 13,
+                            textAlign: "start",
                           }}
                         >
                           <div style={{ fontWeight: 600, color: "var(--text-main)" }}>
@@ -1039,6 +1044,7 @@ export default function FinancialPage() {
                             padding: "11px 14px",
                             fontWeight: 600,
                             color: "var(--text-main)",
+                            textAlign: "start",
                           }}
                         >
                           {pay.patient_name}
@@ -1049,15 +1055,17 @@ export default function FinancialPage() {
                             color: "var(--text-secondary)",
                             fontFamily: "monospace",
                             fontSize: 13,
+                            textAlign: "start",
                           }}
                         >
-                          {pay.invoice_number || "—"}
+                          <bdi dir="ltr">{pay.invoice_number || "—"}</bdi>
                         </td>
                         <td data-label="Amount"
                           style={{
                             padding: "11px 14px",
                             fontWeight: 700,
                             color: "var(--success)",
+                            textAlign: "end",
                           }}
                         >
                           {fmt(pay.amount)}
@@ -1159,10 +1167,10 @@ export default function FinancialPage() {
               <form onSubmit={handleCreateInvoice} style={{ padding: 24 }}>
                 {/* Patient */}
                 <div style={{ marginBottom: 16 }}>
-                  <label style={fl}>Patient *</label>
+                  <label style={fl}>{t("Patient")} *</label>
                   <input
                     style={fi}
-                    placeholder="Search patient..."
+                    placeholder={t("Search patient...")}
                     value={patientSearch}
                     onChange={(e) => {
                       setPatientSearch(e.target.value);
@@ -1219,7 +1227,7 @@ export default function FinancialPage() {
                 {/* Pricing Rule */}
                 {pricingRuleOptions.length > 0 && (
                   <div style={{ marginBottom: 16 }}>
-                    <label style={fl}>Pricing Rule</label>
+                    <label style={fl}>{t("Pricing Rule")}</label>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                       <select
                         value={invForm.pricing_rule_id || ""}
@@ -1230,7 +1238,7 @@ export default function FinancialPage() {
                         className="mobile-full"
                         style={{ ...fi, flex: 1, width: "100%" }}
                       >
-                        <option value="">— Default Price —</option>
+                        <option value="">{t("— Default Price —")}</option>
                         {pricingRuleOptions.map((r) => (
                           <option key={r.value} value={r.value}>{r.label}</option>
                         ))}
@@ -1250,13 +1258,13 @@ export default function FinancialPage() {
                             padding: "3px 10px",
                           }}
                         >
-                          <CircleDollarSign className="h-5 w-5 inline-block" /> {invForm.pricing_rule_name || invForm.pricing_rule_id} pricing applied
+                          <CircleDollarSign className="h-5 w-5 inline-block" /> {invForm.pricing_rule_name || invForm.pricing_rule_id} {t("pricing applied")}
                         </span>
                       )}
                     </div>
                     {invForm.pricing_rule_id && (
                       <p style={{ fontSize: 12, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-                        Prices have been updated to the selected pricing tier. You can still manually edit any price below.
+                        {t("Prices have been updated to the selected pricing tier. You can still manually edit any price below.")}
                       </p>
                     )}
                   </div>
@@ -1272,7 +1280,7 @@ export default function FinancialPage() {
                       marginBottom: 8,
                     }}
                   >
-                    <label style={{ ...fl, margin: 0 }}>Services / Items</label>
+                    <label style={{ ...fl, margin: 0 }}>{t("Services / Items")}</label>
                     <button
                       type="button"
                       onClick={addItem}
@@ -1285,7 +1293,7 @@ export default function FinancialPage() {
                         fontWeight: 600,
                       }}
                     >
-                      + Add Item
+                      + {t("Add Item")}
                     </button>
                   </div>
                   {loadingUnbilled ? (
@@ -1311,9 +1319,9 @@ export default function FinancialPage() {
                           }}
                         >
                           <div></div>
-                          <div>Service / Description</div>
-                          <div>Qty</div>
-                          <div>Price</div>
+                          <div>{t("Service / Description")}</div>
+                          <div>{t("Qty")}</div>
+                          <div>{t("Price")}</div>
                           <div></div>
                         </div>
                       )}
@@ -1344,7 +1352,7 @@ export default function FinancialPage() {
                               updateItem(index, "description", e.target.value)
                             }
                             style={fi}
-                            placeholder="Service description"
+                            placeholder={t("Service description")}
                             required={item.selected !== false}
                           />
 
@@ -1355,7 +1363,7 @@ export default function FinancialPage() {
                               updateItem(index, "quantity", e.target.value)
                             }
                             style={fi}
-                            placeholder="Qty"
+                            placeholder={t("Qty")}
                             min={1}
                           />
 
@@ -1366,7 +1374,7 @@ export default function FinancialPage() {
                               updateItem(index, "unit_price", e.target.value)
                             }
                             style={fi}
-                            placeholder="Price"
+                            placeholder={t("Price")}
                             min={0}
                             step="0.01"
                           />
@@ -1385,7 +1393,7 @@ export default function FinancialPage() {
                               alignItems: "center",
                               justifyContent: "center",
                             }}
-                            title="Remove item"
+                            title={t("Remove item")}
                           >
                             ×
                           </button>
@@ -1398,7 +1406,7 @@ export default function FinancialPage() {
                 {/* Discount & Tax */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                   <div>
-                    <label style={fl}>Discount</label>
+                    <label style={fl}>{t("Discount")}</label>
                     <input
                       type="number"
                       min={0}
@@ -1411,7 +1419,7 @@ export default function FinancialPage() {
                     />
                   </div>
                   <div>
-                    <label style={fl}>Discount Type</label>
+                    <label style={fl}>{t("Discount Type")}</label>
                     <select
                       value={invForm.discount_type}
                       onChange={(e) =>
@@ -1422,12 +1430,12 @@ export default function FinancialPage() {
                       }
                       style={fi}
                     >
-                      <option value="fixed">Fixed ({money.currency})</option>
-                      <option value="percent">Percent (%)</option>
+                      <option value="fixed">{t("Fixed")} ({money.currency})</option>
+                      <option value="percent">{t("Percent (%)")}</option>
                     </select>
                   </div>
                   <div>
-                    <label style={fl}>Tax Rate (%)</label>
+                    <label style={fl}>{t("Tax Rate (%)")}</label>
                     <input
                       type="number"
                       min={0}
@@ -1453,10 +1461,10 @@ export default function FinancialPage() {
                   }}
                 >
                   {[
-                    ["Subtotal", subtotal],
-                    ["Bundle Discount", -bundleDiscount],
-                    ["Discount", -discountAmt],
-                    [`Tax (${invForm.tax_rate}%)`, taxAmt],
+                    [t("Subtotal"), subtotal],
+                    [t("Bundle Discount"), -bundleDiscount],
+                    [t("Discount"), -discountAmt],
+                    [`${t("Tax")} (${invForm.tax_rate}%)`, taxAmt],
                   ].map(([l, v]) => (
                     <div
                       key={l}
@@ -1484,13 +1492,13 @@ export default function FinancialPage() {
                       borderTop: "1px solid var(--border-color)",
                     }}
                   >
-                    <span>Total</span>
+                    <span>{t("Total")}</span>
                     <span>{fmt(total)}</span>
                   </div>
                 </div>
 
                 <div style={{ marginBottom: 16 }}>
-                  <label style={fl}>Notes</label>
+                  <label style={fl}>{t("Notes")}</label>
                   <textarea
                     value={invForm.notes}
                     onChange={(e) =>
@@ -1498,7 +1506,7 @@ export default function FinancialPage() {
                     }
                     rows={2}
                     style={{ ...fi, resize: "vertical" }}
-                    placeholder="Invoice notes..."
+                    placeholder={t("Invoice notes...")}
                   />
                 </div>
 
@@ -1532,7 +1540,7 @@ export default function FinancialPage() {
                       backgroundColor: "var(--bg-surface)",
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -1549,7 +1557,7 @@ export default function FinancialPage() {
                       cursor: "pointer",
                     }}
                   >
-                    {saving ? "Creating..." : "Create Invoice"}
+                    {saving ? t("Creating...") : t("Create Invoice")}
                   </button>
                 </div>
               </form>
@@ -1665,22 +1673,22 @@ export default function FinancialPage() {
                             cursor: "pointer",
                           }}
                         >
-                          Change
+                          {t("Change")}
                         </button>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8, fontSize: 13 }}>
                         <div style={{ display: "flex", justifyContent: "space-between" }}>
-                          <span style={{ color: "var(--text-secondary)" }}>Current Invoice Due:</span>
+                          <span style={{ color: "var(--text-secondary)" }}>{t("Current Invoice Due:")}</span>
                           <span style={{ fontWeight: 600 }}>{fmt(currentInvOutstanding)}</span>
                         </div>
                         {oldOutstanding > 0 && (
                           <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <span style={{ color: "#D97706" }}>Old Outstanding (Prior Invoices):</span>
+                            <span style={{ color: "#D97706" }}>{t("Old Outstanding (Prior Invoices):")}</span>
                             <span style={{ fontWeight: 600, color: "#D97706" }}>{fmt(oldOutstanding)}</span>
                           </div>
                         )}
                         <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 4, borderTop: "1px dashed var(--border-color)", fontWeight: 700 }}>
-                          <span>Total Outstanding:</span>
+                          <span>{t("Total Outstanding:")}</span>
                           <span style={{ color: totalPatientOutstanding > 0 ? "var(--danger)" : "var(--success)" }}>{fmt(totalPatientOutstanding)}</span>
                         </div>
                       </div>
@@ -1701,7 +1709,7 @@ export default function FinancialPage() {
                               cursor: "pointer",
                             }}
                           >
-                            Pay Current Only ({fmt(currentInvOutstanding)})
+                            {t("Pay Current Only")} ({fmt(currentInvOutstanding)})
                           </button>
                           <button
                             type="button"
@@ -1718,7 +1726,7 @@ export default function FinancialPage() {
                               cursor: "pointer",
                             }}
                           >
-                            Pay Total ({fmt(totalPatientOutstanding)})
+                            {t("Pay Total")} ({fmt(totalPatientOutstanding)})
                           </button>
                         </div>
                       ) : (
@@ -1738,7 +1746,7 @@ export default function FinancialPage() {
                               cursor: "pointer",
                             }}
                           >
-                            Pay Full Balance ({fmt(currentInvOutstanding)})
+                            {t("Pay Full Balance")} ({fmt(currentInvOutstanding)})
                           </button>
                         </div>
                       )}
@@ -1787,11 +1795,11 @@ export default function FinancialPage() {
                             cursor: "pointer",
                           }}
                         >
-                          Change
+                          {t("Change")}
                         </button>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 13 }}>
-                        <span style={{ color: "var(--text-secondary)" }}>Total Outstanding Due:</span>
+                        <span style={{ color: "var(--text-secondary)" }}>{t("Total Outstanding Due:")}</span>
                         <span style={{ fontWeight: 700, color: patTotalDue > 0 ? "var(--danger)" : "var(--success)" }}>
                           {fmt(patTotalDue)}
                         </span>
@@ -1813,14 +1821,14 @@ export default function FinancialPage() {
                               cursor: "pointer",
                             }}
                           >
-                            Pay Full Patient Balance ({fmt(patTotalDue)})
+                            {t("Pay Full Patient Balance")} ({fmt(patTotalDue)})
                           </button>
                         </div>
                       )}
                       {patInvoices.length > 0 && (
                         <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px dashed var(--border-color)" }}>
                           <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6, fontWeight: 600 }}>
-                            Open Invoices ({patInvoices.length}) — Click to Link:
+                            {t("Open Invoices")} ({patInvoices.length}) — {t("Click to Link:")}
                           </div>
                           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                             {patInvoices.map((inv) => {
@@ -1858,7 +1866,7 @@ export default function FinancialPage() {
                 })() : (
                   <div style={{ marginBottom: 16 }}>
                     <div style={{ marginBottom: 12 }}>
-                      <label style={fl}>Select Invoice (Direct Payment)</label>
+                      <label style={fl}>{t("Select Invoice (Direct Payment)")}</label>
                       <select
                         value={payForm.invoice_id || ""}
                         onChange={(e) => {
@@ -1873,7 +1881,7 @@ export default function FinancialPage() {
                         }}
                         style={fi}
                       >
-                        <option value="">-- Choose an open invoice ({invoices.filter((i) => i.status !== "paid" && i.status !== "cancelled").length} available) --</option>
+                        <option value="">-- {t("Choose an open invoice")} ({invoices.filter((i) => i.status !== "paid" && i.status !== "cancelled").length} {t("available")}) --</option>
                         {invoices
                           .filter((i) => i.status !== "paid" && i.status !== "cancelled")
                           .map((inv) => {
@@ -1882,7 +1890,7 @@ export default function FinancialPage() {
                               : Math.max(0, parseFloat(inv.total || 0) - parseFloat(inv.paid_amount || 0));
                             return (
                               <option key={inv.id} value={inv.id}>
-                                {inv.invoice_number || `INV-${inv.id}`} — {inv.patient_name || "Patient"} ({fmt(out)} due)
+                                {inv.invoice_number || `INV-${inv.id}`} — {inv.patient_name || t("Patient")} ({fmt(out)} {t("due")})
                               </option>
                             );
                           })}
@@ -1891,17 +1899,17 @@ export default function FinancialPage() {
 
                     <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "12px 0" }}>
                       <div style={{ flex: 1, height: 1, backgroundColor: "var(--border-color)" }} />
-                      <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase" }}>OR</span>
+                      <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600, textTransform: "uppercase" }}>{t("OR")}</span>
                       <div style={{ flex: 1, height: 1, backgroundColor: "var(--border-color)" }} />
                     </div>
 
                     <div style={{ position: "relative" }}>
-                      <label style={fl}>Search Patient (Account Payment)</label>
+                      <label style={fl}>{t("Search Patient (Account Payment)")}</label>
                       <input
                         value={payPatientSearch}
                         onChange={(e) => searchPayPatients(e.target.value)}
                         style={fi}
-                        placeholder="Search patient by name, phone or file #"
+                        placeholder={t("Search patient by name, phone or file #")}
                       />
                       {payPatients.length > 0 && (
                         <div
@@ -1952,7 +1960,7 @@ export default function FinancialPage() {
                   </div>
                 )}
                 <div style={{ marginBottom: 14 }}>
-                  <label style={fl}>Amount ({money.currency}) *</label>
+                  <label style={fl}>{t("Amount")} ({money.currency}) *</label>
                   <input
                     type="number"
                     required
@@ -1967,7 +1975,7 @@ export default function FinancialPage() {
                   />
                 </div>
                 <div style={{ marginBottom: 14 }}>
-                  <label style={fl}>Payment Method</label>
+                  <label style={fl}>{t("Payment Method")}</label>
                   <select
                     value={payForm.method}
                     onChange={(e) =>
@@ -1984,13 +1992,13 @@ export default function FinancialPage() {
                       "online",
                     ].map((m) => (
                       <option key={m} value={m}>
-                        {m.replace("_", " ").toUpperCase()}
+                        {t(m.replace("_", " ").toUpperCase())}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div style={{ marginBottom: 14 }}>
-                  <label style={fl}>Reference Number</label>
+                  <label style={fl}>{t("Reference Number")}</label>
                   <input
                     value={payForm.reference_number}
                     onChange={(e) =>
@@ -2000,18 +2008,18 @@ export default function FinancialPage() {
                       }))
                     }
                     style={fi}
-                    placeholder="e.g. transaction ID, cheque number"
+                    placeholder={t("e.g. transaction ID, cheque number")}
                   />
                 </div>
                 <div style={{ marginBottom: 16 }}>
-                  <label style={fl}>Notes</label>
+                  <label style={fl}>{t("Notes")}</label>
                   <input
                     value={payForm.notes}
                     onChange={(e) =>
                       setPayForm((f) => ({ ...f, notes: e.target.value }))
                     }
                     style={fi}
-                    placeholder="Optional notes"
+                    placeholder={t("Optional notes")}
                   />
                 </div>
                 {error && (
@@ -2047,7 +2055,7 @@ export default function FinancialPage() {
                       backgroundColor: "var(--bg-surface)",
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -2064,7 +2072,7 @@ export default function FinancialPage() {
                       cursor: "pointer",
                     }}
                   >
-                    {saving ? "Saving..." : "Record Payment"}
+                    {saving ? t("Saving...") : t("Record Payment")}
                   </button>
                 </div>
               </form>

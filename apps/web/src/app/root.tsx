@@ -64,6 +64,7 @@ if (import.meta.hot) {
 }
 
 function InternalErrorBoundary({ error: errorArg }: Route.ErrorBoundaryProps) {
+  const { t } = useLanguage();
   const routeError = useRouteError();
   const asyncError = useAsyncError();
   const error = errorArg ?? asyncError ?? routeError;
@@ -146,14 +147,14 @@ function InternalErrorBoundary({ error: errorArg }: Route.ErrorBoundaryProps) {
                 height="20"
                 width="20"
               >
-                <title>Success</title>
+                <title>{t('Success')}</title>
                 <path
                   fillRule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
                   clipRule="evenodd"
                 />
               </svg>
-              <span>Copied successfully!</span>
+              <span>{t('Copied successfully!')}</span>
             </div>
           ),
           {
@@ -161,7 +162,7 @@ function InternalErrorBoundary({ error: errorArg }: Route.ErrorBoundaryProps) {
             duration: 3000,
           }
         );
-      }, [error, shouldScale]),
+      }, [error, shouldScale, t]),
     },
     useRef<HTMLButtonElement>(null)
   );
@@ -211,9 +212,9 @@ function InternalErrorBoundary({ error: errorArg }: Route.ErrorBoundaryProps) {
 
               <div className="flex flex-col gap-2 flex-1">
                 <div className="flex flex-col gap-1">
-                  <p className="font-light text-[#F2F2F2] text-sm">App Error Detected</p>
+                  <p className="font-light text-[#F2F2F2] text-sm">{t('App Error Detected')}</p>
                   <p className="text-[#959697] text-sm font-light">
-                    It looks like an error occurred while trying to use your app.
+                    {t('It looks like an error occurred while trying to use your app.')}
                   </p>
                 </div>
 
@@ -222,7 +223,7 @@ function InternalErrorBoundary({ error: errorArg }: Route.ErrorBoundaryProps) {
                   type="button"
                   {...copyButtonProps}
                 >
-                  Copy error
+                  {t('Copy error')}
                 </button>
               </div>
             </div>
@@ -444,7 +445,10 @@ function LayoutBody({ children }: { children: ReactNode }) {
   return (
     <>
       <ClientOnly loader={() => children} />
-      <Toaster position={isMobile ? 'top-center' : 'bottom-right'} />
+      <Toaster
+        dir={isRTL ? 'rtl' : 'ltr'}
+        position={isMobile ? 'top-center' : (isRTL ? 'bottom-left' : 'bottom-right')}
+      />
     </>
   );
 }

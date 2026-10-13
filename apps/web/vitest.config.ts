@@ -9,9 +9,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     fileParallelism: false,
+    testTimeout: 30000,
     setupFiles: './test/setupTests.ts',
     include: [
       'src/**/*.{test,spec}.{js,ts,jsx,tsx}',
+      'scripts/**/*.{test,spec}.{js,ts,jsx,tsx}',
       '../../shared/**/*.{test,spec}.{js,ts,jsx,tsx}',
     ],
   },

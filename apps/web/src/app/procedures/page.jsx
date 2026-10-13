@@ -7,6 +7,7 @@ import { Card, Button, Badge, Input, Select, Skeleton, EmptyState } from "@/comp
 import { cachedFetch, invalidateCache } from "@/utils/cache";
 import { CustomToothIcon } from "../../components/CustomToothIcon";
 import { Package, CircleDollarSign, Trash2 } from "lucide-react";
+import { ProcedureCard } from "./ProcedureCard";
 
 function TabButton({ active, onClick, children }) {
   return (
@@ -301,7 +302,7 @@ export default function ProceduresPage() {
 
   return (
     <AppLayout>
-      <div className="p-4 md:p-8 min-h-screen">
+      <div className="p-4 md:p-8 pb-28 md:pb-32 min-h-screen">
         <div className="mobile-stack mobile-gap-3" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
           <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>
             {t("Procedures Management")}
@@ -387,82 +388,55 @@ export default function ProceduresPage() {
             />
 
             {loading && data.templates.length === 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                        <Skeleton height="32px" width="32px" borderRadius="50%" />
-                        <div>
-                          <Skeleton height="18px" width="100px" style={{ marginBottom: 4 }} />
-                          <Skeleton height="12px" width="60px" />
-                        </div>
+                  <div
+                    key={i}
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      border: "1px solid var(--border-color)",
+                      borderRadius: 12,
+                      padding: 20,
+                      display: "flex",
+                      flexDirection: "column",
+                      height: "100%",
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                      <Skeleton height="32px" width="32px" borderRadius="50%" />
+                      <div style={{ flex: 1 }}>
+                        <Skeleton height="18px" width="100px" style={{ marginBottom: 4 }} />
+                        <Skeleton height="12px" width="60px" />
                       </div>
-                      <Skeleton height="12px" width="12px" borderRadius="50%" />
                     </div>
-                    <Skeleton height="16px" width="80%" style={{ marginBottom: 16 }} />
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <Skeleton height="32px" width="50%" />
-                      <Skeleton height="32px" width="50%" />
+                    <Skeleton height="16px" width="80%" style={{ marginBottom: 12 }} />
+                    <div style={{ minHeight: 48, marginBottom: 14, flexGrow: 1 }}>
+                      <Skeleton height="48px" width="100%" borderRadius="6px" />
+                    </div>
+                    <div style={{ display: "flex", gap: 8, marginTop: "auto" }}>
+                      <Skeleton height="32px" width="50%" borderRadius="6px" />
+                      <Skeleton height="32px" width="50%" borderRadius="6px" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
                 {data.templates.map(tmpl => (
-                  <div key={tmpl.id} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 12, overflow: "hidden" }}>
-                        <div style={{ fontSize: 24 }}>{tmpl.emoji}</div>
-                        <div style={{ overflow: "hidden" }}>
-                          <div style={{ fontWeight: 600, color: "var(--text-main)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                            {isArabic && tmpl.name_ar ? tmpl.name_ar : tmpl.name}
-                          </div>
-                          <div style={{ fontSize: 12, color: "var(--text-secondary)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{getCategoryName(tmpl.category_id)}</div>
-                        </div>
-                      </div>
-                      <div style={{
-                        width: 12, height: 12, borderRadius: "50%", backgroundColor: tmpl.color_tag || "var(--border-color)", flexShrink: 0
-                      }} />
-                    </div>
-                    
-                    <div style={{ display: "flex", gap: 16, marginBottom: 12, fontSize: 13 }}>
-                      <div>
-                        <span style={{ color: "var(--text-secondary)" }}>{t("Cost:")}</span>{" "}
-                        <span style={{ fontWeight: 500 }}>{format(tmpl.default_cost)}</span>
-                      </div>
-                      <div>
-                        <span style={{ color: "var(--text-secondary)" }}>{t("Duration:")}</span>{" "}
-                        <span style={{ fontWeight: 500 }}>{tmpl.estimated_duration_minutes}m</span>
-                      </div>
-                    </div>
-
-                    {tmpl.materials && tmpl.materials.length > 0 && (
-                      <div style={{ marginBottom: 14, fontSize: 12, color: "var(--text-secondary)", backgroundColor: "var(--bg-app)", padding: "6px 10px", borderRadius: 6, lineHeight: 1.4 }}>
-                        <span style={{ fontWeight: 600, color: "var(--text-main)" }}>{t("Materials")}: </span>
-                        {tmpl.materials.map(m => `${m.inventory_item_name} (${m.quantity_used} ${m.unit || "unit"})`).join(", ")}
-                      </div>
-                    )}
-
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button
-                        onClick={() => {
-                          setForm(tmpl);
-                          setShowForm(true);
-                        }}
-                        style={{ flex: 1, padding: "6px", backgroundColor: "var(--bg-subtle)", border: "1px solid var(--border-color)", borderRadius: 6, cursor: "pointer", fontSize: 13 }}
-                      >
-                        {t("Edit")}
-                      </button>
-                      <button
-                        onClick={() => deleteTemplate(tmpl.id)}
-                        style={{ flex: 1, padding: "6px", backgroundColor: "var(--danger-bg)", color: "var(--danger)", border: "1px solid #FCA5A5", borderRadius: 6, cursor: "pointer", fontSize: 13 }}
-                      >
-                        {t("Delete")}
-                      </button>
-                    </div>
-                  </div>
+                  <ProcedureCard
+                    key={tmpl.id}
+                    tmpl={tmpl}
+                    categoryName={getCategoryName(tmpl.category_id)}
+                    onEdit={() => {
+                      setForm(tmpl);
+                      setShowForm(true);
+                    }}
+                    onDelete={() => deleteTemplate(tmpl.id)}
+                    formatCost={format}
+                    translate={t}
+                    isArabic={isArabic}
+                  />
                 ))}
                 {data.templates.length === 0 && !loading && (
                   <div style={{ gridColumn: "1 / -1" }}>
@@ -484,9 +458,9 @@ export default function ProceduresPage() {
               }}>{t("+ New Bundle")}</Button>
             </div>
             {loading && bundles.length === 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20 }}>
+                  <div key={i} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20, display: "flex", flexDirection: "column", height: "100%", boxSizing: "border-box" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
                       <Skeleton height="32px" width="32px" borderRadius="50%" />
                       <Skeleton height="20px" width="60px" />
@@ -502,9 +476,9 @@ export default function ProceduresPage() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
                 {bundles.map(b => (
-                  <div key={b.id} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20 }}>
+                  <div key={b.id} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20, display: "flex", flexDirection: "column", height: "100%", boxSizing: "border-box" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                       <div style={{ fontSize: 24, marginBottom: 8 }}>{b.emoji}</div>
                       <div style={{ display: "flex", gap: 8 }}>
@@ -526,10 +500,10 @@ export default function ProceduresPage() {
                     </div>
                     <hr style={{ border: "none", borderTop: "1px solid var(--border-color)", margin: "12px 0" }} />
                     <div style={{ fontSize: 13 }}>
-                      <div style={{ fontWeight: 500, marginBottom: 8, color: "var(--text-main)" }}>Includes:</div>
+                      <div style={{ fontWeight: 500, marginBottom: 8, color: "var(--text-main)" }}>{t("Includes:")}</div>
                       {(b.items || []).map(item => (
                         <div key={item.id} style={{ color: "var(--text-secondary)", marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {item.template_emoji} {item.template_name} × {Number(item.quantity || 1)}{item.is_required === false ? " (optional)" : ""}
+                          {item.template_emoji} {item.template_name} × {Number(item.quantity || 1)}{item.is_required === false ? ` (${t("optional")})` : ""}
                         </div>
                       ))}
                     </div>
@@ -635,7 +609,7 @@ export default function ProceduresPage() {
                             label={t("Label")}
                             value={pricingForm.label}
                             onChange={e => setPricingForm({...pricingForm, label: e.target.value})}
-                            placeholder="e.g. Bupa Class A"
+                            placeholder={t("e.g. Bupa Class A")}
                             className="mobile-full"
                             style={{ flex: 1, width: "100%", marginBlockEnd: 0 }}
                             isRTL={isRTL}
@@ -679,7 +653,7 @@ export default function ProceduresPage() {
             direction: isRTL ? "rtl" : "ltr"
           }}>
             <div style={{ padding: 20, borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between" }}>
-              <h2 style={{ margin: 0, fontSize: 18 }}>{form.id ? "Edit Procedure" : "New Procedure"}</h2>
+              <h2 style={{ margin: 0, fontSize: 18 }}>{form.id ? t("Edit Procedure") : t("New Procedure")}</h2>
               <button onClick={() => setShowForm(false)} style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer" }}>×</button>
             </div>
             <form onSubmit={handleSaveTemplate} style={{ padding: 20 }}>
@@ -715,14 +689,14 @@ export default function ProceduresPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input label="Emoji" value={form.emoji} onChange={(e) => setForm({...form, emoji: e.target.value})} isRTL={isRTL} />
-                <Input label="Color Tag (Hex)" value={form.color_tag} onChange={(e) => setForm({...form, color_tag: e.target.value})} isRTL={isRTL} />
+                <Input label={t("Emoji")} value={form.emoji} onChange={(e) => setForm({...form, emoji: e.target.value})} isRTL={isRTL} />
+                <Input label={t("Color Tag (Hex)")} value={form.color_tag} onChange={(e) => setForm({...form, color_tag: e.target.value})} isRTL={isRTL} />
               </div>
 
-              <Input label="Description" value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} isRTL={isRTL} />
+              <Input label={t("Description")} value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} isRTL={isRTL} />
 
                 <div style={{ marginTop: 24, marginBottom: 24 }}>
-                  <h3 style={{ fontSize: 16, marginBottom: 12 }}>Inventory Materials Used</h3>
+                  <h3 style={{ fontSize: 16, marginBottom: 12 }}>{t("Inventory Materials Used")}</h3>
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     {(form.materials || []).map((mat, idx) => (
                       <div key={idx} className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
@@ -738,7 +712,7 @@ export default function ProceduresPage() {
                             { value: "", label: `-- ${t("Select Material")} --` },
                             ...inventoryItems.map(item => ({
                               value: item.id,
-                              label: `${item.name} (${item.unit}) - ${item.quantity} in stock`
+                              label: `${item.name} (${item.unit}) - ${item.quantity} ${t("in stock")}`
                             }))
                           ]}
                         />
@@ -753,7 +727,7 @@ export default function ProceduresPage() {
                             setForm({ ...form, materials: newMats });
                           }}
                           style={{ width: 100 }}
-                          placeholder="Qty"
+                          placeholder={t("Qty")}
                         />
                         <button type="button" onClick={() => {
                           const newMats = [...(form.materials || [])];
@@ -765,17 +739,17 @@ export default function ProceduresPage() {
                     <button type="button" onClick={() => {
                       setForm({ ...form, materials: [...(form.materials || []), { inventory_item_id: "", quantity_used: 1 }] });
                     }} style={{ padding: "8px 16px", borderRadius: 6, border: "1px dashed var(--border-color)", backgroundColor: "transparent", cursor: "pointer", width: "fit-content" }}>
-                      + Add Material
+                      + {t("Add Material")}
                     </button>
                   </div>
                 </div>
 
               <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3 w-full">
                 <button type="button" onClick={() => setShowForm(false)} style={{ padding: "8px 16px", borderRadius: 6, border: "1px solid #D1D5DB", backgroundColor: "var(--bg-surface)" }}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button type="submit" style={{ padding: "8px 16px", borderRadius: 6, border: "none", backgroundColor: "var(--primary)", color: "var(--bg-surface)" }}>
-                  Save Template
+                  {t("Save Template")}
                 </button>
               </div>
             </form>
@@ -880,7 +854,7 @@ export default function ProceduresPage() {
                             setBundleForm(prev => ({ ...prev, items: nextItems }));
                           }}
                         />
-                        Required
+                        {t("Required")}
                       </label>
                       <button type="button" onClick={() => {
                         setBundleForm(prev => ({
@@ -898,10 +872,10 @@ export default function ProceduresPage() {
 
               <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3 w-full">
                 <button type="button" onClick={() => setShowBundleForm(false)} style={{ padding: "8px 16px", borderRadius: 6, border: "1px solid var(--border-color)", backgroundColor: "var(--bg-surface)", color: "var(--text-main)" }}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button type="submit" style={{ padding: "8px 16px", borderRadius: 6, border: "none", backgroundColor: "var(--primary)", color: "var(--bg-surface)" }}>
-                  Save Bundle
+                  {t("Save Bundle")}
                 </button>
               </div>
             </form>

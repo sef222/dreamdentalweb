@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useSecureImage } from "@/hooks/usePatientXrays";
+import { useLanguage } from "@/utils/useLanguage";
 
 export default function XRayViewer({ xray, onClose, onDelete }) {
+  const { t } = useLanguage();
   const { data: imageUrl, isError, error } = useSecureImage(xray.id);
   const [imgFailed, setImgFailed] = useState(false);
   const [scale, setScale] = useState(1);
@@ -76,12 +78,12 @@ export default function XRayViewer({ xray, onClose, onDelete }) {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      toast.error("Failed to download X-Ray");
+      toast.error(t("Failed to download X-Ray"));
     }
   };
 
   const handleDelete = () => {
-    if (window.confirm("Are you sure you want to delete this X-Ray? This action cannot be undone.")) {
+    if (window.confirm(t("Are you sure you want to delete this X-Ray? This action cannot be undone."))) {
       onDelete(xray.id);
     }
   };
@@ -97,38 +99,38 @@ export default function XRayViewer({ xray, onClose, onDelete }) {
       {/* Toolbar */}
       <div className="flex items-center justify-between p-4 bg-black/50 border-b border-white/10">
         <div className="flex flex-col">
-          <span className="font-medium text-lg">{xray.xray_type}</span>
+          <span className="font-medium text-lg">{t(xray.xray_type)}</span>
           <span className="text-sm text-white/60">
             {new Date(xray.date_taken).toLocaleDateString()}
           </span>
         </div>
         
         <div className="flex items-center gap-4">
-          <button onClick={() => setScale(s => Math.min(s + 0.2, 5))} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Zoom In">
+          <button onClick={() => setScale(s => Math.min(s + 0.2, 5))} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Zoom In")}>
             <ZoomIn size={20} />
           </button>
-          <button onClick={() => setScale(s => Math.max(s - 0.2, 0.5))} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Zoom Out">
+          <button onClick={() => setScale(s => Math.max(s - 0.2, 0.5))} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Zoom Out")}>
             <ZoomOut size={20} />
           </button>
           <div className="w-px h-6 bg-white/20" />
-          <button onClick={() => setRotation(r => r - 90)} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Rotate Left">
+          <button onClick={() => setRotation(r => r - 90)} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Rotate Left")}>
             <RotateCcw size={20} />
           </button>
-          <button onClick={() => setRotation(r => r + 90)} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Rotate Right">
+          <button onClick={() => setRotation(r => r + 90)} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Rotate Right")}>
             <RotateCw size={20} />
           </button>
           <div className="w-px h-6 bg-white/20" />
-          <button onClick={fitToScreen} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Fit to Screen">
+          <button onClick={fitToScreen} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Fit to Screen")}>
             <Maximize size={20} />
           </button>
-          <button onClick={handleDownload} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Download">
+          <button onClick={handleDownload} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Download")}>
             <Download size={20} />
           </button>
-          <button onClick={handleDelete} className="p-2 text-red-400 hover:bg-red-400/20 rounded-lg transition-colors" title="Delete">
+          <button onClick={handleDelete} className="p-2 text-red-400 hover:bg-red-400/20 rounded-lg transition-colors" title={t("Delete")}>
             <Trash2 size={20} />
           </button>
           <div className="w-px h-6 bg-white/20" />
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title="Close">
+          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center" title={t("Close")}>
             <X size={24} />
           </button>
         </div>
@@ -153,8 +155,8 @@ export default function XRayViewer({ xray, onClose, onDelete }) {
           {(isError || imgFailed) ? (
             <div className="flex flex-col items-center justify-center text-red-400 gap-3">
               <AlertTriangle className="h-10 w-10 text-red-400" />
-              <span className="text-lg font-semibold">Failed to load radiograph</span>
-              <span className="text-sm text-white/40">{error?.message || 'Image could not be decoded'}</span>
+              <span className="text-lg font-semibold">{t("Failed to load radiograph")}</span>
+              <span className="text-sm text-white/40">{error?.message || t("Image could not be decoded")}</span>
             </div>
           ) : imageUrl ? (
             <img
@@ -174,7 +176,7 @@ export default function XRayViewer({ xray, onClose, onDelete }) {
           ) : (
             <div className="flex flex-col items-center justify-center text-white/50 gap-4">
               <div className="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin" />
-              <span>Loading secure image...</span>
+              <span>{t("Loading secure image...")}</span>
             </div>
           )}
         </div>

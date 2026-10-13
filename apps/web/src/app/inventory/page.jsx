@@ -330,7 +330,7 @@ export default function InventoryPage() {
                       key={h}
                       style={{
                         padding: "11px 14px",
-                        textAlign: "start",
+                        textAlign: ["Stock", "Min. Stock", "Unit Cost", "Actions"].includes(h) ? "end" : "start",
                         fontSize: 12,
                         fontWeight: 600,
                         color: "var(--text-secondary)",
@@ -401,17 +401,17 @@ export default function InventoryPage() {
                             : "transparent")
                         }
                       >
-                        <td data-label="Item Name" style={{ padding: "11px 14px" }}>
+                        <td data-label="Item Name" style={{ padding: "11px 14px", textAlign: "start" }}>
                           <div style={{ fontWeight: 600, color: "var(--text-main)" }}>
                             {item.name}
                           </div>
                           {item.sku && (
                             <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                              SKU: {item.sku}
+                              SKU: <bdi dir="ltr">{item.sku}</bdi>
                             </div>
                           )}
                         </td>
-                        <td data-label="Cabinet" style={{ padding: "11px 14px" }}>
+                        <td data-label="Cabinet" style={{ padding: "11px 14px", textAlign: "start" }}>
                           {item.cabinet_label && (
                             <span
                               style={{
@@ -425,7 +425,7 @@ export default function InventoryPage() {
                                 fontFamily: "monospace",
                               }}
                             >
-                              {item.cabinet_label}
+                              <bdi dir="ltr">{item.cabinet_label}</bdi>
                             </span>
                           )}
                         </td>
@@ -434,6 +434,7 @@ export default function InventoryPage() {
                             padding: "11px 14px",
                             color: "var(--text-secondary)",
                             fontSize: 13,
+                            textAlign: "start",
                           }}
                         >
                           {item.location || "—"}
@@ -443,11 +444,12 @@ export default function InventoryPage() {
                             padding: "11px 14px",
                             color: "var(--text-secondary)",
                             fontSize: 13,
+                            textAlign: "start",
                           }}
                         >
                           {item.category_name || "—"}
                         </td>
-                        <td data-label="Stock" style={{ padding: "11px 14px" }}>
+                        <td data-label="Stock" style={{ padding: "11px 14px", textAlign: "end" }}>
                           <span
                             style={{
                               fontWeight: 700,
@@ -472,6 +474,7 @@ export default function InventoryPage() {
                             padding: "11px 14px",
                             color: "var(--text-secondary)",
                             fontSize: 13,
+                            textAlign: "end",
                           }}
                         >
                           {item.min_quantity} {item.unit}
@@ -481,6 +484,7 @@ export default function InventoryPage() {
                             padding: "11px 14px",
                             color: "var(--text-secondary)",
                             fontSize: 13,
+                            textAlign: "end",
                           }}
                         >
                           {money.format(item.unit_cost)}
@@ -491,6 +495,7 @@ export default function InventoryPage() {
                             color: exp ? "var(--danger)" : "var(--text-secondary)",
                             fontSize: 13,
                             fontWeight: exp ? 600 : 400,
+                            textAlign: "start",
                           }}
                         >
                           {item.expiry_date
@@ -499,7 +504,7 @@ export default function InventoryPage() {
                               )
                             : "—"}
                         </td>
-                        <td data-label="Status" style={{ padding: "11px 14px" }}>
+                        <td data-label="Status" style={{ padding: "11px 14px", textAlign: "start" }}>
                           {low ? (
                             <span
                               style={{
@@ -544,7 +549,7 @@ export default function InventoryPage() {
                             </span>
                           )}
                         </td>
-                        <td data-label="Actions" style={{ padding: "11px 14px" }}>
+                        <td data-label="Actions" style={{ padding: "11px 14px", textAlign: "end" }}>
                           <button
                             onClick={() => openEdit(item)}
                             style={{

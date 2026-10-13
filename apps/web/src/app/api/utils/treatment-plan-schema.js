@@ -84,7 +84,23 @@ export async function ensureTreatmentPlanSchema() {
       END $$;
     `.catch(() => {});
 
-    // 5. Ensure all clinical roles have treatment plan permissions
+    // 6. Ensure lab order columns for treatment plan and procedure linking
+    await sql`
+      ALTER TABLE dental_lab_orders
+        ADD COLUMN IF NOT EXISTS treatment_plan_id INTEGER REFERENCES dental_treatment_plans(id) ON DELETE SET NULL,
+        ADD COLUMN IF NOT EXISTS procedure_id INTEGER REFERENCES dental_treatment_plan_items(id) ON DELETE SET NULL
+    `;
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_treatment_plan
+        ON dental_lab_orders (treatment_plan_id)
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_procedure
+        ON dental_lab_orders (procedure_id)
+    `;
+
+    // 7. Ensure all clinical roles have treatment plan permissions
     await sql`
       INSERT INTO dental_role_permissions (role_id, permission_id)
       SELECT r.id, p.id
@@ -106,13 +122,15 @@ export async function updatePlanEstimatedCost(planId) {
     const totalRow = await sql`
       SELECT COALESCE(SUM(
         CASE
-          WHEN total_price IS NOT NULL AND total_price > 0 THEN total_price
-          WHEN unit_price IS NOT NULL AND unit_price > 0 THEN quantity * unit_price
-          ELSE cost
+          WHEN total_price IS NOT NULL AND total_price >= 0 THEN total_price
+          WHEN discounted_unit_price IS NOT NULL AND discounted_unit_price >= 0 THEN quantity * discounted_unit_price
+          WHEN unit_price IS NOT NULL AND unit_price >= 0 THEN quantity * unit_price
+          WHEN cost IS NOT NULL AND cost >= 0 THEN cost
+          ELSE 0
         END
       ), 0) as total
       FROM dental_treatment_plan_items
-      WHERE plan_id = ${planId}
+      WHERE plan_id = ${planId} AND (status IS NULL OR status != 'cancelled')
     `;
     const cost = Number(totalRow[0]?.total || 0);
     await sql`
@@ -179,12 +197,26 @@ export async function syncAppointmentProceduresToTreatmentPlan(appointmentId, ta
     else if (apptStatus === "cancelled") mappedStatus = "cancelled";
     else if (apptStatus === "in_progress") mappedStatus = "in_progress";
 
-    // Check existing items already linked to this appointment
+    // When appointment has NO procedures in dental_appointment_procedures,
+    // do NOT hijack unlinked procedures! If the appointment status changed, update already-linked items only:
+    if (procs.length === 0) {
+      await sql`
+        UPDATE dental_treatment_plan_items
+        SET status = ${mappedStatus}
+        WHERE appointment_id = ${appointmentId} AND plan_id = ${planId}
+      `;
+      await updatePlanEstimatedCost(planId);
+      return;
+    }
+
+    // Check existing items in the plan already linked to this appointment
     const existingItems = await sql`
-      SELECT id, appointment_procedure_id, template_id, procedure_name, status
+      SELECT id, appointment_procedure_id, template_id, procedure_name, status, unit_price, cost, total_price, quantity, is_invoiced
       FROM dental_treatment_plan_items
       WHERE appointment_id = ${appointmentId} AND plan_id = ${planId}
     `;
+
+    // Map existing items by appointment_procedure_id
     const existingByApId = new Map();
     for (const it of existingItems) {
       if (it.appointment_procedure_id) {
@@ -200,68 +232,8 @@ export async function syncAppointmentProceduresToTreatmentPlan(appointmentId, ta
       ORDER BY sort_order ASC, id ASC
     `;
 
-    // CASE 1: Appointment has NO procedures in dental_appointment_procedures yet,
-    // but the plan already has unlinked procedures (e.g. from new plan wizard or plan editor)
-    if (procs.length === 0 && unlinkedItems.length > 0) {
-      // Link the plan's unlinked procedures to this appointment
-      for (let i = 0; i < unlinkedItems.length; i++) {
-        const item = unlinkedItems[i];
-        let newApId = null;
-
-        if (item.template_id) {
-          const newAp = await sql`
-            INSERT INTO dental_appointment_procedures (
-              appointment_id, template_id, source_bundle_id, source_bundle_name,
-              bundle_instance_id, bundle_sort_order, original_unit_price, discounted_unit_price,
-              bundle_discount_amount, bundle_discount_type, manual_price_override,
-              cost_override, status
-            )
-            VALUES (
-              ${appointmentId},
-              ${item.template_id},
-              ${item.source_bundle_id || null},
-              ${item.source_bundle_name || null},
-              ${item.bundle_instance_id || null},
-              ${item.bundle_sort_order ?? i},
-              ${item.original_unit_price || item.unit_price},
-              ${item.discounted_unit_price || null},
-              ${Number(item.bundle_discount_amount || 0)},
-              ${item.bundle_discount_type || null},
-              false,
-              ${item.unit_price},
-              ${mappedStatus === 'completed' ? 'completed' : 'pending'}
-            )
-            RETURNING id
-          `;
-          newApId = newAp[0]?.id || null;
-        }
-
-        await sql`
-          UPDATE dental_treatment_plan_items
-          SET appointment_id = ${appointmentId},
-              appointment_procedure_id = ${newApId},
-              status = ${mappedStatus}
-          WHERE id = ${item.id}
-        `;
-      }
-
-      // Update appointment treatment_type if empty or generic
-      const planRes = await sql`SELECT title FROM dental_treatment_plans WHERE id = ${planId}`;
-      const planTitle = planRes[0]?.title;
-      if (!appt.treatment_type || appt.treatment_type === planTitle) {
-        const procNames = unlinkedItems.map(it => it.procedure_name).filter(Boolean).join(", ");
-        if (procNames) {
-          await sql`UPDATE dental_appointments SET treatment_type = ${procNames} WHERE id = ${appointmentId}`;
-        }
-      }
-
-      await updatePlanEstimatedCost(planId);
-      return;
-    }
-
-    // CASE 2: Appointment has procedures
     const validApIds = new Set();
-    const claimedUnlinkedIds = new Set();
+    const claimedItemIds = new Set();
 
     const maxOrderRes = await sql`
       SELECT COALESCE(MAX(sort_order), 0) as max_order
@@ -276,9 +248,8 @@ export async function syncAppointmentProceduresToTreatmentPlan(appointmentId, ta
 
       const procName = ap.template_name || ap.source_bundle_name || `Procedure #${ap.template_id}`;
       const desc = ap.template_category || ap.source_bundle_name || null;
-      const unitPrice = Number(ap.discounted_unit_price ?? ap.cost_override ?? ap.original_unit_price ?? ap.default_cost ?? 0);
+      const apPrice = Number(ap.discounted_unit_price ?? ap.cost_override ?? ap.original_unit_price ?? ap.default_cost ?? 0);
       const qty = 1;
-      const totalPrice = unitPrice * qty;
 
       let procStatus = mappedStatus;
       if (apptStatus !== "completed" && apptStatus !== "cancelled") {
@@ -287,98 +258,143 @@ export async function syncAppointmentProceduresToTreatmentPlan(appointmentId, ta
         else procStatus = "planned";
       }
 
+      // 1. Direct match by appointment_procedure_id
       if (existingByApId.has(Number(ap.id))) {
-        // Already linked: update existing item
         const existing = existingByApId.get(Number(ap.id));
+        claimedItemIds.add(existing.id);
+
+        // Keep agreed price if set, unless appointment explicitly has a manual price override or discounted unit price
+        const currentUnitPrice = Number(existing.unit_price ?? existing.cost ?? 0);
+        const resolvedUnitPrice = (ap.manual_price_override || (ap.discounted_unit_price != null && Number(ap.discounted_unit_price) >= 0))
+          ? apPrice
+          : (currentUnitPrice >= 0 && existing.unit_price !== null ? currentUnitPrice : apPrice);
+        const totalPrice = resolvedUnitPrice * Number(existing.quantity || qty);
+
         await sql`
           UPDATE dental_treatment_plan_items
           SET
-            procedure_name = ${procName},
-            description = COALESCE(${desc}, description),
-            quantity = ${qty},
-            unit_price = ${unitPrice},
+            procedure_name = COALESCE(procedure_name, ${procName}),
+            description = COALESCE(description, ${desc}),
+            unit_price = ${resolvedUnitPrice},
             total_price = ${totalPrice},
             cost = ${totalPrice},
             status = ${procStatus},
             notes = COALESCE(${ap.notes || null}, notes),
-            source_bundle_id = ${ap.source_bundle_id || null},
-            source_bundle_name = ${ap.source_bundle_name || null},
-            bundle_instance_id = ${ap.bundle_instance_id || null},
-            bundle_sort_order = ${ap.bundle_sort_order ?? null},
-            original_unit_price = ${ap.original_unit_price || null},
-            discounted_unit_price = ${ap.discounted_unit_price || null},
-            template_id = ${ap.template_id}
+            source_bundle_id = COALESCE(${ap.source_bundle_id || null}, source_bundle_id),
+            source_bundle_name = COALESCE(${ap.source_bundle_name || null}, source_bundle_name),
+            bundle_instance_id = COALESCE(${ap.bundle_instance_id || null}, bundle_instance_id),
+            bundle_sort_order = COALESCE(${ap.bundle_sort_order ?? null}, bundle_sort_order),
+            original_unit_price = COALESCE(${ap.original_unit_price || null}, original_unit_price),
+            discounted_unit_price = COALESCE(${ap.discounted_unit_price || null}, discounted_unit_price),
+            template_id = COALESCE(template_id, ${ap.template_id})
           WHERE id = ${existing.id}
         `;
-      } else {
-        // Check if there is an unlinked item in this plan that we can link to this appointment!
-        let matchedUnlinked = unlinkedItems.find(it =>
-          !claimedUnlinkedIds.has(it.id) &&
-          it.template_id && Number(it.template_id) === Number(ap.template_id)
+        continue;
+      }
+
+      // 2. Re-link item already attached to this appointment whose appointment_procedure_id became detached or regenerated
+      let reconnectedItem = existingItems.find(it =>
+        !claimedItemIds.has(it.id) &&
+        ((it.template_id && Number(it.template_id) === Number(ap.template_id)) ||
+         (it.procedure_name && procName && it.procedure_name.trim().toLowerCase() === procName.trim().toLowerCase()))
+      );
+
+      if (reconnectedItem) {
+        claimedItemIds.add(reconnectedItem.id);
+        const currentUnitPrice = Number(reconnectedItem.unit_price ?? reconnectedItem.cost ?? 0);
+        const resolvedUnitPrice = (ap.manual_price_override || (ap.discounted_unit_price != null && Number(ap.discounted_unit_price) >= 0))
+          ? apPrice
+          : (currentUnitPrice >= 0 && reconnectedItem.unit_price !== null ? currentUnitPrice : apPrice);
+        const totalPrice = resolvedUnitPrice * Number(reconnectedItem.quantity || qty);
+
+        await sql`
+          UPDATE dental_treatment_plan_items
+          SET
+            appointment_procedure_id = ${ap.id},
+            unit_price = ${resolvedUnitPrice},
+            total_price = ${totalPrice},
+            cost = ${totalPrice},
+            status = ${procStatus},
+            template_id = COALESCE(template_id, ${ap.template_id})
+          WHERE id = ${reconnectedItem.id}
+        `;
+        continue;
+      }
+
+      // 3. Match unlinked planned procedure ONLY by matching template_id or matching procedure name
+      let matchedUnlinked = unlinkedItems.find(it =>
+        !claimedItemIds.has(it.id) &&
+        it.template_id && Number(it.template_id) === Number(ap.template_id)
+      );
+
+      if (!matchedUnlinked && procName) {
+        matchedUnlinked = unlinkedItems.find(it =>
+          !claimedItemIds.has(it.id) &&
+          it.procedure_name && it.procedure_name.trim().toLowerCase() === procName.trim().toLowerCase()
         );
+      }
 
-        if (!matchedUnlinked) {
-          matchedUnlinked = unlinkedItems.find(it =>
-            !claimedUnlinkedIds.has(it.id) &&
-            it.procedure_name && it.procedure_name.trim().toLowerCase() === procName.trim().toLowerCase()
-          );
-        }
+      if (matchedUnlinked) {
+        claimedItemIds.add(matchedUnlinked.id);
+        const currentUnitPrice = Number(matchedUnlinked.unit_price ?? matchedUnlinked.cost ?? 0);
+        const resolvedUnitPrice = (ap.manual_price_override || (ap.discounted_unit_price != null && Number(ap.discounted_unit_price) >= 0))
+          ? apPrice
+          : (currentUnitPrice >= 0 && matchedUnlinked.unit_price !== null ? currentUnitPrice : apPrice);
+        const totalPrice = resolvedUnitPrice * Number(matchedUnlinked.quantity || qty);
 
-        if (!matchedUnlinked) {
-          matchedUnlinked = unlinkedItems.find(it => !claimedUnlinkedIds.has(it.id));
-        }
-
-        if (matchedUnlinked) {
-          claimedUnlinkedIds.add(matchedUnlinked.id);
-          await sql`
-            UPDATE dental_treatment_plan_items
-            SET
-              appointment_id = ${appointmentId},
-              appointment_procedure_id = ${ap.id},
-              template_id = COALESCE(template_id, ${ap.template_id}),
-              procedure_name = ${procName},
-              description = COALESCE(${desc}, description),
-              quantity = ${qty},
-              unit_price = ${unitPrice},
-              total_price = ${totalPrice},
-              cost = ${totalPrice},
-              status = ${procStatus},
-              notes = COALESCE(${ap.notes || null}, notes),
-              source_bundle_id = ${ap.source_bundle_id || null},
-              source_bundle_name = ${ap.source_bundle_name || null},
-              bundle_instance_id = ${ap.bundle_instance_id || null},
-              bundle_sort_order = ${ap.bundle_sort_order ?? null},
-              original_unit_price = ${ap.original_unit_price || null},
-              discounted_unit_price = ${ap.discounted_unit_price || null}
-            WHERE id = ${matchedUnlinked.id}
-          `;
-        } else {
-          // No unlinked item to claim: insert new item
-          await sql`
-            INSERT INTO dental_treatment_plan_items (
-              plan_id, appointment_id, appointment_procedure_id, template_id,
-              procedure_name, description, quantity, unit_price, total_price, cost,
-              status, notes, sort_order,
-              source_bundle_id, source_bundle_name, bundle_instance_id, bundle_sort_order,
-              original_unit_price, discounted_unit_price
-            )
-            VALUES (
-              ${planId}, ${appointmentId}, ${ap.id}, ${ap.template_id},
-              ${procName}, ${desc}, ${qty}, ${unitPrice}, ${totalPrice}, ${totalPrice},
-              ${procStatus}, ${ap.notes || null}, ${nextSortOrder++},
-              ${ap.source_bundle_id || null}, ${ap.source_bundle_name || null}, ${ap.bundle_instance_id || null}, ${ap.bundle_sort_order ?? null},
-              ${ap.original_unit_price || null}, ${ap.discounted_unit_price || null}
-            )
-          `;
-        }
+        await sql`
+          UPDATE dental_treatment_plan_items
+          SET
+            appointment_id = ${appointmentId},
+            appointment_procedure_id = ${ap.id},
+            template_id = COALESCE(template_id, ${ap.template_id}),
+            procedure_name = ${procName},
+            description = COALESCE(description, ${desc}),
+            quantity = COALESCE(quantity, ${qty}),
+            unit_price = ${resolvedUnitPrice},
+            total_price = ${totalPrice},
+            cost = ${totalPrice},
+            status = ${procStatus},
+            notes = COALESCE(${ap.notes || null}, notes),
+            source_bundle_id = COALESCE(${ap.source_bundle_id || null}, source_bundle_id),
+            source_bundle_name = COALESCE(${ap.source_bundle_name || null}, source_bundle_name),
+            bundle_instance_id = COALESCE(${ap.bundle_instance_id || null}, bundle_instance_id),
+            bundle_sort_order = COALESCE(${ap.bundle_sort_order ?? null}, bundle_sort_order),
+            original_unit_price = COALESCE(${ap.original_unit_price || null}, original_unit_price),
+            discounted_unit_price = COALESCE(${ap.discounted_unit_price || null}, discounted_unit_price)
+          WHERE id = ${matchedUnlinked.id}
+        `;
+      } else {
+        // 4. No planned item to claim: Insert new item for this appointment procedure
+        // (e.g. recheck procedure, consultation, or newly added clinical procedure)
+        const totalPrice = apPrice * qty;
+        await sql`
+          INSERT INTO dental_treatment_plan_items (
+            plan_id, appointment_id, appointment_procedure_id, template_id,
+            procedure_name, description, quantity, unit_price, total_price, cost,
+            status, notes, sort_order,
+            source_bundle_id, source_bundle_name, bundle_instance_id, bundle_sort_order,
+            original_unit_price, discounted_unit_price
+          )
+          VALUES (
+            ${planId}, ${appointmentId}, ${ap.id}, ${ap.template_id},
+            ${procName}, ${desc}, ${qty}, ${apPrice}, ${totalPrice}, ${totalPrice},
+            ${procStatus}, ${ap.notes || null}, ${nextSortOrder++},
+            ${ap.source_bundle_id || null}, ${ap.source_bundle_name || null}, ${ap.bundle_instance_id || null}, ${ap.bundle_sort_order ?? null},
+            ${ap.original_unit_price || null}, ${ap.discounted_unit_price || null}
+          )
+        `;
       }
     }
 
+    // 5. Clean up existing items on this appointment that were not claimed
     for (const existing of existingItems) {
-      if (existing.appointment_procedure_id && !validApIds.has(Number(existing.appointment_procedure_id))) {
+      if (!claimedItemIds.has(existing.id)) {
         await sql`
           UPDATE dental_treatment_plan_items
-          SET appointment_id = NULL, appointment_procedure_id = NULL, status = 'planned'
+          SET appointment_id = NULL,
+              appointment_procedure_id = NULL,
+              status = CASE WHEN is_invoiced = true THEN status ELSE 'planned' END
           WHERE id = ${existing.id}
         `;
       }

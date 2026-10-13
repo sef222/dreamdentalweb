@@ -29,7 +29,7 @@ export default function UpdateModal({
   onPause,
   onResume,
 }) {
-  const { isRTL, language } = useLanguage();
+  const { isRTL, language, t } = useLanguage();
   const isArabic = language === "ar";
   const [dismissed, setDismissed] = useState(false);
   const [confirmingRestart, setConfirmingRestart] = useState(false);
@@ -298,7 +298,7 @@ export default function UpdateModal({
                   padding: 4,
                   borderRadius: "6px",
                 }}
-                aria-label="Close"
+                aria-label={t("Close")}
               >
                 <X size={20} />
               </button>

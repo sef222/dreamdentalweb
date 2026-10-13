@@ -12,12 +12,20 @@ import {
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import { CURRENT_VERSION, DEFAULT_UPDATE_CHANNEL, getInstalledVersion, OTA_BASE_RAW_URL } from '../config/version';
+import {
+  CURRENT_VERSION,
+  DEFAULT_UPDATE_CHANNEL,
+  getInstalledVersion,
+  OTA_BASE_RAW_URL,
+  OTA_REPO_NAME,
+  OTA_REPO_OWNER,
+} from '../config/version';
 import { cleanDownloadFiles, downloadPackage } from './downloader';
 import { pollHealthCheck } from './installer';
 import { validateChannelIndex, validateReleaseManifest } from './manifestValidator';
 import { isNewerVersion, isVersionBelowMinimum } from './semver';
 import type {
+  ChannelIndex,
   DownloadProgress,
   PendingInstallInfo,
   ReleaseManifest,
@@ -95,6 +103,8 @@ export class UpdateManager {
   private logs: UpdateLogEntry[] = [];
   private notificationVisible: boolean = false;
   private spawnGeneration: number = 0;
+  private hasVersionOverrideForTests: boolean = false;
+  private lastRuntimeCheckAt: number | null = null;
   private processRunningChecker: (pid: number) => boolean = UpdateManager.defaultIsProcessRunning;
 
   private constructor() {
@@ -121,11 +131,22 @@ export class UpdateManager {
     }
   }
 
+  private refreshInstalledVersion(): void {
+    if (this.hasVersionOverrideForTests || process.env.VITEST) {
+      return;
+    }
+    const latestInstalled = getInstalledVersion();
+    if (latestInstalled && latestInstalled !== this.currentVersion) {
+      this.currentVersion = latestInstalled;
+    }
+  }
+
   public setProcessRunningCheckerForTests(checker: (pid: number) => boolean): void {
     this.processRunningChecker = checker;
   }
 
   public setCurrentVersionForTests(version: string): void {
+    this.hasVersionOverrideForTests = true;
     this.currentVersion = version;
   }
 
@@ -135,6 +156,8 @@ export class UpdateManager {
       this.abortController.abort();
       this.abortController = null;
     }
+    this.hasVersionOverrideForTests = true;
+    this.lastRuntimeCheckAt = null;
     this.currentVersion = version;
     this.processRunningChecker = UpdateManager.defaultIsProcessRunning;
     this.availableUpdate = null;
@@ -168,7 +191,10 @@ export class UpdateManager {
    */
   public reconcileState(currentVersionOverride?: string): void {
     if (currentVersionOverride) {
+      this.hasVersionOverrideForTests = true;
       this.currentVersion = currentVersionOverride;
+    } else {
+      this.refreshInstalledVersion();
     }
 
     this.config = this.loadConfig();
@@ -759,6 +785,8 @@ export class UpdateManager {
    * Ensures skipping version X only skips X and never blocks version Y > X.
    */
   private reconcileSkippedAndAvailableState(): void {
+    this.refreshInstalledVersion();
+
     if (
       this.config.skippedVersion &&
       !isNewerVersion(this.currentVersion, this.config.skippedVersion)
@@ -804,6 +832,8 @@ export class UpdateManager {
    * Offers a release manifest and reconciles state (including transitioning out of `skipped` when a newer version appears).
    */
   public offerUpdate(manifest: ReleaseManifest): ReleaseManifest | null {
+    this.refreshInstalledVersion();
+
     if (
       manifest.minimumVersion &&
       isVersionBelowMinimum(this.currentVersion, manifest.minimumVersion)
@@ -811,7 +841,9 @@ export class UpdateManager {
       manifest.mandatory = true;
     }
 
-    this.config.lastChecked = Date.now();
+    const checkedAt = Date.now();
+    this.config.lastChecked = checkedAt;
+    this.lastRuntimeCheckAt = checkedAt;
     this.config.lastCheckResult = manifest;
 
     if (!isNewerVersion(this.currentVersion, manifest.version)) {
@@ -876,6 +908,7 @@ export class UpdateManager {
     if (channel !== 'stable' && channel !== 'beta') return;
     this.config.channel = channel;
     this.config.lastChecked = null;
+    this.lastRuntimeCheckAt = null;
     this.config.lastCheckResult = null;
     this.availableUpdate = null;
     this.saveConfig();
@@ -913,11 +946,63 @@ export class UpdateManager {
     this.saveConfig();
   }
 
+  private async fetchUncachedChannelIndexFromGitHubApi(now: number): Promise<ChannelIndex | null> {
+    if (process.env.VITEST) return null;
+    const apiUrl = `https://api.github.com/repos/${OTA_REPO_OWNER}/${OTA_REPO_NAME}/contents/${this.config.channel}/latest.json?ref=main&t=${now}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(apiUrl, {
+        headers: {
+          'User-Agent': 'DreamDental-OTA-Updater',
+          Accept: 'application/vnd.github.raw+json',
+          'Cache-Control': 'no-cache, no-store, max-age=0',
+          Pragma: 'no-cache',
+        },
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return validateChannelIndex(data);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async fetchUncachedManifestFromGitHubApi(version: string, now: number): Promise<ReleaseManifest | null> {
+    if (process.env.VITEST) return null;
+    const apiUrl = `https://api.github.com/repos/${OTA_REPO_OWNER}/${OTA_REPO_NAME}/contents/${this.config.channel}/${version}.json?ref=main&t=${now}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(apiUrl, {
+        headers: {
+          'User-Agent': 'DreamDental-OTA-Updater',
+          Accept: 'application/vnd.github.raw+json',
+          'Cache-Control': 'no-cache, no-store, max-age=0',
+          Pragma: 'no-cache',
+        },
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return validateReleaseManifest(data);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   public async checkForUpdates(force: boolean = false): Promise<ReleaseManifest | null> {
     this.reconcileSkippedAndAvailableState();
 
     const now = Date.now();
-    if (!force && this.config.lastChecked && now - this.config.lastChecked < THROTTLE_INTERVAL_MS) {
+    if (!force && this.lastRuntimeCheckAt && now - this.lastRuntimeCheckAt < THROTTLE_INTERVAL_MS) {
       return this.availableUpdate;
     }
 
@@ -943,22 +1028,46 @@ export class UpdateManager {
         CHECK_TIMEOUT_MS
       );
 
-      let indexRes: Response;
+      // Query uncached GitHub Contents API in parallel (when not in test environment) to bypass raw.githubusercontent.com 5-min Fastly CDN TTL
+      const apiIndexPromise = this.fetchUncachedChannelIndexFromGitHubApi(now);
+
+      let indexRes: Response | null = null;
+      let rawFetchErr: unknown = null;
       try {
         indexRes = await fetch(channelIndexUrl, {
-          headers: { 'User-Agent': 'DreamDental-OTA-Updater' },
+          headers: {
+            'User-Agent': 'DreamDental-OTA-Updater',
+            'Cache-Control': 'no-cache, no-store, max-age=0',
+            Pragma: 'no-cache',
+          },
+          cache: 'no-store',
           signal: indexController.signal,
         });
+      } catch (err) {
+        rawFetchErr = err;
       } finally {
         clearTimeout(indexTimer);
       }
 
-      if (!indexRes.ok) {
-        throw new Error(`Failed to fetch latest.json: HTTP ${indexRes.status}`);
+      let rawChannelIndex: ChannelIndex | null = null;
+      if (indexRes && indexRes.ok) {
+        const rawIndexData = await indexRes.json();
+        rawChannelIndex = validateChannelIndex(rawIndexData);
       }
 
-      const rawIndex = await indexRes.json();
-      const index = validateChannelIndex(rawIndex);
+      const apiChannelIndex = await apiIndexPromise;
+      let index: ChannelIndex | null = rawChannelIndex;
+
+      if (apiChannelIndex) {
+        if (!index || isNewerVersion(index.version, apiChannelIndex.version)) {
+          index = apiChannelIndex;
+        }
+      }
+
+      if (!index) {
+        if (rawFetchErr) throw rawFetchErr;
+        throw new Error(`Failed to fetch latest.json: HTTP ${indexRes?.status ?? 'unknown'}`);
+      }
 
       // Fetch immutable version manifest
       const manifestController = new AbortController();
@@ -967,22 +1076,36 @@ export class UpdateManager {
         CHECK_TIMEOUT_MS
       );
 
-      let manifestRes: Response;
+      let manifestRes: Response | null = null;
+      let manifestFetchErr: unknown = null;
       try {
         manifestRes = await fetch(`${index.manifestUrl}?t=${now}`, {
-          headers: { 'User-Agent': 'DreamDental-OTA-Updater' },
+          headers: {
+            'User-Agent': 'DreamDental-OTA-Updater',
+            'Cache-Control': 'no-cache, no-store, max-age=0',
+            Pragma: 'no-cache',
+          },
+          cache: 'no-store',
           signal: manifestController.signal,
         });
+      } catch (err) {
+        manifestFetchErr = err;
       } finally {
         clearTimeout(manifestTimer);
       }
 
-      if (!manifestRes.ok) {
-        throw new Error(`Failed to fetch version manifest: HTTP ${manifestRes.status}`);
+      let manifest: ReleaseManifest | null = null;
+      if (manifestRes && manifestRes.ok) {
+        const rawManifest = await manifestRes.json();
+        manifest = validateReleaseManifest(rawManifest);
+      } else {
+        manifest = await this.fetchUncachedManifestFromGitHubApi(index.version, now);
       }
 
-      const rawManifest = await manifestRes.json();
-      const manifest = validateReleaseManifest(rawManifest);
+      if (!manifest) {
+        if (manifestFetchErr) throw manifestFetchErr;
+        throw new Error(`Failed to fetch version manifest: HTTP ${manifestRes?.status ?? 'unknown'}`);
+      }
 
       return this.offerUpdate(manifest);
     } catch (err: unknown) {

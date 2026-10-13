@@ -1,0 +1,305 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dream Dental Pill, Badge & Chip Design Tokens",
+  "source_files": [
+    "apps/web/src/components/ui.jsx",
+    "apps/web/src/app/appointments/page.jsx",
+    "apps/web/src/app/treatment-plans/[id]/page.jsx",
+    "apps/web/src/components/ToothStateEditorModal.jsx",
+    "apps/web/src/components/BackgroundUpdateIndicator.jsx",
+    "apps/web/src/components/AttendanceToggle.jsx"
+  ],
+  "categories": {
+    "universal_badge": {
+      "component": "Badge",
+      "source": "apps/web/src/components/ui.jsx:166-237",
+      "geometry": {
+        "border_radius": "var(--radius-full) (9999px)",
+        "padding": "3px 9px",
+        "font_size": "12px",
+        "font_weight": 600,
+        "line_height": 1.4,
+        "text_transform": "capitalize",
+        "white_space": "nowrap",
+        "shadow": "none",
+        "icon": {
+          "type": "inline_dot",
+          "shape": "circle",
+          "size": "6px",
+          "gap": "6px",
+          "color": "currentColor"
+        }
+      },
+      "variants": {
+        "success_group": {
+          "statuses": ["active", "completed", "paid", "delivered", "done"],
+          "background": "var(--success-bg) (#ECFDF5 light / #064E3B dark)",
+          "border": "1px solid var(--success-border) (rgba(5, 150, 105, 0.25) light / rgba(16, 185, 129, 0.35) dark)",
+          "text_color": "var(--success) (#059669 light / #10B981 dark)",
+          "lucide_icon": null
+        },
+        "primary_clinical_group": {
+          "statuses": [
+            "scheduled", "confirmed", "proposed", "approved",
+            "in_progress", "in_treatment", "partial", "sent", "received"
+          ],
+          "background": "var(--primary-bg) (#DCEBE7 light / rgba(47, 111, 106, 0.28) dark)",
+          "border": "1px solid var(--primary-border) (rgba(47, 111, 106, 0.25) light / rgba(61, 140, 134, 0.35) dark)",
+          "text_color": "var(--primary) (#2F6F6A light / #3D8C86 dark)",
+          "lucide_icon": null
+        },
+        "warning_pending_group": {
+          "statuses": [
+            "pending", "draft", "arrived", "waiting", "low_stock", "expiring"
+          ],
+          "background": "var(--warning-bg) (#FFFBEB light / #78350F dark)",
+          "border": "1px solid var(--warning-border) (rgba(217, 119, 6, 0.25) light / rgba(245, 158, 11, 0.35) dark)",
+          "text_color": "var(--warning) (#D97706 light / #F59E0B dark)",
+          "lucide_icon": null
+        },
+        "danger_alert_group": {
+          "statuses": ["overdue", "no-show", "danger", "error"],
+          "background": "var(--danger-bg) (#FEF2F2 light / #7F1D1D dark)",
+          "border": "1px solid var(--danger-border) (rgba(220, 38, 38, 0.25) light / rgba(239, 68, 68, 0.35) dark)",
+          "text_color": "var(--danger) (#DC2626 light / #EF4444 dark)",
+          "lucide_icon": null
+        },
+        "neutral_muted_group": {
+          "statuses": ["cancelled", "inactive", "out_of_stock", "default"],
+          "background": "var(--bg-surface) (#ECE9E2 light / #223239 dark)",
+          "border": "1px solid var(--border-color) (rgba(24, 37, 43, 0.10) light / rgba(255, 255, 255, 0.10) dark)",
+          "text_color": "var(--text-secondary) (#5F696B light / #C2CBCD dark) or var(--text-muted) (#899193)",
+          "lucide_icon": null
+        },
+        "gender_demographic_group": {
+          "male": {
+            "background": "var(--primary-bg)",
+            "border": "1px solid var(--primary-border)",
+            "text_color": "var(--primary)"
+          },
+          "female": {
+            "background": "rgba(168, 85, 247, 0.12)",
+            "border": "1px solid rgba(168, 85, 247, 0.25)",
+            "text_color": "#a855f7"
+          }
+        }
+      }
+    },
+    "appointment_status_picker_pill": {
+      "component": "StatusPickerPill",
+      "source": "apps/web/src/app/appointments/page.jsx:78-150",
+      "geometry": {
+        "border_radius": "var(--radius-full) (9999px)",
+        "padding_standard": "4px 12px",
+        "padding_compact": "2px 8px",
+        "font_size_standard": "12px",
+        "font_size_compact": "11px",
+        "font_weight": 600,
+        "shadow": "none",
+        "icon": {
+          "type": "inline_dot",
+          "size": "8px",
+          "gap": "6px",
+          "trailing_indicator": "Dropdown arrow ▼ (fontSize: 9px)"
+        }
+      },
+      "border": "1px solid var(--border-color)",
+      "variants": {
+        "scheduled": { "color": "var(--primary)", "bg": "var(--bg-surface)" },
+        "confirmed": { "color": "#8B5CF6", "bg": "var(--bg-surface)" },
+        "arrived": { "color": "var(--warning)", "bg": "var(--bg-surface)" },
+        "in_treatment": { "color": "var(--danger)", "bg": "var(--bg-surface)" },
+        "completed": { "color": "var(--success)", "bg": "var(--bg-surface)" },
+        "cancelled": { "color": "var(--text-secondary)", "bg": "var(--bg-surface)" },
+        "no-show": { "color": "#EF4444", "bg": "rgba(220, 38, 38, 0.12)" }
+      }
+    },
+    "treatment_plan_lab_status_badges": {
+      "component": "LAB_STATUS_BADGES",
+      "source": "apps/web/src/app/treatment-plans/[id]/page.jsx:36-42",
+      "geometry": {
+        "border_radius": "var(--radius-full) (9999px)",
+        "padding": "3px 10px",
+        "font_size": "12px",
+        "font_weight": 600,
+        "icon": {
+          "lucide_name": "TestTube",
+          "size": "12px",
+          "gap": "4px"
+        }
+      },
+      "variants": {
+        "draft": { "bg": "var(--bg-surface)", "border": "1px solid var(--border-color)", "text": "var(--text-secondary)" },
+        "sent": { "bg": "#EFF6FF", "border": "1px solid #BFDBFE", "text": "#1D4ED8" },
+        "received": { "bg": "#ECFDF5", "border": "1px solid #A7F3D0", "text": "#059669" },
+        "delivered": { "bg": "#F0FDF4", "border": "1px solid #BBF7D0", "text": "#166534" },
+        "cancelled": { "bg": "#FEF2F2", "border": "1px solid #FECACA", "text": "#DC2626" }
+      }
+    },
+    "treatment_plan_procedure_status_badges": {
+      "component": "PROCEDURE_STATUS_BADGES",
+      "source": "apps/web/src/app/treatment-plans/[id]/page.jsx:64-69",
+      "geometry": {
+        "border_radius": "var(--radius-full) (9999px)",
+        "padding": "3px 9px",
+        "font_size": "12px",
+        "font_weight": 600,
+        "icon": { "type": "inline_dot", "size": "6px", "gap": "5px" }
+      },
+      "variants": {
+        "planned": { "bg": "var(--bg-app)", "border": "1px solid var(--border-color)", "text": "var(--text-secondary)" },
+        "in_progress": { "bg": "var(--primary-bg)", "border": "1px solid var(--primary-border)", "text": "var(--primary)" },
+        "completed": { "bg": "var(--success-bg)", "border": "1px solid var(--success-border)", "text": "var(--success)" },
+        "cancelled": { "bg": "var(--danger-bg)", "border": "1px solid var(--danger-border)", "text": "var(--danger)" }
+      }
+    },
+    "tooth_condition_chips": {
+      "component": "ToothStateEditorModal Chips",
+      "source": "apps/web/src/components/ToothStateEditorModal.jsx:11-24, 200-240",
+      "geometry": {
+        "border_radius": "var(--radius-md) (8px)",
+        "padding": "6px 12px",
+        "font_size": "12px",
+        "font_weight": 600,
+        "shadow": "none",
+        "icon": {
+          "type": "color_circle",
+          "size": "8px",
+          "gap": "6px"
+        }
+      },
+      "states": {
+        "inactive": {
+          "background": "var(--bg-surface)",
+          "border": "1px solid var(--border-color)",
+          "text_color": "var(--text-secondary)"
+        },
+        "selected": {
+          "background": "rgba({condition_color}, 0.12)",
+          "border": "1.5px solid {condition_color}",
+          "text_color": "var(--text-main)"
+        }
+      },
+      "condition_definitions": [
+        { "key": "healthy", "label": "Healthy", "color": "#10B981" },
+        { "key": "caries", "label": "Caries / Cavity", "color": "#EF4444" },
+        { "key": "filled", "label": "Filled / Restoration", "color": "#2F6F6A" },
+        { "key": "crown", "label": "Crown", "color": "#8B5CF6" },
+        { "key": "root_canal", "label": "Root Canal", "color": "#F59E0B" },
+        { "key": "missing", "label": "Missing", "color": "#6B7280" },
+        { "key": "extraction_planned", "label": "Extraction Planned", "color": "#F97316" },
+        { "key": "implant", "label": "Implant", "color": "#14B8A6" },
+        { "key": "bridge", "label": "Bridge", "color": "#EC4899" },
+        { "key": "fracture", "label": "Fracture", "color": "#DC2626" },
+        { "key": "watch", "label": "Watch / Monitor", "color": "#EAB308" },
+        { "key": "deciduous", "label": "Deciduous / Primary", "color": "#06B6D4" }
+      ]
+    },
+    "background_update_indicator_pills": {
+      "component": "BackgroundUpdateIndicator",
+      "source": "apps/web/src/components/BackgroundUpdateIndicator.jsx:31-280",
+      "geometry": {
+        "border_radius": "20px (pill shape)",
+        "font_size": "12px",
+        "font_weight": 600,
+        "icon_gap": "8px"
+      },
+      "variants": {
+        "available": {
+          "padding": "4px 12px",
+          "background": "rgba(13, 148, 136, 0.12)",
+          "border": "1px solid rgba(13, 148, 136, 0.30)",
+          "text_color": "#0d9488",
+          "shadow": "none",
+          "lucide_icon": "Sparkles",
+          "icon_size": "14px"
+        },
+        "downloading": {
+          "padding": "4px 10px",
+          "background": "rgba(13, 148, 136, 0.10)",
+          "border": "1px solid rgba(13, 148, 136, 0.25)",
+          "text_color": "#0d9488",
+          "shadow": "none",
+          "lucide_icon": "Download",
+          "secondary_lucide_icon": "Pause",
+          "icon_size": "14px"
+        },
+        "download_paused": {
+          "padding": "4px 10px",
+          "background": "rgba(245, 158, 11, 0.10)",
+          "border": "1px solid rgba(245, 158, 11, 0.30)",
+          "text_color": "#b45309",
+          "shadow": "none",
+          "lucide_icon": "Pause",
+          "secondary_lucide_icon": "Play",
+          "icon_size": "14px"
+        },
+        "verifying": {
+          "padding": "4px 10px",
+          "background": "rgba(13, 148, 136, 0.10)",
+          "border": "1px solid rgba(13, 148, 136, 0.25)",
+          "text_color": "#0d9488",
+          "shadow": "none",
+          "lucide_icon": "RefreshCw",
+          "icon_size": "13px"
+        },
+        "staged_ready": {
+          "padding": "4px 12px",
+          "background": "rgba(16, 185, 129, 0.12)",
+          "border": "1px solid rgba(16, 185, 129, 0.30)",
+          "text_color": "#047857",
+          "shadow": "0 1px 3px rgba(0, 0, 0, 0.05)",
+          "lucide_icon": "Sparkles",
+          "icon_size": "14px"
+        },
+        "installing": {
+          "padding": "4px 10px",
+          "background": "rgba(13, 148, 136, 0.10)",
+          "border": "1px solid rgba(13, 148, 136, 0.25)",
+          "text_color": "#0d9488",
+          "shadow": "none",
+          "lucide_icon": "RefreshCw",
+          "icon_size": "13px"
+        },
+        "download_failed": {
+          "padding": "4px 10px",
+          "background": "rgba(220, 38, 38, 0.10)",
+          "border": "1px solid rgba(220, 38, 38, 0.25)",
+          "text_color": "#dc2626",
+          "shadow": "none",
+          "lucide_icon": "AlertCircle",
+          "icon_size": "14px"
+        }
+      }
+    },
+    "attendance_floating_mobile_pill": {
+      "component": "AttendanceToggle (Mobile)",
+      "source": "apps/web/src/components/AttendanceToggle.jsx:157-185",
+      "geometry": {
+        "border_radius": "999px (var(--radius-full))",
+        "padding": "10px 20px",
+        "font_size": "15px",
+        "font_weight": 700,
+        "shadow": "0 10px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.3)",
+        "icon": {
+          "type": "pulsing_dot",
+          "size": "8px",
+          "gap": "8px",
+          "box_shadow": "0 0 8px #fff"
+        }
+      },
+      "variants": {
+        "active_clocked_in": {
+          "background": "var(--danger) (#DC2626)",
+          "border": "none",
+          "text_color": "#FFFFFF"
+        },
+        "idle_clocked_out": {
+          "background": "var(--primary) (#2F6F6A)",
+          "border": "none",
+          "text_color": "#FFFFFF"
+        }
+      }
+    }
+  }
+}

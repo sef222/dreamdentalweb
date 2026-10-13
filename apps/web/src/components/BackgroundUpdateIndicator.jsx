@@ -103,7 +103,7 @@ export default function BackgroundUpdateIndicator({
               alignItems: "center",
               color: "#0d9488",
             }}
-            aria-label="Pause download"
+            aria-label={isArabic ? "إيقاف مؤقت" : "Pause download"}
             title={isArabic ? "إيقاف مؤقت" : "Pause download"}
           >
             <Pause size={12} />
@@ -154,7 +154,7 @@ export default function BackgroundUpdateIndicator({
               alignItems: "center",
               color: "#b45309",
             }}
-            aria-label="Resume download"
+            aria-label={isArabic ? "استئناف" : "Resume download"}
             title={isArabic ? "استئناف" : "Resume download"}
           >
             <Play size={12} />

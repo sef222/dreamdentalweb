@@ -5,16 +5,18 @@ import { toast } from "sonner";
 import { Button, Select, Input } from "@/components/ui";
 import { usePatientXraysList, useSecureImage } from "@/hooks/usePatientXrays";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLanguage } from "@/utils/useLanguage";
 
-const XRAY_TYPES = [
-  { label: "Panoramic", value: "Panoramic" },
-  { label: "Bitewing", value: "Bitewing" },
-  { label: "Periapical", value: "Periapical" },
-  { label: "CBCT", value: "CBCT" },
-  { label: "Other", value: "Other" },
+const BASE_XRAY_TYPES = [
+  { key: "Panoramic", value: "Panoramic" },
+  { key: "Bitewing", value: "Bitewing" },
+  { key: "Periapical", value: "Periapical" },
+  { key: "CBCT", value: "CBCT" },
+  { key: "Other", value: "Other" },
 ];
 
 function SecureXRayImage({ xrayId, altText }) {
+  const { t } = useLanguage();
   const { data: imageUrl, isLoading, isError } = useSecureImage(xrayId);
   const [imgFailed, setImgFailed] = React.useState(false);
 
@@ -29,7 +31,7 @@ function SecureXRayImage({ xrayId, altText }) {
   if (isError || !imageUrl || imgFailed) {
     return (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--danger)", fontSize: 12 }}>
-        Failed to load
+        {t("Failed to load")}
       </div>
     );
   }
@@ -46,8 +48,14 @@ function SecureXRayImage({ xrayId, altText }) {
 }
 
 export default function PatientXRays({ patientId }) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const { data: xrays = [], isLoading } = usePatientXraysList(patientId);
+
+  const xrayTypeOptions = BASE_XRAY_TYPES.map((type) => ({
+    label: t(type.key),
+    value: type.value,
+  }));
 
   const [isUploading, setIsUploading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -65,7 +73,7 @@ export default function PatientXRays({ patientId }) {
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file) {
-      toast.error("Please select a file");
+      toast.error(t("Please select a file"));
       return;
     }
 
@@ -85,14 +93,14 @@ export default function PatientXRays({ patientId }) {
       const data = await res.json();
 
       if (res.ok) {
-        toast.success("X-Ray uploaded successfully");
+        toast.success(t("X-Ray uploaded successfully"));
         queryClient.invalidateQueries(['patient-xrays', patientId]);
         closeModal();
       } else {
-        toast.error(data.error || "Upload failed");
+        toast.error(data.error || t("Upload failed"));
       }
     } catch (err) {
-      toast.error("An error occurred during upload");
+      toast.error(t("An error occurred during upload"));
     } finally {
       setIsUploading(false);
     }
@@ -105,15 +113,15 @@ export default function PatientXRays({ patientId }) {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (res.ok) {
-        toast.success("X-Ray deleted");
+        toast.success(t("X-Ray deleted"));
         queryClient.invalidateQueries(['patient-xrays', patientId]);
         setSelectedXray(null);
       } else {
         const data = await res.json();
-        toast.error(data.error || "Failed to delete X-Ray");
+        toast.error(data.error || t("Failed to delete X-Ray"));
       }
     } catch (err) {
-      toast.error("An error occurred");
+      toast.error(t("An error occurred"));
     }
   };
 
@@ -140,7 +148,7 @@ export default function PatientXRays({ patientId }) {
   if (isLoading) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 250, color: "var(--text-muted)" }}>
-        Loading X-Rays...
+        {t("Loading X-Rays...")}
       </div>
     );
   }
@@ -149,8 +157,8 @@ export default function PatientXRays({ patientId }) {
     <div>
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>X-Rays</h2>
-        <Button onClick={() => setIsModalOpen(true)}>+ Add X-Ray</Button>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>{t("X-Rays")}</h2>
+        <Button onClick={() => setIsModalOpen(true)}>{t("+ Add X-Ray")}</Button>
       </div>
 
       {/* Empty State */}
@@ -161,11 +169,11 @@ export default function PatientXRays({ patientId }) {
           border: "2px dashed var(--border-color)",
         }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}><CustomToothIcon className="h-5 w-5 inline-block" /></div>
-          <h3 style={{ fontSize: 16, fontWeight: 600, margin: "0 0 8px", color: "var(--text-main)" }}>No X-Rays Found</h3>
+          <h3 style={{ fontSize: 16, fontWeight: 600, margin: "0 0 8px", color: "var(--text-main)" }}>{t("No X-Rays Found")}</h3>
           <p style={{ fontSize: 13, color: "var(--text-muted)", textAlign: "center", maxWidth: 340, marginBottom: 20 }}>
-            Upload patient X-Rays to keep a complete digital record of their dental history.
+            {t("Upload patient X-Rays to keep a complete digital record of their dental history.")}
           </p>
-          <Button variant="secondary" onClick={() => setIsModalOpen(true)}>Upload First X-Ray</Button>
+          <Button variant="secondary" onClick={() => setIsModalOpen(true)}>{t("Upload First X-Ray")}</Button>
         </div>
       ) : (
         /* Gallery Grid */
@@ -206,7 +214,7 @@ export default function PatientXRays({ patientId }) {
                 <SecureXRayImage xrayId={xray.id} altText={xray.xray_type} />
               </div>
               <div style={{ padding: "12px 14px", borderTop: "1px solid var(--border-color)" }}>
-                <div style={{ fontWeight: 600, fontSize: 14, color: "var(--text-main)" }}>{xray.xray_type}</div>
+                <div style={{ fontWeight: 600, fontSize: 14, color: "var(--text-main)" }}>{t(xray.xray_type)}</div>
                 <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
                   {new Date(xray.date_taken).toLocaleDateString()}
                 </div>
@@ -221,7 +229,7 @@ export default function PatientXRays({ patientId }) {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (window.confirm("Delete this X-Ray? This cannot be undone.")) {
+                    if (window.confirm(t("Delete this X-Ray? This cannot be undone."))) {
                       handleDelete(xray.id);
                     }
                   }}
@@ -231,7 +239,7 @@ export default function PatientXRays({ patientId }) {
                     border: "1px solid var(--danger)", borderRadius: 6, cursor: "pointer",
                   }}
                 >
-                  Delete
+                  {t("Delete")}
                 </button>
               </div>
             </div>
@@ -260,7 +268,7 @@ export default function PatientXRays({ patientId }) {
               borderBottom: "1px solid var(--border-color)",
               display: "flex", justifyContent: "space-between", alignItems: "center",
             }}>
-              <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>Upload X-Ray</h3>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>{t("Upload X-Ray")}</h3>
               <button onClick={closeModal} style={{ background: "none", border: "none", fontSize: 20, color: "var(--text-muted)", cursor: "pointer" }}>×</button>
             </div>
 
@@ -302,22 +310,22 @@ export default function PatientXRays({ patientId }) {
                 ) : (
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 28, marginBottom: 6 }}><Folder className="h-5 w-5 inline-block" /></div>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-main)" }}>Click or drag file here</div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>Supports JPG, PNG, WEBP</div>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: "var(--text-main)" }}>{t("Click or drag file here")}</div>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>{t("Supports JPG, PNG, WEBP")}</div>
                   </div>
                 )}
               </div>
 
               <Select
-                label="X-Ray Type"
+                label={t("X-Ray Type")}
                 value={xrayType}
                 onChange={(e) => setXrayType(e.target.value)}
                 required
-                options={XRAY_TYPES}
+                options={xrayTypeOptions}
               />
 
               <Input
-                label="Date Taken"
+                label={t("Date Taken")}
                 type="date"
                 value={dateTaken}
                 onChange={(e) => setDateTaken(e.target.value)}
@@ -326,12 +334,12 @@ export default function PatientXRays({ patientId }) {
 
               <div style={{ marginBottom: 16 }}>
                 <label style={{ display: "block", marginBottom: 6, fontSize: 13, fontWeight: 500, color: "var(--text-secondary)" }}>
-                  Notes (Optional)
+                  {t("Notes (Optional)")}
                 </label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Add any relevant notes..."
+                  placeholder={t("Add any relevant notes...")}
                   style={{
                     width: "100%",
                     padding: "8px 12px",
@@ -349,9 +357,9 @@ export default function PatientXRays({ patientId }) {
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, paddingTop: 8 }}>
-                <Button variant="ghost" onClick={closeModal}>Cancel</Button>
+                <Button variant="ghost" onClick={closeModal}>{t("Cancel")}</Button>
                 <Button type="submit" disabled={isUploading || !file}>
-                  {isUploading ? "Uploading..." : "Save X-Ray"}
+                  {isUploading ? t("Uploading...") : t("Save X-Ray")}
                 </Button>
               </div>
             </form>

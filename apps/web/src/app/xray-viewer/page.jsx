@@ -3,12 +3,13 @@ import { CheckCircle2, Zap, Ruler, AlertTriangle } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AppLayout, { getUser, hasPermission } from "@/components/AppLayout";
 import { Button } from "@/components/ui";
+import { useLanguage } from "@/utils/useLanguage";
 
-const sampleTips = [
-  "Use invert for bright-on-dark film review.",
-  "Increase contrast for subtle root and bone detail.",
-  "Set calibration before measuring distances.",
-  "For auto-calibration, draw a line over a known reference object (e.g. a ruler or implant of known size) then enter its real length.",
+const getSampleTips = (t) => [
+  t("Use invert for bright-on-dark film review."),
+  t("Increase contrast for subtle root and bone detail."),
+  t("Set calibration before measuring distances."),
+  t("For auto-calibration, draw a line over a known reference object (e.g. a ruler or implant of known size) then enter its real length."),
 ];
 
 // Estimate physical mm/pixel from screen DPI
@@ -22,6 +23,8 @@ function estimateMmPerPixelFromScreen() {
 }
 
 export default function XrayViewerPage() {
+  const { t } = useLanguage();
+  const sampleTips = useMemo(() => getSampleTips(t), [t]);
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState("");
   const [brightness, setBrightness] = useState(100);
@@ -187,9 +190,9 @@ export default function XrayViewerPage() {
   };
 
   const calibSourceLabel = {
-    manual: "Manual",
-    screen: "Screen DPI estimate",
-    object: "Known-object calibration",
+    manual: t("Manual"),
+    screen: t("Screen DPI estimate"),
+    object: t("Known-object calibration"),
   }[calibSource];
 
   return (
@@ -202,15 +205,15 @@ export default function XrayViewerPage() {
         >
           <div>
             <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>
-              X-ray Viewer
+              {t("X-ray Viewer")}
             </h1>
             <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 3 }}>
-              {fileName || "Load a radiograph to inspect locally"}
+              {fileName || t("Load a radiograph to inspect locally")}
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
-              Open Image
+              {t("Open Image")}
             </Button>
             <input
               ref={fileInputRef}
@@ -220,47 +223,47 @@ export default function XrayViewerPage() {
               style={{ display: "none" }}
             />
             <Button variant="secondary" size="sm" onClick={resetView}>
-              Reset
+              {t("Reset")}
             </Button>
           </div>
         </div>
 
         {!allowed ? (
           <div style={{ padding: 32, color: "var(--danger)", fontSize: 14 }}>
-            You do not have permission to open the X-ray viewer.
+            {t("You do not have permission to open the X-ray viewer.")}
           </div>
         ) : (
           <div className="flex flex-col xl:grid xl:grid-cols-[280px_1fr_280px]" style={{ minHeight: "calc(100vh - 68px)" }}>
             {/* Left Panel — Image Controls */}
             <aside style={sidePanel}>
-              <SectionTitle label="Image" />
-              <Control label="Brightness" value={`${brightness}%`}>
+              <SectionTitle label={t("Image")} />
+              <Control label={t("Brightness")} value={`${brightness}%`}>
                 <input type="range" min="20" max="220" value={brightness}
                   onChange={(e) => setBrightness(Number(e.target.value))} style={range} />
               </Control>
-              <Control label="Contrast" value={`${contrast}%`}>
+              <Control label={t("Contrast")} value={`${contrast}%`}>
                 <input type="range" min="20" max="260" value={contrast}
                   onChange={(e) => setContrast(Number(e.target.value))} style={range} />
               </Control>
-              <Control label="Zoom" value={`${Math.round(zoom * 100)}%`}>
+              <Control label={t("Zoom")} value={`${Math.round(zoom * 100)}%`}>
                 <input type="range" min="0.25" max="4" step="0.05" value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))} style={range} />
               </Control>
-              <Control label="Rotation" value={`${rotation}°`}>
+              <Control label={t("Rotation")} value={`${rotation}°`}>
                 <input type="range" min="-180" max="180" step="1" value={rotation}
                   onChange={(e) => setRotation(Number(e.target.value))} style={range} />
               </Control>
               <label style={checkRow}>
                 <input type="checkbox" checked={grayscale} onChange={(e) => setGrayscale(e.target.checked)} />
-                Grayscale
+                {t("Grayscale")}
               </label>
               <label style={checkRow}>
                 <input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} />
-                Invert
+                {t("Invert")}
               </label>
 
               {/* Calibration Section */}
-              <SectionTitle label="Calibration" />
+              <SectionTitle label={t("Calibration")} />
 
               {/* Current mm/px badge */}
               <div style={{
@@ -273,7 +276,7 @@ export default function XrayViewerPage() {
                 <div>
                   <div style={{ fontSize: 18, fontWeight: 800, color: "var(--text-main)" }}>
                     {mmPerPixel.toFixed(4)}
-                    <span style={{ fontSize: 11, fontWeight: 400, color: "var(--text-muted)", marginLeft: 4 }}>mm/px</span>
+                    <span style={{ fontSize: 11, fontWeight: 400, color: "var(--text-muted)", marginLeft: 4 }}>{t("mm/px")}</span>
                   </div>
                   <div style={{ fontSize: 10, color: "var(--text-muted)", marginTop: 2 }}>
                     {calibSourceLabel}
@@ -286,7 +289,7 @@ export default function XrayViewerPage() {
 
               {/* Method 1: Screen DPI estimate */}
               <button onClick={autoCalibScreen} style={{ ...ghostButton, marginBottom: 8, fontSize: 12 }}>
-                <Zap className="h-5 w-5 inline-block" /> Auto (Screen DPI)
+                <Zap className="h-5 w-5 inline-block" /> {t("Auto (Screen DPI)")}
               </button>
 
               {/* Method 2: Known-object calibration */}
@@ -299,7 +302,7 @@ export default function XrayViewerPage() {
                 }}
                 style={calibMode ? activeButton : { ...ghostButton, fontSize: 12 }}
               >
-                <Ruler className="h-5 w-5 inline-block" /> {calibMode ? "Click 2 points on image…" : "Calibrate via Known Object"}
+                <Ruler className="h-5 w-5 inline-block" /> {calibMode ? t("Click 2 points on image…") : t("Calibrate via Known Object")}
               </button>
 
               {calibMode && (
@@ -308,17 +311,17 @@ export default function XrayViewerPage() {
                   backgroundColor: "var(--bg-app)", border: "1px solid var(--primary)",
                 }}>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 8 }}>
-                    Step 1: Click two points on a reference of known size (e.g. ruler, implant, crown).
+                    {t("Step 1: Click two points on a reference of known size (e.g. ruler, implant, crown).")}
                   </div>
                   <div style={{
                     fontSize: 12, fontWeight: 600, color: "var(--text-main)", marginBottom: 4
                   }}>
-                    Points placed: {calibPoints.length}/2
+                    {t("Points placed:")} {calibPoints.length}/2
                   </div>
                   {calibPoints.length === 2 && (
                     <>
                       <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6 }}>
-                        Step 2: Enter the real-world length of that line:
+                        {t("Step 2: Enter the real-world length of that line:")}
                       </div>
                       <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
                         <input
@@ -328,15 +331,15 @@ export default function XrayViewerPage() {
                           value={calibKnownMm}
                           onChange={(e) => setCalibKnownMm(e.target.value)}
                           style={{ ...numberInput, marginBottom: 0, flex: 1 }}
-                          placeholder="mm"
+                          placeholder={t("mm")}
                         />
-                        <span style={{ fontSize: 12, color: "var(--text-muted)", whiteSpace: "nowrap" }}>mm</span>
+                        <span style={{ fontSize: 12, color: "var(--text-muted)", whiteSpace: "nowrap" }}>{t("mm")}</span>
                       </div>
                       <button
                         onClick={applyCalibration}
                         style={{ ...primaryButton, width: "100%", display: "block", textAlign: "center" }}
                       >
-                        Apply Calibration
+                        {t("Apply Calibration")}
                       </button>
                     </>
                   )}
@@ -345,7 +348,7 @@ export default function XrayViewerPage() {
 
               {calibResult && (
                 <div style={{ ...resultBox, marginTop: 8, fontSize: 13 }}>
-                  <div style={{ fontWeight: 700, color: "var(--success)" }}><CheckCircle2 className="h-5 w-5 inline-block" /> Calibrated!</div>
+                  <div style={{ fontWeight: 700, color: "var(--success)" }}><CheckCircle2 className="h-5 w-5 inline-block" /> {t("Calibrated!")}</div>
                   <div style={{ color: "var(--text-muted)", fontSize: 11, marginTop: 4 }}>
                     {calibResult.px}px → {calibResult.mm}mm = <strong>{calibResult.mmPerPixel} mm/px</strong>
                   </div>
@@ -354,7 +357,7 @@ export default function XrayViewerPage() {
 
               {/* Manual override */}
               <div style={{ marginTop: 12 }}>
-                <label style={{ ...smallLabel, marginBottom: 4 }}>Manual override (mm/px)</label>
+                <label style={{ ...smallLabel, marginBottom: 4 }}>{t("Manual override (mm/px)")}</label>
                 <input
                   type="number"
                   min="0.001"
@@ -372,6 +375,7 @@ export default function XrayViewerPage() {
 
             {/* Main Canvas */}
             <main
+              dir="ltr"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={() => setDragStart(null)}
@@ -385,6 +389,7 @@ export default function XrayViewerPage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
+                direction: "ltr",
               }}
               className="flex-1 min-h-[50vh] xl:min-h-0"
             >
@@ -436,18 +441,18 @@ export default function XrayViewerPage() {
                 <div style={{ textAlign: "center", color: "var(--border-color)" }}>
                   <div style={{ fontSize: 46, marginBottom: 12 }}>▣</div>
                   <div style={{ fontWeight: 700, fontSize: 18, color: "var(--text-muted)" }}>
-                    Open an X-ray image
+                    {t("Open an X-ray image")}
                   </div>
                   <div style={{ fontSize: 13, marginTop: 6, color: "var(--text-light)" }}>
-                    PNG, JPG, and browser-supported image formats work here.
+                    {t("PNG, JPG, and browser-supported image formats work here.")}
                   </div>
                 </div>
               )}
             </main>
 
             {/* Right Panel — Measure & Notes */}
-            <aside style={{ ...sidePanel, borderRight: "none", borderLeft: "1px solid var(--border-color)" }}>
-              <SectionTitle label="Measure Distance" />
+            <aside style={{ ...sidePanel, borderInlineEnd: "none", borderInlineStart: "1px solid var(--border-color)" }}>
+              <SectionTitle label={t("Measure Distance")} />
               <button
                 onClick={() => {
                   setMeasureMode((v) => !v);
@@ -458,7 +463,7 @@ export default function XrayViewerPage() {
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <Ruler className="h-4 w-4" />
-                  {measureMode ? "Measuring…" : "Measure Distance"}
+                  {measureMode ? t("Measuring…") : t("Measure Distance")}
                 </span>
               </button>
               {measurement && (
@@ -470,14 +475,14 @@ export default function XrayViewerPage() {
                     {measurement.px.toFixed(0)} px × {mmPerPixel.toFixed(4)} mm/px
                   </div>
                   <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
-                    Calibration: {calibSourceLabel}
+                    {t("Calibration:")} {calibSourceLabel}
                   </div>
                 </div>
               )}
 
-              <SectionTitle label="Review Notes" />
+              <SectionTitle label={t("Review Notes")} />
               <textarea
-                placeholder="Clinical notes..."
+                placeholder={t("Clinical notes...")}
                 style={{
                   ...numberInput,
                   height: 140,
@@ -486,7 +491,7 @@ export default function XrayViewerPage() {
                   backgroundColor: "var(--bg-app)",
                 }}
               />
-              <SectionTitle label="Tips" />
+              <SectionTitle label={t("Tips")} />
               {sampleTips.map((tip) => (
                 <div key={tip} style={tipRow}>
                   {tip}
@@ -550,7 +555,7 @@ function Control({ label, value, children }) {
 
 const sidePanel = {
   backgroundColor: "var(--bg-card)",
-  borderRight: "1px solid var(--border-color)",
+  borderInlineEnd: "1px solid var(--border-color)",
   padding: 18,
   overflowY: "auto",
 };

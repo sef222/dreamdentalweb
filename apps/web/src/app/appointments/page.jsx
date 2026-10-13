@@ -156,7 +156,7 @@ function StatusPickerPill({ currentStatus, onSelectStatus, compact = false }) {
             ...(placement === "up"
               ? { bottom: "100%", marginBottom: 6 }
               : { top: "100%", marginTop: 6 }),
-            right: 0,
+            insetInlineEnd: 0,
             zIndex: 99999,
             backgroundColor: "var(--bg-card)",
             border: "1px solid var(--border-color)",
@@ -910,7 +910,7 @@ export default function AppointmentsPage() {
                 textDecoration: "underline",
               }}
             >
-              ← {t("Back to Treatment Plan")}
+              {isRTL ? "→" : "←"} {t("Back to Treatment Plan")}
             </button>
           </div>
         )}

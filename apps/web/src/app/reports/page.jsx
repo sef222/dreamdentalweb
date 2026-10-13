@@ -37,7 +37,7 @@ export default function ReportsPage() {
   });
   const [end, setEnd] = useState(() => todayDate || "2026-08-17");
   const money = useCurrency();
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
 
   useEffect(() => {
     if (tabParam && tabParam !== tab) {
@@ -258,37 +258,37 @@ export default function ReportsPage() {
               }}
             >
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 24 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Total Revenue</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("Total Revenue")}</div>
                 <div style={{ fontSize: 32, fontWeight: 700, color: "var(--success)" }}>{money.format(summaryData.totalRevenue)}</div>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>From paid invoices & patient lab fees</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("From paid invoices & patient lab fees")}</div>
               </div>
 
               <div style={{ border: "1px solid rgba(16, 185, 129, 0.3)", borderRadius: 12, padding: 24, backgroundColor: "rgba(16, 185, 129, 0.04)" }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#10B981", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em", display: "flex", alignItems: "center", gap: 6 }}>
-                  <TestTube className="h-4 w-4" /> Lab Patient Fees (+)
+                  <TestTube className="h-4 w-4" /> {t("Lab Patient Fees (+)")}
                 </div>
                 <div style={{ fontSize: 32, fontWeight: 700, color: "#10B981" }}>{money.format(summaryData.labPatientFees || 0)}</div>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>Income billed from lab restorations</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Income billed from lab restorations")}</div>
               </div>
 
               <div style={{ border: "1px solid var(--danger-border)", borderRadius: 12, padding: 24, backgroundColor: "rgba(239, 68, 68, 0.04)" }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--danger)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em", display: "flex", alignItems: "center", gap: 6 }}>
-                  <TestTube className="h-4 w-4" /> Lab Vendor Costs (-)
+                  <TestTube className="h-4 w-4" /> {t("Lab Vendor Costs (-)")}
                 </div>
                 <div style={{ fontSize: 32, fontWeight: 700, color: "var(--danger)" }}>{money.format(summaryData.labCosts || 0)}</div>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>Direct expenses paid to dental labs</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Direct expenses paid to dental labs")}</div>
               </div>
               
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 24 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Payroll & Expenses</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("Payroll & Expenses")}</div>
                 <div style={{ fontSize: 32, fontWeight: 700, color: "var(--danger)" }}>{money.format((summaryData.totalPayroll || 0) + (summaryData.totalExpenses || 0))}</div>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>Approved payrolls & overheads</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Approved payrolls & overheads")}</div>
               </div>
 
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--primary)", borderRadius: 12, padding: 24 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--primary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>Net Profit</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--primary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("Net Profit")}</div>
                 <div style={{ fontSize: 32, fontWeight: 700, color: "var(--primary)" }}>{money.format(summaryData.netProfit)}</div>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>Total Revenue - Payroll - Expenses - Lab Costs</div>
+                <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Total Revenue - Payroll - Expenses - Lab Costs")}</div>
               </div>
             </div>
 
@@ -307,9 +307,9 @@ export default function ReportsPage() {
               }}
             >
               <div>
-                <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--text-main)", margin: 0 }}>Detailed Financial Reports</h3>
+                <h3 style={{ fontSize: 16, fontWeight: 600, color: "var(--text-main)", margin: 0 }}>{t("Detailed Financial Reports")}</h3>
                 <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>
-                  Analyze daily revenue streams, payment methods, and staff commissions.
+                  {t("Analyze daily revenue streams, payment methods, and staff commissions.")}
                 </p>
               </div>
               <div style={{ display: "flex", gap: 12 }}>
@@ -326,7 +326,7 @@ export default function ReportsPage() {
                     cursor: "pointer",
                   }}
                 >
-                  Manage Payroll →
+                  {t("Manage Payroll")} {isRTL ? "←" : "→"}
                 </button>
               </div>
             </div>
@@ -344,30 +344,30 @@ export default function ReportsPage() {
               }}
             >
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6, textTransform: "uppercase" }}>Base Salaries</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6, textTransform: "uppercase" }}>{t("Base Salaries")}</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: "var(--text-main)" }}>
-                  {fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.base_salary) || 0), 0))}
+                  <bdi>{fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.base_salary) || 0), 0))}</bdi>
                 </div>
               </div>
 
               <div style={{ border: "1px solid rgba(139, 92, 246, 0.3)", borderRadius: 12, padding: 20, backgroundColor: "rgba(139, 92, 246, 0.04)" }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "#8B5CF6", marginBottom: 6, textTransform: "uppercase" }}>Doctor Commissions</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "#8B5CF6", marginBottom: 6, textTransform: "uppercase" }}>{t("Doctor Commissions")}</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: "#8B5CF6" }}>
-                  {fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.commissions) || 0), 0))}
+                  <bdi>{fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.commissions) || 0), 0))}</bdi>
                 </div>
               </div>
 
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 20 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--danger)", marginBottom: 6, textTransform: "uppercase" }}>Late Deductions</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--danger)", marginBottom: 6, textTransform: "uppercase" }}>{t("Late Deductions")}</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: "var(--danger)" }}>
-                  {fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.late_deductions) || 0), 0))}
+                  <bdi>{fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.late_deductions) || 0), 0))}</bdi>
                 </div>
               </div>
 
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--primary)", borderRadius: 12, padding: 20 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)", marginBottom: 6, textTransform: "uppercase" }}>Total Net Payout</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)", marginBottom: 6, textTransform: "uppercase" }}>{t("Total Net Payout")}</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: "var(--primary)" }}>
-                  {fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.net_payout) || 0), 0))}
+                  <bdi>{fmt((data.payrolls || []).reduce((sum, p) => sum + (parseFloat(p.net_payout) || 0), 0))}</bdi>
                 </div>
               </div>
             </div>
@@ -389,7 +389,7 @@ export default function ReportsPage() {
                     cursor: "pointer",
                   }}
                 >
-                  Manage Payroll & Payouts →
+                  {t("Manage Payroll & Payouts")} {isRTL ? "←" : "→"}
                 </button>
               </div>
 
@@ -397,29 +397,29 @@ export default function ReportsPage() {
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
                     <tr style={{ backgroundColor: "var(--bg-app)", textAlign: "start", borderBottom: "1px solid var(--border-color)" }}>
-                      <th style={{ padding: "10px 16px" }}>Employee</th>
-                      <th style={{ padding: "10px 16px" }}>Role</th>
-                      <th style={{ padding: "10px 16px" }}>Base Salary</th>
-                      <th style={{ padding: "10px 16px" }}>Commissions</th>
-                      <th style={{ padding: "10px 16px" }}>Deductions</th>
-                      <th style={{ padding: "10px 16px" }}>Net Payout</th>
-                      <th style={{ padding: "10px 16px" }}>Status</th>
+                      <th style={{ padding: "10px 16px", textAlign: "start" }}>{t("Employee")}</th>
+                      <th style={{ padding: "10px 16px", textAlign: "start" }}>{t("Role")}</th>
+                      <th style={{ padding: "10px 16px", textAlign: "end" }}>{t("Base Salary")}</th>
+                      <th style={{ padding: "10px 16px", textAlign: "end" }}>{t("Commissions")}</th>
+                      <th style={{ padding: "10px 16px", textAlign: "end" }}>{t("Deductions")}</th>
+                      <th style={{ padding: "10px 16px", textAlign: "end" }}>{t("Net Payout")}</th>
+                      <th style={{ padding: "10px 16px", textAlign: "start" }}>{t("Status")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(data.payrolls || []).map((p, idx) => (
                       <tr key={idx} style={{ borderBottom: "1px solid var(--bg-subtle)" }}>
-                        <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-main)" }}>
+                        <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--text-main)", textAlign: "start" }}>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                             <CircleUser className="h-4 w-4 text-muted-foreground" /> {p.employee_name}
                           </span>
                         </td>
-                        <td style={{ padding: "12px 16px", color: "var(--text-secondary)" }}>{p.role_name || "Staff"}</td>
-                        <td style={{ padding: "12px 16px" }}>{fmt(p.base_salary || 0)}</td>
-                        <td style={{ padding: "12px 16px", color: "#8B5CF6", fontWeight: 600 }}>{fmt(p.commissions || 0)}</td>
-                        <td style={{ padding: "12px 16px", color: "var(--danger)" }}>-{fmt(p.late_deductions || 0)}</td>
-                        <td style={{ padding: "12px 16px", fontWeight: 700, color: "var(--text-main)" }}>{fmt(p.net_payout || 0)}</td>
-                        <td style={{ padding: "12px 16px" }}>
+                        <td style={{ padding: "12px 16px", color: "var(--text-secondary)", textAlign: "start" }}>{p.role_name || t("Staff")}</td>
+                        <td style={{ padding: "12px 16px", textAlign: "end" }}><bdi>{fmt(p.base_salary || 0)}</bdi></td>
+                        <td style={{ padding: "12px 16px", color: "#8B5CF6", fontWeight: 600, textAlign: "end" }}><bdi>{fmt(p.commissions || 0)}</bdi></td>
+                        <td style={{ padding: "12px 16px", color: "var(--danger)", textAlign: "end" }}><bdi>-{fmt(p.late_deductions || 0)}</bdi></td>
+                        <td style={{ padding: "12px 16px", fontWeight: 700, color: "var(--text-main)", textAlign: "end" }}><bdi>{fmt(p.net_payout || 0)}</bdi></td>
+                        <td style={{ padding: "12px 16px", textAlign: "start" }}>
                           <span style={{
                             fontSize: 11,
                             fontWeight: 700,
@@ -507,23 +507,25 @@ export default function ReportsPage() {
                     marginTop: 0,
                   }}
                 >
-                  Daily Appointments
+                  {t("Daily Appointments")}
                 </h3>
                 <div style={{ height: 240, width: "100%" }}>
-                  <Suspense fallback={<div>Loading chart...</div>}>
+                  <Suspense fallback={<div>{t("Loading chart...")}</div>}>
                     <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.by_day}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-subtle)" />
                       <XAxis
                         dataKey="date"
+                        reversed={isRTL}
                         tick={{ fontSize: 11, fill: "var(--text-muted)" }}
                         tickFormatter={(v) => v?.slice(5)}
                       />
                       <YAxis
+                        orientation={isRTL ? "right" : "left"}
                         tick={{ fontSize: 11, fill: "var(--text-muted)" }}
                         allowDecimals={false}
                       />
-                      <Tooltip />
+                      <Tooltip contentStyle={{ textAlign: isRTL ? "right" : "left", direction: isRTL ? "rtl" : "ltr" }} />
                       <Line
                         type="monotone"
                         dataKey="count"
@@ -731,24 +733,24 @@ export default function ReportsPage() {
                     }}
                   >
                     {[
-                      "Item",
-                      "Category",
-                      "Cabinet",
-                      "Quantity",
-                      "Min Stock",
-                      "Status",
+                      { key: "Item", align: "start" },
+                      { key: "Category", align: "start" },
+                      { key: "Cabinet", align: "start" },
+                      { key: "Quantity", align: "end" },
+                      { key: "Min Stock", align: "end" },
+                      { key: "Status", align: "start" },
                     ].map((h) => (
                       <th
-                        key={h}
+                        key={h.key}
                         style={{
                           padding: "10px 16px",
-                          textAlign: "start",
+                          textAlign: h.align,
                           fontSize: 12,
                           fontWeight: 600,
                           color: "var(--text-secondary)",
                         }}
                       >
-                        {h}
+                        {h.key}
                       </th>
                     ))}
                   </tr>
@@ -769,6 +771,7 @@ export default function ReportsPage() {
                           padding: "10px 16px",
                           fontWeight: 600,
                           color: "var(--text-main)",
+                          textAlign: "start",
                         }}
                       >
                         {item.name}
@@ -778,11 +781,12 @@ export default function ReportsPage() {
                           padding: "10px 16px",
                           color: "var(--text-secondary)",
                           fontSize: 13,
+                          textAlign: "start",
                         }}
                       >
                         {item.category_name || "—"}
                       </td>
-                      <td style={{ padding: "10px 16px" }}>
+                      <td style={{ padding: "10px 16px", textAlign: "start" }}>
                         {item.cabinet_label && (
                           <span
                             style={{
@@ -794,7 +798,7 @@ export default function ReportsPage() {
                               fontFamily: "monospace",
                             }}
                           >
-                            {item.cabinet_label}
+                            <bdi dir="ltr">{item.cabinet_label}</bdi>
                           </span>
                         )}
                       </td>
@@ -803,20 +807,22 @@ export default function ReportsPage() {
                           padding: "10px 16px",
                           fontWeight: 700,
                           color: item.is_low_stock ? "var(--danger)" : "var(--text-main)",
+                          textAlign: "end",
                         }}
                       >
-                        {item.quantity} {item.unit}
+                        <bdi>{item.quantity} {item.unit}</bdi>
                       </td>
                       <td
                         style={{
                           padding: "10px 16px",
                           color: "var(--text-secondary)",
                           fontSize: 13,
+                          textAlign: "end",
                         }}
                       >
-                        {item.min_quantity} {item.unit}
+                        <bdi>{item.min_quantity} {item.unit}</bdi>
                       </td>
-                      <td style={{ padding: "10px 16px" }}>
+                      <td style={{ padding: "10px 16px", textAlign: "start" }}>
                         {item.is_low_stock ? (
                           <span
                             style={{

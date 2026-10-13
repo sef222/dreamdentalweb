@@ -9,6 +9,7 @@ import { ToothMap } from "@/components/ToothMap";
 import { createMedicalDeclarationPrinter } from "@/components/MedicalDeclarationPrint";
 import PatientXRays from "./PatientXRays";
 import { Phone, CheckCircle2, XCircle, Sparkles, TestTube, Folder, Droplet } from "lucide-react";
+import { useLanguage } from "@/utils/useLanguage";
 
 const TABS = ["overview", "appointments", "dental_chart", "notes", "xrays"];
 const STATUS_COLORS = {
@@ -23,6 +24,7 @@ const STATUS_COLORS = {
 export default function PatientPage({ params }) {
   const navigate = useNavigate();
   const { id } = params;
+  const { t } = useLanguage();
   const { formatDate, formatTime, formatDateTime } = useTime();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -289,10 +291,10 @@ export default function PatientPage({ params }) {
             </div>
             
             <div className="hide-below-598 grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/appointments?patient_id=${id}&new=true`)}>+ Appointment</Button>
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/treatment-plans?patient_id=${id}&new=true`)}>+ Treatment Plan</Button>
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/labs?patient_id=${id}&new=true`)}>+ Lab Order</Button>
-              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/financial?patient_id=${id}&new=true`)}>+ Invoice</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/appointments?patient_id=${id}&new=true`)}>{t("+ Appointment")}</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/treatment-plans?patient_id=${id}&new=true`)}>{t("+ Treatment Plan")}</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/labs?patient_id=${id}&new=true`)}>{t("+ Lab Order")}</Button>
+              <Button variant="secondary" style={{ padding: "8px 6px", fontSize: "12px", whiteSpace: "nowrap" }} onClick={() => navigate(`/financial?patient_id=${id}&new=true`)}>{t("+ Invoice")}</Button>
             </div>
           </div>
 
@@ -307,22 +309,22 @@ export default function PatientPage({ params }) {
               flexDirection: "column",
               gap: 8,
             }}>
-              <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-secondary)", marginBottom: 2 }}>Financial Summary</div>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-secondary)", marginBottom: 2 }}>{t("Financial Summary")}</div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                <span style={{ color: "var(--text-secondary)" }}>Total Billed</span>
+                <span style={{ color: "var(--text-secondary)" }}>{t("Total Billed")}</span>
                 <span style={{ fontWeight: 600, color: "var(--text-main)" }}>{parseFloat(patient.total_billed || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                <span style={{ color: "var(--text-secondary)" }}>Total Paid</span>
+                <span style={{ color: "var(--text-secondary)" }}>{t("Total Paid")}</span>
                 <span style={{ fontWeight: 600, color: "var(--success)" }}>{parseFloat(patient.total_paid || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
               <div style={{ height: 1, backgroundColor: "var(--border-color)", margin: "2px 0" }} />
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-                <span style={{ fontWeight: 600, color: "var(--text-main)" }}>Outstanding</span>
+                <span style={{ fontWeight: 600, color: "var(--text-main)" }}>{t("Outstanding")}</span>
                 <span style={{ fontWeight: 700, color: parseFloat(patient.total_outstanding || 0) > 0 ? "var(--danger)" : "var(--success)" }}>
                   {parseFloat(patient.total_outstanding || 0) > 0
                     ? parseFloat(patient.total_outstanding).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                    : <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><CheckCircle2 className="h-3.5 w-3.5" /> Settled</span>}
+                    : <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("Settled")}</span>}
                 </span>
               </div>
             </div>
@@ -330,14 +332,14 @@ export default function PatientPage({ params }) {
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
               {editing ? (
                 <>
-                  <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
-                  <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? "Saving..." : "Save Changes"}</Button>
+                  <Button variant="ghost" onClick={() => setEditing(false)}>{t("Cancel")}</Button>
+                  <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? t("Saving...") : t("Save Changes")}</Button>
                 </>
               ) : (
                 <>
-                  <Button variant="secondary" onClick={() => setEditing(true)}>Edit Profile</Button>
+                  <Button variant="secondary" onClick={() => setEditing(true)}>{t("Edit Profile")}</Button>
                   <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-                    {deleting ? "Deleting..." : "Delete Patient"}
+                    {deleting ? t("Deleting...") : t("Delete Patient")}
                   </Button>
                 </>
               )}
@@ -365,18 +367,18 @@ export default function PatientPage({ params }) {
               overflowX: "auto"
             }}
           >
-            {TABS.map((t) => (
+            {TABS.map((tabKey) => (
               <button
-                key={t}
-                onClick={() => setTab(t)}
+                key={tabKey}
+                onClick={() => setTab(tabKey)}
                 style={{
                   padding: "12px 4px",
                   border: "none",
-                  borderBottom: tab === t ? "2px solid var(--primary)" : "2px solid transparent",
+                  borderBottom: tab === tabKey ? "2px solid var(--primary)" : "2px solid transparent",
                   backgroundColor: "transparent",
-                  color: tab === t ? "var(--text-main)" : "var(--text-muted)",
+                  color: tab === tabKey ? "var(--text-main)" : "var(--text-muted)",
                   fontSize: 14,
-                  fontWeight: tab === t ? 600 : 500,
+                  fontWeight: tab === tabKey ? 600 : 500,
                   cursor: "pointer",
                   marginBottom: -1,
                   fontFamily: "Inter, sans-serif",
@@ -384,10 +386,10 @@ export default function PatientPage({ params }) {
                   whiteSpace: "nowrap",
                   transition: "all 0.2s"
                 }}
-                onMouseEnter={e => e.currentTarget.style.color = tab === t ? "var(--text-main)" : "var(--text-secondary)"}
-                onMouseLeave={e => e.currentTarget.style.color = tab === t ? "var(--text-main)" : "var(--text-muted)"}
+                onMouseEnter={e => e.currentTarget.style.color = tab === tabKey ? "var(--text-main)" : "var(--text-secondary)"}
+                onMouseLeave={e => e.currentTarget.style.color = tab === tabKey ? "var(--text-main)" : "var(--text-muted)"}
               >
-                {t.replace("_", " ")}
+                {t(tabKey.replace("_", " "))}
               </button>
             ))}
           </div>
@@ -402,13 +404,13 @@ export default function PatientPage({ params }) {
           {tab === "notes" && (
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-                <h2 style={{ fontSize: 20, margin: 0 }}>Patient Notes</h2>
+                <h2 style={{ fontSize: 20, margin: 0 }}>{t("Patient Notes")}</h2>
                 <div style={{ display: "flex", gap: 12 }}>
                   {!editing ? (
-                    <Button variant="secondary" onClick={() => setEditing(true)}>Edit Notes</Button>
+                    <Button variant="secondary" onClick={() => setEditing(true)}>{t("Edit Notes")}</Button>
                   ) : (
                     <Button variant="primary" onClick={handleSave} disabled={saving}>
-                      {saving ? "Saving..." : "Save Notes"}
+                      {saving ? t("Saving...") : t("Save Notes")}
                     </Button>
                   )}
                   <Button variant="outline" onClick={() => createMedicalDeclarationPrinter({
@@ -418,7 +420,7 @@ export default function PatientPage({ params }) {
                     notes: editing ? form.notes : patient?.notes,
                     clinicName: clinicName,
                   })()}>
-                    Print Medical Declaration
+                    {t("Print Medical Declaration")}
                   </Button>
                 </div>
               </div>
@@ -427,7 +429,7 @@ export default function PatientPage({ params }) {
                   <textarea
                     value={form.notes || ""}
                     onChange={(e) => setForm(p => ({ ...p, notes: e.target.value }))}
-                    placeholder="Enter patient notes here..."
+                    placeholder={t("Enter patient notes here...")}
                     style={{
                       width: "100%",
                       minHeight: "200px",
@@ -442,7 +444,7 @@ export default function PatientPage({ params }) {
                   />
                 ) : (
                   <div style={{ whiteSpace: "pre-wrap", color: "var(--text-main)", minHeight: "100px" }}>
-                    {patient.notes || <span style={{ color: "var(--text-muted)" }}>No notes added yet.</span>}
+                    {patient.notes || <span style={{ color: "var(--text-muted)" }}>{t("No notes added yet.")}</span>}
                   </div>
                 )}
               </Card>
@@ -453,8 +455,8 @@ export default function PatientPage({ params }) {
           {tab === "dental_chart" && (
             <div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-                <h2 style={{ fontSize: 20, margin: 0 }}>Dental Chart</h2>
-                <Button onClick={() => navigate(`/dental-chart?patient_id=${id}`)}>Open Full Charting Tool</Button>
+                <h2 style={{ fontSize: 20, margin: 0 }}>{t("Dental Chart")}</h2>
+                <Button onClick={() => navigate(`/dental-chart?patient_id=${id}`)}>{t("Open Full Charting Tool")}</Button>
               </div>
               <Card style={{ padding: 32, textAlign: "center" }}>
                 <div style={{ marginBottom: 16 }}>
@@ -471,7 +473,7 @@ export default function PatientPage({ params }) {
                       color: "var(--text-main)",
                     }}
                   >
-                    {isPrimary ? "Switch to Permanent Teeth" : "Switch to Primary Teeth"}
+                    {isPrimary ? t("Switch to Permanent Teeth") : t("Switch to Primary Teeth")}
                   </button>
                 </div>
                 <ToothMap
@@ -482,7 +484,7 @@ export default function PatientPage({ params }) {
                   showToggle={false}
                 />
               </Card>
-              <h3 style={{ marginTop: 24, fontSize: 16 }}>History</h3>
+              <h3 style={{ marginTop: 24, fontSize: 16 }}>{t("History")}</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {(() => {
                   const displayEntries = (chart_entries || [])
@@ -495,7 +497,7 @@ export default function PatientPage({ params }) {
                   if (displayEntries.length === 0) {
                     return (
                       <div style={{ color: "var(--text-secondary)", textAlign: "center", padding: 24 }}>
-                        No {isPrimary ? "primary" : "permanent"} teeth entries yet.
+                        {isPrimary ? t("No primary teeth entries yet.") : t("No permanent teeth entries yet.")}
                       </div>
                     );
                   }
@@ -547,7 +549,7 @@ export default function PatientPage({ params }) {
                       marginTop: 0,
                     }}
                   >
-                    Personal Information
+                    {t("Personal Information")}
                   </h3>
                   {editing ? (
                     <div
@@ -565,7 +567,7 @@ export default function PatientPage({ params }) {
                         ["national_id", "National ID", "text"],
                         ["email", "Email", "email"],
                         ["occupation", "Occupation", "text"],
-                      ].map(([k, l, t]) => (
+                      ].map(([k, l, tType]) => (
                         <div key={k}>
                           <label
                             style={{
@@ -576,10 +578,10 @@ export default function PatientPage({ params }) {
                               marginBottom: 4,
                             }}
                           >
-                            {l}
+                            {t(l)}
                           </label>
                           <input
-                            type={t}
+                            type={tType}
                             value={form[k] || ""}
                             onChange={(e) =>
                               setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -598,7 +600,7 @@ export default function PatientPage({ params }) {
                             marginBottom: 4,
                           }}
                         >
-                          Gender
+                          {t("Gender")}
                         </label>
                         <select
                           value={form.gender || ""}
@@ -607,9 +609,9 @@ export default function PatientPage({ params }) {
                           }
                           style={inp}
                         >
-                          <option value="">Select</option>
-                          <option value="male">Male</option>
-                          <option value="female">Female</option>
+                          <option value="">{t("Select")}</option>
+                          <option value="male">{t("Male")}</option>
+                          <option value="female">{t("Female")}</option>
                         </select>
                       </div>
                       <div>
@@ -622,7 +624,7 @@ export default function PatientPage({ params }) {
                             marginBottom: 4,
                           }}
                         >
-                          Blood Type
+                          {t("Blood Type")}
                         </label>
                         <select
                           value={form.blood_type || ""}
@@ -634,7 +636,7 @@ export default function PatientPage({ params }) {
                           }
                           style={inp}
                         >
-                          <option value="">Unknown</option>
+                          <option value="">{t("Unknown")}</option>
                           {[
                             "A+",
                             "A-",
@@ -661,7 +663,7 @@ export default function PatientPage({ params }) {
                             marginBottom: 4,
                           }}
                         >
-                          Notes
+                          {t("Notes")}
                         </label>
                         <textarea
                           value={form.notes || ""}
@@ -707,7 +709,7 @@ export default function PatientPage({ params }) {
                               marginBottom: 2,
                             }}
                           >
-                            {l}
+                            {t(l)}
                           </div>
                           <div
                             style={{
@@ -730,7 +732,7 @@ export default function PatientPage({ params }) {
                               marginBottom: 2,
                             }}
                           >
-                            Notes
+                            {t("Notes")}
                           </div>
                           <div style={{ fontSize: 14, color: "var(--text-secondary)" }}>
                             {patient.notes}
@@ -762,7 +764,7 @@ export default function PatientPage({ params }) {
                       alignItems: "center"
                     }}
                   >
-                    Household & Family
+                    {t("Household & Family")}
                     {!family && (
                       <Button variant="secondary" size="small" onClick={async () => {
                         const token = sessionStorage.getItem("dental_token");
@@ -773,7 +775,7 @@ export default function PatientPage({ params }) {
                         });
                         if (res.ok) load();
                       }}>
-                        + Create Family Group
+                        {t("+ Create Family Group")}
                       </Button>
                     )}
                   </h3>
@@ -781,7 +783,7 @@ export default function PatientPage({ params }) {
                   {family ? (
                     <div>
                       <div style={{ marginBottom: 12, fontSize: 13, color: "var(--text-secondary)" }}>
-                        Group: <strong>{family.name}</strong>
+                        {t("Group:")} <strong>{family.name}</strong>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                         {familyMembers?.map(m => (
@@ -790,29 +792,29 @@ export default function PatientPage({ params }) {
                               <a href={`/patients/${m.id}`} style={{ fontSize: 14, fontWeight: 500, color: "inherit", textDecoration: "none" }} className="hover-text-primary">
                                 {m.first_name} {m.last_name}
                               </a>
-                              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{m.phone || "No phone"}</div>
+                              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{m.phone || t("No phone")}</div>
                             </div>
-                            <Badge>Member</Badge>
+                            <Badge>{t("Member")}</Badge>
                           </div>
                         ))}
-                        {familyMembers?.length === 0 && <div style={{ fontSize: 13, color: "var(--text-muted)" }}>You are the only member in this family group.</div>}
+                        {familyMembers?.length === 0 && <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("You are the only member in this family group.")}</div>}
                       </div>
                     </div>
                   ) : (
-                    <div style={{ fontSize: 13, color: "var(--text-muted)" }}>This patient is not linked to any family group.</div>
+                    <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{t("This patient is not linked to any family group.")}</div>
                   )}
 
                   {family && (
                     <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px dashed var(--border-color)" }}>
                       {!showFamilyAdd ? (
                         <Button variant="secondary" size="small" onClick={() => setShowFamilyAdd(true)}>
-                          + Add Member Manually
+                          {t("+ Add Member Manually")}
                         </Button>
                       ) : (
                         <div>
                           <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                             <Input 
-                              placeholder="Search patient by name or phone..." 
+                              placeholder={t("Search patient by name or phone...")} 
                               value={familySearchText}
                               onChange={async (e) => {
                                 const v = e.target.value;
@@ -829,7 +831,7 @@ export default function PatientPage({ params }) {
                                 }
                               }}
                             />
-                            <Button variant="ghost" onClick={() => { setShowFamilyAdd(false); setFamilySearchResults([]); setFamilySearchText(""); }}>Cancel</Button>
+                            <Button variant="ghost" onClick={() => { setShowFamilyAdd(false); setFamilySearchResults([]); setFamilySearchText(""); }}>{t("Cancel")}</Button>
                           </div>
                           {familySearchResults.length > 0 && (
                             <div style={{ border: "1px solid var(--border-color)", borderRadius: 8, maxHeight: 150, overflowY: "auto", backgroundColor: "var(--bg-surface)" }}>
@@ -852,7 +854,7 @@ export default function PatientPage({ params }) {
                                       setFamilySearchResults([]);
                                       load();
                                     }
-                                  }}>Add</Button>
+                                  }}>{t("Add")}</Button>
                                 </div>
                               ))}
                             </div>
@@ -865,8 +867,8 @@ export default function PatientPage({ params }) {
                   {/* Smart Suggestions */}
                   {familySuggestions?.length > 0 && !family && (
                     <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px dashed var(--border-color)" }}>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.05em" }}><Sparkles className="h-5 w-5 inline-block" /> Smart Suggestions</div>
-                      <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 12 }}>We found patients with the same primary phone number. Are they related?</div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.05em" }}><Sparkles className="h-5 w-5 inline-block" /> {t("Smart Suggestions")}</div>
+                      <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 12 }}>{t("We found patients with the same primary phone number. Are they related?")}</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                         {familySuggestions.map(s => (
                           <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", backgroundColor: "var(--primary-bg)", borderRadius: "var(--radius-sm)", border: "1px solid var(--primary-border)" }}>
@@ -882,7 +884,7 @@ export default function PatientPage({ params }) {
                                 body: JSON.stringify({ name: `${patient.last_name} Family`, primary_contact_id: patient.id, member_ids: [s.id] })
                               });
                               if (res.ok) load();
-                            }}>Link to Family</Button>
+                            }}>{t("Link to Family")}</Button>
                           </div>
                         ))}
                       </div>
@@ -890,7 +892,7 @@ export default function PatientPage({ params }) {
                   )}
                   {familySuggestions?.length > 0 && family && (
                     <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px dashed var(--border-color)" }}>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.05em" }}><Sparkles className="h-5 w-5 inline-block" /> Smart Suggestions</div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.05em" }}><Sparkles className="h-5 w-5 inline-block" /> {t("Smart Suggestions")}</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                         {familySuggestions.map(s => (
                           <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", backgroundColor: "var(--primary-bg)", borderRadius: "var(--radius-sm)", border: "1px solid var(--primary-border)" }}>
@@ -906,7 +908,7 @@ export default function PatientPage({ params }) {
                                 body: JSON.stringify({ family_id: family.id, patient_id: s.id })
                               });
                               if (res.ok) load();
-                            }}>Add to Group</Button>
+                            }}>{t("Add to Group")}</Button>
                           </div>
                         ))}
                       </div>
@@ -976,9 +978,9 @@ export default function PatientPage({ params }) {
                             }
                             style={inp}
                           >
-                            <option>Mobile</option>
-                            <option>Home</option>
-                            <option>Work</option>
+                            <option value="Mobile">{t("Mobile")}</option>
+                            <option value="Home">{t("Home")}</option>
+                            <option value="Work">{t("Work")}</option>
                           </select>
                           {form.phones.length > 1 && (
                             <button
@@ -1483,7 +1485,7 @@ export default function PatientPage({ params }) {
                     }
                     rows={4}
                     style={{ ...inp, resize: "vertical", width: "100%" }}
-                    placeholder="Additional medical notes..."
+                    placeholder={t("Additional medical notes...")}
                   />
                 </div>
               )}

@@ -38,7 +38,7 @@ const MetricCard = React.memo(function MetricCard({ label, value, sub, icon, col
           {label}
         </div>
         <div style={{ fontSize: 26, fontWeight: 800, color: "var(--text-main)", letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {value}
+          <bdi>{value}</bdi>
         </div>
         {sub && (
           <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 5, display: "flex", alignItems: "center", gap: 4 }}>
@@ -77,7 +77,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const money = useCurrency();
-  const { t, language } = useLanguage();
+  const { t, language, isRTL } = useLanguage();
   const { currentTime, currentHour, formatDate, formatTime } = useTime();
   const locale = language === "ar" ? "ar-EG" : "en-US";
 
@@ -196,7 +196,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <Link to="/appointments" style={{ fontSize: 13, color: "var(--primary)", textDecoration: "none", fontWeight: 600, padding: "6px 14px", borderRadius: "var(--radius-md)", backgroundColor: "var(--primary-bg)", whiteSpace: "nowrap", flexShrink: 0 }}>
-                  {t("Open Calendar →")}
+                  {t("Open Calendar")} {isRTL ? "←" : "→"}
                 </Link>
               </div>
               {data.today_appointments?.length === 0 ? (
@@ -263,14 +263,14 @@ export default function DashboardPage() {
                   <div className="mobile-stack" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, gap: 8 }}>
                     <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>{t("Revenue (Last 6 months)")}</h3>
                     <div style={{ fontSize: 20, fontWeight: 800, color: "var(--primary)", flexShrink: 0 }}>
-                      {money.format(data.stats?.revenue?.today || 0, { digits: 0 })}
+                      <bdi>{money.format(data.stats?.revenue?.today || 0, { digits: 0 })}</bdi>
                       <span style={{ fontSize: 11, fontWeight: 400, color: "var(--text-muted)", marginInlineStart: 4 }}>{t("today")}</span>
                     </div>
                   </div>
                   {hasRevenueData ? (
                     <div style={{ height: 180, width: "100%", minHeight: 180 }}>
                       <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                        <AreaChart data={chartData} margin={isRTL ? { top: 5, right: -20, left: 5, bottom: 0 } : { top: 5, right: 5, left: -20, bottom: 0 }}>
                           <defs>
                             <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="5%" stopColor="#2F6F6A" stopOpacity={0.25} />
@@ -278,9 +278,9 @@ export default function DashboardPage() {
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-color)" />
-                          <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "var(--text-muted)", fontSize: 11 }} dy={8} />
-                          <YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickFormatter={v => `${v}`} />
-                          <RechartsTooltip contentStyle={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-color)", borderRadius: 8, fontSize: 12 }} />
+                          <XAxis dataKey="name" reversed={isRTL} axisLine={false} tickLine={false} tick={{ fill: "var(--text-muted)", fontSize: 11 }} dy={8} />
+                          <YAxis orientation={isRTL ? "right" : "left"} axisLine={false} tickLine={false} tick={{ fill: "var(--text-muted)", fontSize: 11 }} tickFormatter={v => `${v}`} />
+                          <RechartsTooltip contentStyle={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-color)", borderRadius: 8, fontSize: 12, textAlign: isRTL ? "right" : "left", direction: isRTL ? "rtl" : "ltr" }} />
                           <Area type="monotone" dataKey="revenue" stroke="#2F6F6A" strokeWidth={2.5} fillOpacity={1} fill="url(#revGrad)" dot={false} />
                         </AreaChart>
                       </ResponsiveContainer>
@@ -290,7 +290,7 @@ export default function DashboardPage() {
                       <div style={{ fontSize: 32, marginBottom: 8 }}><BarChart3 className="h-5 w-5 inline-block" /></div>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>{t("Revenue tracking starts here")}</div>
                       <div style={{ fontSize: 12, marginTop: 4 }}>{t("Create invoices to see revenue data")}</div>
-                      <Link to="/financial" style={{ marginTop: 12, color: "var(--primary)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>{t("Go to Financial →")}</Link>
+                      <Link to="/financial" style={{ marginTop: 12, color: "var(--primary)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>{t("Go to Financial")} {isRTL ? "←" : "→"}</Link>
                     </div>
                   )}
                 </Card>
@@ -322,10 +322,10 @@ export default function DashboardPage() {
                   </div>
                   <div style={{ marginTop: 16, display: "flex", gap: 8 }}>
                     <Link to="/appointments" style={{ fontSize: 12, color: "var(--primary)", fontWeight: 600, textDecoration: "none", padding: "6px 12px", backgroundColor: "var(--primary-bg)", borderRadius: "var(--radius-sm)" }}>
-                      {t("View Calendar →")}
+                      {t("View Calendar")} {isRTL ? "←" : "→"}
                     </Link>
                     <Link to="/patients" style={{ fontSize: 12, color: "var(--text-secondary)", fontWeight: 600, textDecoration: "none", padding: "6px 12px", backgroundColor: "var(--bg-surface)", borderRadius: "var(--radius-sm)" }}>
-                      {t("View Patients →")}
+                      {t("View Patients")} {isRTL ? "←" : "→"}
                     </Link>
                   </div>
                 </Card>
@@ -341,7 +341,7 @@ export default function DashboardPage() {
                         <Pie data={data.procedureData} cx="50%" cy="50%" innerRadius={42} outerRadius={60} paddingAngle={3} dataKey="value">
                           {data.procedureData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                         </Pie>
-                        <RechartsTooltip contentStyle={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-color)", borderRadius: 8, fontSize: 12 }} />
+                        <RechartsTooltip contentStyle={{ backgroundColor: "var(--bg-card)", borderColor: "var(--border-color)", borderRadius: 8, fontSize: 12, textAlign: isRTL ? "right" : "left", direction: isRTL ? "rtl" : "ltr" }} />
                       </PieChart>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

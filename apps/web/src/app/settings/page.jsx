@@ -29,7 +29,7 @@ export default function SettingsPage() {
   const [databaseSaving, setDatabaseSaving] = useState(false);
   const [resetText, setResetText] = useState("");
   const [resetting, setResetting] = useState(false);
-  const { isRTL, language } = useLanguage();
+  const { isRTL, language, t } = useLanguage();
   const { setTimezone } = useTime();
   const isArabic = language === "ar";
   const locale = isArabic ? "ar-EG" : "en-US";
@@ -422,14 +422,13 @@ export default function SettingsPage() {
         {tab === "database" && (
           <div className="slide-up">
             <Card>
-              <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>Neon Database</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>{t("Neon Database")}</h2>
               <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 24, lineHeight: 1.5, maxWidth: 600 }}>
-                Paste a PostgreSQL Neon connection string. The app will test it,
-                create the required tables, then use it for new requests.
+                {t("Paste a PostgreSQL Neon connection string. The app will test it, create the required tables, then use it for new requests.")}
               </p>
               
               <div style={{ marginBottom: 24 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>Database URL</label>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>{t("Database URL")}</label>
                 <textarea
                   value={databaseUrl}
                   onChange={(e) => setDatabaseUrl(e.target.value)}
@@ -447,7 +446,7 @@ export default function SettingsPage() {
               
               <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Button type="button" disabled={databaseSaving} loading={databaseSaving} onClick={saveDatabase}>
-                  {databaseSaving ? "Testing..." : "Save Database"}
+                  {databaseSaving ? t("Testing...") : t("Save Database")}
                 </Button>
               </div>
             </Card>
@@ -483,7 +482,7 @@ export default function SettingsPage() {
                     {isArabic ? "الإصدار الحالي" : "Current version"}
                   </span>
                   <span style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", fontFamily: "Outfit, Inter, sans-serif" }}>
-                    {updateStatus.currentVersion || "1.2.0"}
+                    <bdi dir="ltr">{updateStatus.currentVersion || "1.2.0"}</bdi>
                   </span>
                 </div>
 
@@ -676,11 +675,11 @@ export default function SettingsPage() {
                   >
                     <div>
                       <span style={{ fontWeight: 600, color: "var(--text-main)", marginInlineEnd: 10 }}>
-                        v{item.version}
+                        <bdi dir="ltr">v{item.version}</bdi>
                       </span>
                       <span style={{ color: "var(--text-secondary)" }}>{item.note}</span>
                     </div>
-                    <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>{item.date}</span>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 12 }}><bdi dir="ltr">{item.date}</bdi></span>
                   </div>
                 ))}
               </div>
@@ -696,15 +695,13 @@ export default function SettingsPage() {
               borderRadius: "var(--radius-xl)",
               padding: 24,
             }}>
-              <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--danger)", marginBottom: 8 }}>Delete Everything</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--danger)", marginBottom: 8 }}>{t("Delete Everything")}</h2>
               <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 24, lineHeight: 1.5, maxWidth: 600 }}>
-                This deletes all clinic data in Neon and clears this browser's
-                local storage. Roles and empty settings are recreated so setup can
-                start again. This action cannot be undone.
+                {t("This deletes all clinic data in Neon and clears this browser's local storage. Roles and empty settings are recreated so setup can start again. This action cannot be undone.")}
               </p>
               
               <Input
-                label="Type DELETE EVERYTHING to confirm"
+                label={t("Type DELETE EVERYTHING to confirm")}
                 value={resetText}
                 onChange={(e) => setResetText(e.target.value)}
                 placeholder="DELETE EVERYTHING"
@@ -720,7 +717,7 @@ export default function SettingsPage() {
                   loading={resetting}
                   onClick={resetEverything}
                 >
-                  {resetting ? "Deleting..." : "Delete Everything"}
+                  {resetting ? t("Deleting...") : t("Delete Everything")}
                 </Button>
               </div>
             </div>

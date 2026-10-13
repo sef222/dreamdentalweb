@@ -156,6 +156,7 @@ export default function LabsPage() {
 
       setShowModal(false);
       cacheDelete("/api/labs");
+      cacheDelete("/api/treatment-plans");
       loadData();
     } catch (err) {
       setError(err.message);
@@ -187,6 +188,7 @@ export default function LabsPage() {
         throw new Error(data.error || "Failed to update status");
       }
       cacheDelete("/api/labs");
+      cacheDelete("/api/treatment-plans");
       loadData();
     } catch (e) {
       console.error(e);
@@ -205,14 +207,15 @@ export default function LabsPage() {
       });
       if (res.ok) {
         cacheDelete("/api/labs");
+      cacheDelete("/api/treatment-plans");
         loadData();
       } else {
         const d = await res.json().catch(() => ({}));
-        toast.error(d.error || "Failed to delete lab order");
+        toast.error(d.error || t("Failed to delete lab order"));
       }
     } catch (e) {
       console.error(e);
-      toast.error("Failed to delete lab order");
+      toast.error(t("Failed to delete lab order"));
     }
   };
 
@@ -291,7 +294,7 @@ export default function LabsPage() {
               {t("SENT TO LAB")}
             </div>
             <div style={{ fontSize: 24, fontWeight: 700, color: "var(--warning)", marginTop: 4 }}>
-              {stats?.pending_count || 0}
+              {stats?.sent_count != null ? stats.sent_count : (stats?.pending_count || 0)}
             </div>
           </Card>
 
@@ -303,7 +306,7 @@ export default function LabsPage() {
               {stats?.received_count || 0}
               {stats?.ready_unassigned_count > 0 && (
                 <span style={{ fontSize: 12, color: "#10B981", marginInlineStart: 8, fontWeight: 600 }}>
-                  ({stats.ready_unassigned_count} unassigned)
+                  ({stats.ready_unassigned_count} {t("unassigned")})
                 </span>
               )}
             </div>
@@ -311,7 +314,7 @@ export default function LabsPage() {
 
           <Card style={{ padding: 16 }}>
             <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 600 }}>
-              DELIVERED & BILLED
+              {t("DELIVERED & BILLED")}
             </div>
             <div style={{ fontSize: 24, fontWeight: 700, color: "var(--success)", marginTop: 4 }}>
               {stats?.delivered_count || 0}
@@ -352,7 +355,7 @@ export default function LabsPage() {
             {/* Search Input */}
             <input
               type="text"
-              placeholder="Search by patient, lab, or item..."
+              placeholder={t("Search by patient, lab, or item...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -373,27 +376,27 @@ export default function LabsPage() {
         <Card style={{ padding: 0, overflow: "hidden" }}>
           {loading ? (
             <div style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>
-              Loading lab orders...
+              {t("Loading lab orders...")}
             </div>
           ) : filteredOrders.length === 0 ? (
             <div style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>
-              No lab orders found.
+              {t("No lab orders found.")}
             </div>
           ) : (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
                   <tr style={{ backgroundColor: "var(--bg-app)", borderBottom: "1px solid var(--border-color)", textTransform: "uppercase", fontSize: 11, color: "var(--text-secondary)" }}>
-                    <th style={{ padding: "12px 16px", textAlign: "start" }}>Order # & Item</th>
-                    <th style={{ padding: "12px 16px", textAlign: "start" }}>Lab Name</th>
-                    <th style={{ padding: "12px 16px", textAlign: "start" }}>Patient</th>
-                    <th style={{ padding: "12px 16px", textAlign: "start" }}>Doctor</th>
-                    <th style={{ padding: "12px 16px", textAlign: "start" }}>Status</th>
-                    <th style={{ padding: "12px 16px", textAlign: "end" }}>Patient Fee</th>
-                    <th style={{ padding: "12px 16px", textAlign: "end" }}>Lab Cost</th>
-                    <th style={{ padding: "12px 16px", textAlign: "center" }}>Appointment</th>
-                    <th style={{ padding: "12px 16px", textAlign: "center" }}>Invoice</th>
-                    <th style={{ padding: "12px 16px", textAlign: "end" }}>Actions</th>
+                    <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Order # & Item")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Lab Name")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Patient")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Doctor")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "start" }}>{t("Status")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "end" }}>{t("Patient Fee")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "end" }}>{t("Lab Cost")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "center" }}>{t("Appointment")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "center" }}>{t("Invoice")}</th>
+                    <th style={{ padding: "12px 16px", textAlign: "end" }}>{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -404,7 +407,7 @@ export default function LabsPage() {
                         <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--text-main)" }}>
                           <TestTube className="h-5 w-5 inline-block" /> {ord.item_name}
                           <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 400 }}>
-                            #{ord.id} • Created {new Date(ord.created_at).toLocaleDateString()}
+                            <bdi dir="ltr">#{ord.id}</bdi> • Created {new Date(ord.created_at).toLocaleDateString()}
                           </div>
                         </td>
 
@@ -417,12 +420,12 @@ export default function LabsPage() {
                             <CircleUser className="h-5 w-5 inline-block" /> {ord.patient_name}
                           </a>
                           <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                            File: {ord.file_number}
+                            {t("File")}: <bdi dir="ltr">{ord.file_number}</bdi>
                           </div>
                         </td>
 
                         <td style={{ padding: "14px 16px", color: "var(--text-secondary)" }}>
-                          <UserCog className="h-5 w-5 inline-block" /> {ord.doctor_name || "Unassigned"}
+                          <UserCog className="h-5 w-5 inline-block" /> {ord.doctor_name || t("Unassigned")}
                         </td>
 
                         <td style={{ padding: "14px 16px" }}>
@@ -442,7 +445,7 @@ export default function LabsPage() {
                           >
                             {STATUS_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
-                                {opt.label}
+                                {t(opt.label)}
                               </option>
                             ))}
                           </select>
@@ -459,15 +462,15 @@ export default function LabsPage() {
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
                           {ord.appointment_id ? (
                             <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, backgroundColor: "var(--primary-bg)", color: "var(--primary)", fontWeight: 600 }}>
-                              <Calendar className="h-5 w-5 inline-block" /> Appt #{ord.appointment_id} ({new Date(ord.appointment_scheduled_at).toLocaleDateString()})
+                              <Calendar className="h-5 w-5 inline-block" /> {t("Appt")} #{ord.appointment_id} ({new Date(ord.appointment_scheduled_at).toLocaleDateString()})
                             </span>
                           ) : ord.status === 'received' ? (
                             <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, backgroundColor: "#D1FAE5", color: "#047857", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                              <CheckCircle2 className="h-3.5 w-3.5" /> Ready to Attach
+                              <CheckCircle2 className="h-3.5 w-3.5" /> {t("Ready to Attach")}
                             </span>
                           ) : (
                             <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                              Not attached
+                              {t("Not attached")}
                             </span>
                           )}
                         </td>
@@ -479,7 +482,7 @@ export default function LabsPage() {
                             </span>
                           ) : (
                             <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, backgroundColor: "var(--warning-bg)", color: "var(--warning)", fontWeight: 600 }}>
-                              Unbilled
+                              {t("Unbilled")}
                             </span>
                           )}
                         </td>
@@ -489,14 +492,14 @@ export default function LabsPage() {
                             <button
                               onClick={() => handleOpenEdit(ord)}
                               style={{ border: "none", background: "none", cursor: "pointer", fontSize: 16 }}
-                              title="Edit Lab Order"
+                              title={t("Edit Lab Order")}
                             >
                               <Pencil className="h-5 w-5 inline-block" />
                             </button>
                             <button
                               onClick={() => handleDelete(ord.id)}
                               style={{ border: "none", background: "none", cursor: "pointer", fontSize: 16 }}
-                              title="Delete Lab Order"
+                              title={t("Delete Lab Order")}
                             >
                               <Trash2 className="h-5 w-5 inline-block" />
                             </button>
@@ -546,7 +549,7 @@ export default function LabsPage() {
                 }}
               >
                 <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>
-                  {editingOrder ? "Edit Lab Order" : "New Lab Order"}
+                  {editingOrder ? t("Edit Lab Order") : t("New Lab Order")}
                 </h2>
                 <button
                   onClick={() => setShowModal(false)}
@@ -559,10 +562,10 @@ export default function LabsPage() {
               <form onSubmit={handleSave} style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
                 {/* Patient Search */}
                 <div>
-                  <label style={lStyle}>Patient *</label>
+                  <label style={lStyle}>{t("Patient")} *</label>
                   <input
                     type="text"
-                    placeholder="Search patient by name or file #..."
+                    placeholder={t("Search patient by name or file #...")}
                     value={patientSearch}
                     onChange={(e) => {
                       setPatientSearch(e.target.value);
@@ -607,13 +610,13 @@ export default function LabsPage() {
 
                 {/* Doctor Select */}
                 <div>
-                  <label style={lStyle}>Assigned Dentist</label>
+                  <label style={lStyle}>{t("Assigned Dentist")}</label>
                   <select
                     value={form.doctor_id}
                     onChange={(e) => setForm((f) => ({ ...f, doctor_id: e.target.value }))}
                     style={iStyle}
                   >
-                    <option value="">-- Select Dentist --</option>
+                    <option value="">{t("-- Select Dentist --")}</option>
                     {doctors.map((d) => (
                       <option key={d.id} value={d.id}>
                         <UserCog className="h-5 w-5 inline-block" /> {d.first_name} {d.last_name} ({d.role_name})
@@ -625,10 +628,10 @@ export default function LabsPage() {
                 {/* Lab Name & Item Name */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div>
-                    <label style={lStyle}>External Lab Name *</label>
+                    <label style={lStyle}>{t("External Lab Name")} *</label>
                     <input
                       type="text"
-                      placeholder="e.g. Royal Dental Lab"
+                      placeholder={t("e.g. Royal Dental Lab")}
                       value={form.lab_name}
                       onChange={(e) => setForm((f) => ({ ...f, lab_name: e.target.value }))}
                       style={iStyle}
@@ -636,10 +639,10 @@ export default function LabsPage() {
                     />
                   </div>
                   <div>
-                    <label style={lStyle}>Item / Restoration Name *</label>
+                    <label style={lStyle}>{t("Item / Restoration Name")} *</label>
                     <input
                       type="text"
-                      placeholder="e.g. Zirconia Crown #14"
+                      placeholder={t("e.g. Zirconia Crown #14")}
                       value={form.item_name}
                       onChange={(e) => setForm((f) => ({ ...f, item_name: e.target.value }))}
                       style={iStyle}
@@ -650,7 +653,7 @@ export default function LabsPage() {
 
                 {/* Status */}
                 <div>
-                  <label style={lStyle}>Status</label>
+                  <label style={lStyle}>{t("Status")}</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
@@ -658,7 +661,7 @@ export default function LabsPage() {
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {t(opt.label)}
                       </option>
                     ))}
                   </select>
@@ -667,7 +670,7 @@ export default function LabsPage() {
                 {/* Pricing: Patient Fee & Lab Cost */}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <div>
-                    <label style={lStyle}>Patient Fee ({currency})</label>
+                    <label style={lStyle}>{t("Patient Fee")} ({currency})</label>
                     <input
                       type="number"
                       placeholder="0.00"
@@ -678,7 +681,7 @@ export default function LabsPage() {
                     />
                   </div>
                   <div>
-                    <label style={lStyle}>Lab Cost ({currency})</label>
+                    <label style={lStyle}>{t("Lab Cost")} ({currency})</label>
                     <input
                       type="number"
                       placeholder="0.00"
@@ -692,10 +695,10 @@ export default function LabsPage() {
 
                 {/* Notes */}
                 <div>
-                  <label style={lStyle}>Notes & Instructions</label>
+                  <label style={lStyle}>{t("Notes & Instructions")}</label>
                   <textarea
                     rows={3}
-                    placeholder="Shade guide, material specifications, special instructions..."
+                    placeholder={t("Shade guide, material specifications, special instructions...")}
                     value={form.notes}
                     onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                     style={{ ...iStyle, height: "auto" }}
@@ -710,10 +713,10 @@ export default function LabsPage() {
 
                 <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
                   <Button variant="secondary" onClick={() => setShowModal(false)} style={{ flex: 1 }}>
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                   <Button type="submit" disabled={saving} style={{ flex: 2 }}>
-                    {saving ? "Saving..." : "Save Lab Order"}
+                    {saving ? t("Saving...") : t("Save Lab Order")}
                   </Button>
                 </div>
               </form>

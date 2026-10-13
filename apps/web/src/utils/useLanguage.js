@@ -6,7 +6,7 @@ import enDict from "../locales/en.json";
 const LanguageContext = createContext({
   language: "en",
   isRTL: false,
-  t: (key) => key,
+  t: (key, params) => key,
   setLanguage: () => {},
 });
 
@@ -48,10 +48,22 @@ export function LanguageProvider({ children }) {
     }
   }, [isRTL]);
 
-  const t = (key) => {
+  const t = (key, params) => {
     if (!key) return "";
     const dict = language === "ar" ? arDict : enDict;
-    return dict[key] || key;
+    let val = dict[key];
+    if (!val && language === "ar") {
+      val = enDict[key] || key;
+    } else if (!val) {
+      val = key;
+    }
+
+    if (params && typeof params === "object") {
+      for (const [k, v] of Object.entries(params)) {
+        val = val.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+      }
+    }
+    return val;
   };
 
   const changeLanguage = (lang) => {

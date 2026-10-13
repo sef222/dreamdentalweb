@@ -196,7 +196,7 @@ export default function Sidebar({ collapsed, onToggle, currentUser, mobileOpen, 
                 transition: "all 0.2s",
               }}
             >
-              ›
+              {isRTL ? "‹" : "›"}
             </button>
           )}
         </div>
@@ -250,7 +250,7 @@ export default function Sidebar({ collapsed, onToggle, currentUser, mobileOpen, 
                         <div style={{
                           position: "absolute",
                           insetInlineStart: 0, top: 5, bottom: 5,
-                          width: 3, borderRadius: "0 2px 2px 0",
+                          width: 3, borderRadius: isRTL ? "2px 0 0 2px" : "0 2px 2px 0",
                           backgroundColor: "var(--primary)",
                         }} />
                       )}
@@ -306,7 +306,7 @@ export default function Sidebar({ collapsed, onToggle, currentUser, mobileOpen, 
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.12)"; e.currentTarget.style.color = "#FCA5A5"; }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.color = "rgba(248,250,252,0.5)"; }}
             >
-              <LogOut className="h-4 w-4 flex-shrink-0" />
+              <LogOut className={`h-4 w-4 flex-shrink-0 ${isRTL ? "rotate-180" : ""}`} />
               {expanded && t("Sign Out")}
             </button>
           </div>
@@ -370,7 +370,7 @@ export default function Sidebar({ collapsed, onToggle, currentUser, mobileOpen, 
               ? "translateX(0)"
               : isRTL ? "translateX(100%)" : "translateX(-100%)",
             transition: "transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
-            boxShadow: mobileOpen ? "4px 0 40px rgba(0,0,0,0.4)" : "none",
+            boxShadow: mobileOpen ? (isRTL ? "-4px 0 40px rgba(0,0,0,0.4)" : "4px 0 40px rgba(0,0,0,0.4)") : "none",
             willChange: "transform",
           }}
         >

@@ -2,8 +2,10 @@ import { RefreshCw } from "lucide-react";
 "use client";
 import { useState, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { useLanguage } from "../utils/useLanguage";
 
 export default function ConnectDevicesModal({ isOpen, onClose }) {
+  const { t } = useLanguage();
   const [networkInfo, setNetworkInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -73,11 +75,12 @@ export default function ConnectDevicesModal({ isOpen, onClose }) {
       >
         <div style={{ padding: "24px 24px 16px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: "var(--text-main)" }}>Connect Devices</h2>
-            <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--text-secondary)" }}>Access Dream Dental on your phone or tablet</p>
+            <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: "var(--text-main)" }}>{t("Connect Devices")}</h2>
+            <p style={{ margin: "4px 0 0", fontSize: "14px", color: "var(--text-secondary)" }}>{t("Access Dream Dental on your phone or tablet")}</p>
           </div>
           <button 
             onClick={onClose}
+            aria-label={t("Close modal")}
             style={{
               background: "transparent",
               border: "none",
@@ -98,7 +101,7 @@ export default function ConnectDevicesModal({ isOpen, onClose }) {
           {loading ? (
             <div style={{ textAlign: "center", padding: "40px 0" }}>
               <div className="animate-spin" style={{ fontSize: 32, display: "inline-block" }}><RefreshCw className="h-5 w-5 inline-block" /></div>
-              <div style={{ marginTop: 16, color: "var(--text-muted)" }}>Detecting local network...</div>
+              <div style={{ marginTop: 16, color: "var(--text-muted)" }}>{t("Detecting local network...")}</div>
             </div>
           ) : networkInfo ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -112,13 +115,13 @@ export default function ConnectDevicesModal({ isOpen, onClose }) {
                   includeMargin={false}
                 />
                 <div style={{ marginTop: "16px", color: "#64748B", fontSize: "13px", textAlign: "center" }}>
-                  Scan with your device's camera
+                  {t("Scan with your device's camera")}
                 </div>
               </div>
 
               {/* Mobile & Tablets */}
               <div>
-                <h3 style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: 600, color: "var(--text-main)" }}>Mobile & Tablets (Recommended)</h3>
+                <h3 style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: 600, color: "var(--text-main)" }}>{t("Mobile & Tablets (Recommended)")}</h3>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                   <code style={{ flex: 1, padding: "10px 12px", background: "var(--bg-surface)", borderRadius: "8px", fontSize: "14px", color: "var(--text-main)", border: "1px solid var(--border-color)", overflowX: "auto", whiteSpace: "nowrap" }}>
                     {networkInfo.lanUrl}
@@ -139,16 +142,16 @@ export default function ConnectDevicesModal({ isOpen, onClose }) {
                       whiteSpace: "nowrap"
                     }}
                   >
-                    {copied ? "Copied!" : "Copy Link"}
+                    {copied ? t("Copied!") : t("Copy Link")}
                   </button>
                 </div>
               </div>
 
               {/* Secondary Computers */}
               <div>
-                <h3 style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: 600, color: "var(--text-main)" }}>Secondary Computers (PC / Mac)</h3>
+                <h3 style={{ margin: "0 0 8px 0", fontSize: "15px", fontWeight: 600, color: "var(--text-main)" }}>{t("Secondary Computers (PC / Mac)")}</h3>
                 <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)", lineHeight: "1.5" }}>
-                  For browsers that support mDNS (like Safari or Edge), you can also connect easily using: <br/>
+                  {t("For browsers that support mDNS (like Safari or Edge), you can also connect easily using:")} <br/>
                   <code style={{ display: "inline-block", marginTop: "8px", padding: "6px 10px", background: "var(--bg-surface)", borderRadius: "6px", color: "var(--text-main)", border: "1px solid var(--border-color)", fontSize: "13px" }}>
                     {networkInfo.mdnsUrl}
                   </code>
@@ -158,7 +161,7 @@ export default function ConnectDevicesModal({ isOpen, onClose }) {
             </div>
           ) : (
             <div style={{ textAlign: "center", color: "var(--text-muted)", padding: "20px 0" }}>
-              Could not retrieve network information.
+              {t("Could not retrieve network information.")}
             </div>
           )}
         </div>

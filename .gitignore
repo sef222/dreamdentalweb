@@ -42,6 +42,14 @@ apps/web/data/installed-version.json
 apps/web/data/updater-result.json
 apps/web/data/updates/
 
+# Google Cloud Service Account Credentials & Translation Secrets
+*dreamdental-i18n*.json
+*service-account*.json
+*credentials*.json
+*.credentials.json
+gcp-key*.json
+.gcp/
+
 # OS & Editor Files
 .DS_Store
 Thumbs.db

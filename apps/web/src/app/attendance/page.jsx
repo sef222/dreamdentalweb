@@ -49,7 +49,7 @@ const renderTimeWithStatus = (timeString, status, timezone = "Africa/Cairo", loc
   const isWarning = status === "Late" || status === "Early";
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <div>{formatTzTime(timeString, timezone, locale)}</div>
+      <div><bdi dir="ltr">{formatTzTime(timeString, timezone, locale)}</bdi></div>
       {status && (
         <span style={{ 
           fontSize: 10, 
@@ -180,7 +180,7 @@ export default function AttendancePage() {
       
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        toast.error(errData.error || "Failed to save configuration. You might not have permission.");
+        toast.error(errData.error || t("Failed to save configuration. You might not have permission."));
         return;
       }
 
@@ -192,7 +192,7 @@ export default function AttendancePage() {
       fetchUsers();
     } catch (err) {
       console.error("Failed to update user config");
-      toast.error("Network error. Failed to save configuration.");
+      toast.error(t("Network error. Failed to save configuration."));
     }
   };
 
@@ -222,20 +222,20 @@ export default function AttendancePage() {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        toast.error(d.error || "Failed to force clock out");
+        toast.error(d.error || t("Failed to force clock out"));
         return;
       }
       fetchLogs();
     } catch (err) {
       console.error("Failed to force clock out");
-      toast.error("Failed to force clock out");
+      toast.error(t("Failed to force clock out"));
     }
   };
 
   const handleEditLogSave = async () => {
     if (!activeLog) return;
     if (!editReason.trim()) {
-      toast.error("Please provide a reason for overriding this log.");
+      toast.error(t("Please provide a reason for overriding this log."));
       return;
     }
     try {
@@ -249,7 +249,7 @@ export default function AttendancePage() {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        toast.error(d.error || "Failed to save log edit");
+        toast.error(d.error || t("Failed to save log edit"));
         return;
       }
       setActiveLog(null);
@@ -257,7 +257,7 @@ export default function AttendancePage() {
       fetchLogs();
     } catch (err) {
       console.error("Failed to save log edit");
-      toast.error("Failed to save log edit");
+      toast.error(t("Failed to save log edit"));
     }
   };
 
@@ -300,8 +300,8 @@ export default function AttendancePage() {
     return (
       <AppLayout>
         <div style={{ padding: 40, textAlign: "center" }}>
-          <h2 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-main)" }}>Access Denied</h2>
-          <p style={{ color: "var(--text-muted)", marginTop: 8 }}>You do not have permission to view attendance records.</p>
+          <h2 style={{ fontSize: 24, fontWeight: 700, color: "var(--text-main)" }}>{t("Access Denied")}</h2>
+          <p style={{ color: "var(--text-muted)", marginTop: 8 }}>{t("You do not have permission to view attendance records.")}</p>
         </div>
       </AppLayout>
     );
@@ -397,9 +397,9 @@ export default function AttendancePage() {
         {/* Data Table */}
         <Card style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", background: "var(--bg-card)" }}>
           <div style={{ padding: "16px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-color)", background: "rgba(15,23,42,0.4)" }}>
-            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>Recent Activity</h3>
+            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: "var(--text-main)" }}>{t("Recent Activity")}</h3>
             <button onClick={handleForceClockOut} style={{ padding: "6px 12px", borderRadius: "var(--radius-md)", border: "1px solid rgba(220, 38, 38, 0.3)", background: "rgba(220, 38, 38, 0.1)", color: "#DC2626", fontWeight: 600, fontSize: 12, cursor: "pointer", transition: "all 0.2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(220, 38, 38, 0.2)"} onMouseLeave={e => e.currentTarget.style.background = "rgba(220, 38, 38, 0.1)"}>
-              Force Clock Out (14h+)
+              {t("Force Clock Out (14h+)")}
             </button>
           </div>
 
@@ -428,20 +428,20 @@ export default function AttendancePage() {
                 <line x1="16" y1="17" x2="8" y2="17"></line>
                 <polyline points="10 9 9 9 8 9"></polyline>
               </svg>
-              <h3 style={{ fontSize: 18, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>No attendance logs found.</h3>
-              <p style={{ fontSize: 14 }}>There are no records matching your current filters.</p>
+              <h3 style={{ fontSize: 18, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>{t("No attendance logs found.")}</h3>
+              <p style={{ fontSize: 14 }}>{t("There are no records matching your current filters.")}</p>
             </div>
           ) : (
             <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: isRTL ? "right" : "left" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "start" }}>
                 <thead>
                   <tr style={{ background: "rgba(15,23,42,0.6)", borderBottom: "1px solid var(--border-color)" }}>
-                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Staff Member</th>
-                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Role Type</th>
-                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("clockIn")}</th>
-                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("clockOut")}</th>
-                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("status")}</th>
-                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "end" }}>Actions</th>
+                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "start" }}>{t("Staff Member")}</th>
+                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "start" }}>{t("Role Type")}</th>
+                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "start" }}>{t("clockIn")}</th>
+                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "start" }}>{t("clockOut")}</th>
+                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "start" }}>{t("status")}</th>
+                    <th style={{ padding: "16px 24px", color: "var(--text-muted)", fontWeight: 600, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", textAlign: "end" }}>{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -451,14 +451,14 @@ export default function AttendancePage() {
                     const { inStatus, outStatus } = getAttendanceStatus(log, timezone);
                     return (
                       <tr key={log.id} style={{ borderBottom: "1px solid var(--border-color)", transition: "background 0.2s" }} onMouseEnter={e => e.currentTarget.style.background = "var(--bg-surface)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                        <td style={{ padding: "16px 24px" }}>
+                        <td style={{ padding: "16px 24px", textAlign: "start" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ width: 36, height: 36, borderRadius: "50%", background: isVisiting ? "rgba(217, 121, 91, 0.15)" : "var(--primary-bg)", color: isVisiting ? "#D9795B" : "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 14 }}>
                               {log.first_name?.[0]}{log.last_name?.[0]}
                             </div>
                             <div>
                               <div style={{ fontWeight: 600, color: "var(--text-main)", fontSize: 14 }}>{log.first_name} {log.last_name}</div>
-                              <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>{log.date}</div>
+                              <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}><bdi dir="ltr">{log.date}</bdi></div>
                             </div>
                           </div>
                         </td>
@@ -521,7 +521,7 @@ export default function AttendancePage() {
       {showConfigModal && (
         <ModalOverlay onClose={() => setShowConfigModal(false)}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>Manage Staff Schedules</h2>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>{t("Manage Staff Schedules")}</h2>
             <button onClick={() => setShowConfigModal(false)} style={{ background: "transparent", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: 24 }}>&times;</button>
           </div>
           <div style={{ maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 16 }}>
@@ -548,7 +548,7 @@ export default function AttendancePage() {
                         style={{ padding: "6px 12px", background: "var(--success)", color: "#fff", border: "none", borderRadius: "var(--radius-md)", fontSize: 12, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 4 }}
                       >
                         <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#fff" }} className="animate-pulse"></span>
-                        Save
+                        {t("Save")}
                       </button>
                     )}
                   </div>
@@ -558,12 +558,12 @@ export default function AttendancePage() {
                       onChange={(e) => setLocalUserChange(u.id, "employment_type", e.target.value)}
                       style={{ padding: "6px 10px", borderRadius: "var(--radius-sm)", border: "1px solid var(--border-color)", background: "var(--bg-card)", color: "var(--text-main)", fontSize: 13, outline: "none" }}
                     >
-                      <option value="FULL_TIME">Full-Time</option>
-                      <option value="VISITING_SPECIALIST">Visiting Specialist</option>
+                      <option value="FULL_TIME">{t("Full-Time")}</option>
+                      <option value="VISITING_SPECIALIST">{t("Visiting Specialist")}</option>
                     </select>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 500 }}>Grace Period (mins):</span>
+                      <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 500 }}>{t("Grace Period (mins):")}</span>
                       <input 
                         type="number"
                         min="0"
@@ -578,7 +578,7 @@ export default function AttendancePage() {
                     <>
                       <div style={{ display: "flex", gap: 12, marginBottom: 12, alignItems: "center" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 500 }}>Default Start:</span>
+                          <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 500 }}>{t("Default Start:")}</span>
                           <input 
                             type="time"
                             value={currentShiftStart}
@@ -587,7 +587,7 @@ export default function AttendancePage() {
                           />
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 500 }}>Default End:</span>
+                          <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 500 }}>{t("Default End:")}</span>
                           <input 
                             type="time"
                             value={currentShiftEnd}
@@ -597,7 +597,7 @@ export default function AttendancePage() {
                         </div>
                       </div>
                       <div>
-                        <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6, fontWeight: 500 }}>Working Days:</div>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6, fontWeight: 500 }}>{t("Working Days:")}</div>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map(day => {
                             const isActive = currentWorkDays.includes(day);
@@ -624,7 +624,7 @@ export default function AttendancePage() {
                     </>
                   ) : (
                     <div>
-                      <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6, fontWeight: 500 }}>Scheduled Visit Sessions:</div>
+                      <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6, fontWeight: 500 }}>{t("Scheduled Visit Sessions:")}</div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
                         {currentVisitingSchedules.map((sess, idx) => (
                           <div key={idx} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "var(--radius-md)", background: "rgba(217, 121, 91, 0.08)", border: "1px solid rgba(217, 121, 91, 0.2)" }}>
@@ -649,7 +649,7 @@ export default function AttendancePage() {
                           </div>
                         ))}
                         {currentVisitingSchedules.length === 0 && (
-                          <div style={{ fontSize: 12, color: "var(--text-muted)", fontStyle: "italic" }}>No sessions scheduled.</div>
+                          <div style={{ fontSize: 12, color: "var(--text-muted)", fontStyle: "italic" }}>{t("No sessions scheduled.")}</div>
                         )}
                       </div>
                       
@@ -666,7 +666,7 @@ export default function AttendancePage() {
                           defaultValue="09:00"
                           style={{ padding: "4px 8px", borderRadius: "var(--radius-sm)", border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)", fontSize: 12, outline: "none" }}
                         />
-                        <span style={{ color: "var(--text-muted)", fontSize: 12 }}>to</span>
+                        <span style={{ color: "var(--text-muted)", fontSize: 12 }}>{t("to")}</span>
                         <input 
                           type="time" 
                           id={`vs-end-${u.id}`}
@@ -686,7 +686,7 @@ export default function AttendancePage() {
                           }}
                           style={{ padding: "4px 10px", background: "rgba(217, 121, 91, 0.12)", color: "#D9795B", border: "1px solid rgba(217, 121, 91, 0.25)", borderRadius: "var(--radius-sm)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
                         >
-                          + Add Session
+                          {t("+ Add Session")}
                         </button>
                       </div>
                     </div>
@@ -701,12 +701,12 @@ export default function AttendancePage() {
       {activeLog && (
         <ModalOverlay onClose={() => setActiveLog(null)}>
           <div style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>Edit Attendance Log</h2>
-            <p style={{ color: "var(--text-muted)", fontSize: 14, marginTop: 4 }}>{activeLog.first_name} {activeLog.last_name} on {activeLog.date}</p>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>{t("Edit Attendance Log")}</h2>
+            <p style={{ color: "var(--text-muted)", fontSize: 14, marginTop: 4 }}>{activeLog.first_name} {activeLog.last_name} {t("on")} {activeLog.date}</p>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div>
-              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>Clock In Time</label>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>{t("Clock In Time")}</label>
               <input 
                 type="datetime-local" 
                 value={editInTime} 
@@ -715,7 +715,7 @@ export default function AttendancePage() {
               />
             </div>
             <div>
-              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>Clock Out Time (Optional)</label>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>{t("Clock Out Time (Optional)")}</label>
               <input 
                 type="datetime-local" 
                 value={editOutTime} 
@@ -724,19 +724,19 @@ export default function AttendancePage() {
               />
             </div>
             <div>
-              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>Reason for Override *</label>
+              <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>{t("Reason for Override *")}</label>
               <textarea 
                 value={editReason}
                 onChange={e => setEditReason(e.target.value)}
-                placeholder="Manager note / reason..."
+                placeholder={t("Manager note / reason...")}
                 required
                 style={{ width: "100%", padding: "10px", borderRadius: "var(--radius-md)", border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)", outline: "none", minHeight: 80, resize: "vertical" }}
               />
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 24 }}>
-            <button onClick={() => { setActiveLog(null); setEditReason(""); }} style={{ padding: "8px 16px", borderRadius: "var(--radius-md)", border: "none", background: "var(--bg-surface)", color: "var(--text-main)", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
-            <button onClick={handleEditLogSave} style={{ padding: "8px 16px", borderRadius: "var(--radius-md)", border: "none", background: "var(--primary)", color: "#fff", fontWeight: 600, cursor: "pointer" }}>Save Changes</button>
+            <button onClick={() => { setActiveLog(null); setEditReason(""); }} style={{ padding: "8px 16px", borderRadius: "var(--radius-md)", border: "none", background: "var(--bg-surface)", color: "var(--text-main)", fontWeight: 600, cursor: "pointer" }}>{t("Cancel")}</button>
+            <button onClick={handleEditLogSave} style={{ padding: "8px 16px", borderRadius: "var(--radius-md)", border: "none", background: "var(--primary)", color: "#fff", fontWeight: 600, cursor: "pointer" }}>{t("Save Changes")}</button>
           </div>
         </ModalOverlay>
       )}

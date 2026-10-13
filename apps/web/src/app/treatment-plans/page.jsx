@@ -34,6 +34,7 @@ import {
   Stethoscope,
   Sparkles,
   Clock,
+  TestTube,
 } from "lucide-react";
 
 const STATUS_COLORS = {
@@ -603,7 +604,9 @@ export default function TreatmentPlansPage() {
               onChange={(e) => setPlanSearch(e.target.value)}
               style={{
                 width: "100%",
-                padding: "8px 14px 8px 36px",
+                padding: "8px 14px",
+                paddingInlineStart: 36,
+                paddingInlineEnd: planSearch ? 32 : 14,
                 borderRadius: 8,
                 border: "1px solid var(--border-color)",
                 backgroundColor: "var(--bg-surface)",
@@ -616,7 +619,7 @@ export default function TreatmentPlansPage() {
             <span
               style={{
                 position: "absolute",
-                left: 11,
+                insetInlineStart: 11,
                 top: "50%",
                 transform: "translateY(-50%)",
                 fontSize: 14,
@@ -631,7 +634,7 @@ export default function TreatmentPlansPage() {
                 onClick={() => setPlanSearch("")}
                 style={{
                   position: "absolute",
-                  right: 10,
+                  insetInlineEnd: 10,
                   top: "50%",
                   transform: "translateY(-50%)",
                   border: "none",
@@ -850,7 +853,7 @@ export default function TreatmentPlansPage() {
                         padding: "6px 10px",
                         borderRadius: 6,
                         border: "1px solid var(--border-color)",
-                        marginBottom: 14,
+                        marginBottom: (plan.lab_orders && plan.lab_orders.length > 0) ? 6 : 14,
                       }}
                     >
                       <Calendar className="h-3.5 w-3.5 text-muted flex-shrink-0" />
@@ -858,6 +861,29 @@ export default function TreatmentPlansPage() {
                         {apptCount} {t("appts")} · {plan.upcoming_appointment ? `${t("Next:")} ${formatDate(plan.upcoming_appointment)}` : t("None scheduled")}
                       </span>
                     </div>
+
+                    {/* Lab Orders indicator if present */}
+                    {plan.lab_orders && plan.lab_orders.length > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 6,
+                          fontSize: 12,
+                          color: "#6366F1",
+                          backgroundColor: "#EEF2FF",
+                          padding: "5px 10px",
+                          borderRadius: 6,
+                          border: "1px solid #C7D2FE",
+                          marginBottom: 14,
+                        }}
+                      >
+                        <TestTube className="h-3.5 w-3.5 flex-shrink-0" />
+                        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 600 }}>
+                          {plan.lab_orders.length} {t("lab order")}{plan.lab_orders.length > 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* 5. Estimated Cost & View Details Button */}

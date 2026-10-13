@@ -38,7 +38,7 @@ export function validateChannelIndex(data: unknown): ChannelIndex {
     );
   }
 
-  const ALLOWED_MANIFEST_HOSTS = ['raw.githubusercontent.com', 'github.com'];
+  const ALLOWED_MANIFEST_HOSTS = ['raw.githubusercontent.com', 'github.com', 'api.github.com'];
   if (!ALLOWED_MANIFEST_HOSTS.includes(parsedUrl.hostname)) {
     throw new ManifestValidationError(
       `Manifest URL domain is not allowed: ${parsedUrl.hostname}. Must be hosted on GitHub.`

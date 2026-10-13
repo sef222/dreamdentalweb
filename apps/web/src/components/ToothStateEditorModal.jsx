@@ -6,6 +6,7 @@ import {
   getUniversalNumber,
   getAnatomicalToothName,
 } from "@/utils/toothNumbering";
+import { useLanguage } from "@/utils/useLanguage";
 
 const DEFAULT_DEFINITIONS = [
   { key: "healthy", label: "Healthy", color: "#10B981", supports_surfaces: false },
@@ -32,6 +33,7 @@ export function ToothStateEditorModal({
   onSave,
   saving = false,
 }) {
+  const { t } = useLanguage();
   const [stagedStates, setStagedStates] = useState([]);
   const [selectedStateType, setSelectedStateType] = useState("caries");
   const [selectedSurfaces, setSelectedSurfaces] = useState([]);
@@ -351,7 +353,7 @@ export function ToothStateEditorModal({
               color: "var(--text-secondary)",
               transition: "all 100ms",
             }}
-            title="Close"
+            title={t("Close")}
           >
             ✕
           </button>
@@ -391,17 +393,17 @@ export function ToothStateEditorModal({
                 activeStateType={selectedStateType}
               />
               <span style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 600 }}>
-                {supportsSurfaces ? "Click diagram to toggle surfaces" : "Live Visual Preview"}
+                {supportsSurfaces ? t("Click diagram to toggle surfaces") : t("Live Visual Preview")}
               </span>
             </div>
 
             <div style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-main)", marginBottom: 6 }}>
-                Active Conditions ({stagedStates.length})
+                {t("Active Conditions")} ({stagedStates.length})
               </div>
               {stagedStates.length === 0 ? (
                 <div style={{ fontSize: 12, color: "var(--text-muted)", fontStyle: "italic" }}>
-                  No conditions recorded yet. Select condition below and click Save.
+                  {t("No conditions recorded yet. Select condition below and click Save.")}
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 150, overflowY: "auto" }}>
@@ -435,7 +437,7 @@ export function ToothStateEditorModal({
                           />
                           <div>
                             <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-main)" }}>
-                              {def?.label || st.state_type}
+                              {def?.label ? t(def.label) : st.state_type}
                             </span>
                             {st.surfaces && st.surfaces.length > 0 && (
                               <span
@@ -449,12 +451,12 @@ export function ToothStateEditorModal({
                                   borderRadius: 4,
                                 }}
                               >
-                                Surfaces: {st.surfaces.join(", ")}
+                                {t("Surfaces")}: {st.surfaces.join(", ")}
                               </span>
                             )}
                             {st.notes && (
                               <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
-                                Note: {st.notes}
+                                {t("Note")}: {st.notes}
                               </div>
                             )}
                           </div>
@@ -474,7 +476,7 @@ export function ToothStateEditorModal({
                               cursor: "pointer",
                             }}
                           >
-                            Edit
+                            {t("Edit")}
                           </button>
                           <button
                             type="button"
@@ -490,7 +492,7 @@ export function ToothStateEditorModal({
                               cursor: "pointer",
                             }}
                           >
-                            Remove
+                            {t("Remove")}
                           </button>
                         </div>
                       </div>
@@ -515,7 +517,7 @@ export function ToothStateEditorModal({
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: "var(--text-main)" }}>
-                {editingId !== null ? `Editing Condition: ${currentDef?.label}` : "+ Add Condition"}
+                {editingId !== null ? `${t("Editing Condition:")} ${currentDef?.label ? t(currentDef.label) : ""}` : t("+ Add Condition")}
               </span>
               {editingId !== null && (
                 <button
@@ -534,7 +536,7 @@ export function ToothStateEditorModal({
                     textDecoration: "underline",
                   }}
                 >
-                  Clear Selection
+                  {t("Clear Selection")}
                 </button>
               )}
             </div>
@@ -557,7 +559,7 @@ export function ToothStateEditorModal({
             {/* Condition Chips Selection */}
             <div>
               <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-main)", marginBottom: 8 }}>
-                Select Condition / State
+                {t("Select Condition / State")}
               </label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {activeDefs.map((def) => {
@@ -590,7 +592,7 @@ export function ToothStateEditorModal({
                           backgroundColor: def.color,
                         }}
                       />
-                      {def.label}
+                      {t(def.label)}
                     </button>
                   );
                 })}
@@ -602,7 +604,7 @@ export function ToothStateEditorModal({
               <div style={{ padding: "12px", borderRadius: 8, backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-main)" }}>
-                    Affected Surfaces (Selected: {selectedSurfaces.length > 0 ? selectedSurfaces.join(", ") : "None"})
+                    {t("Affected Surfaces")} ({t("Selected")}: {selectedSurfaces.length > 0 ? selectedSurfaces.join(", ") : t("None")})
                   </label>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button
@@ -617,14 +619,14 @@ export function ToothStateEditorModal({
                       onClick={() => handleQuickSurface("ALL")}
                       style={{ fontSize: 11, padding: "3px 8px", borderRadius: 4, border: "1px solid var(--border-color)", backgroundColor: "var(--bg-card)", cursor: "pointer", fontWeight: 600 }}
                     >
-                      All
+                      {t("All")}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickSurface("CLEAR")}
                       style={{ fontSize: 11, padding: "3px 8px", borderRadius: 4, border: "1px solid var(--border-color)", backgroundColor: "var(--bg-card)", cursor: "pointer", fontWeight: 600 }}
                     >
-                      Clear
+                      {t("Clear")}
                     </button>
                   </div>
                 </div>
@@ -660,14 +662,14 @@ export function ToothStateEditorModal({
                           transition: "all 100ms",
                         }}
                       >
-                        <span>{s.label}</span>
+                        <span>{t(s.label)}</span>
                         <span style={{ fontSize: 11, fontWeight: 800 }}>[{s.code}]</span>
                       </button>
                     );
                   })}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>
-                  Click buttons above or click directly on the tooth diagram surfaces.
+                  {t("Click buttons above or click directly on the tooth diagram surfaces.")}
                 </div>
               </div>
             )}
@@ -675,12 +677,12 @@ export function ToothStateEditorModal({
             {/* Notes */}
             <div>
               <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-main)", marginBottom: 4 }}>
-                Clinical Notes / Remarks (saved with condition)
+                {t("Clinical Notes / Remarks (saved with condition)")}
               </label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Incipient lesion on mesial; watch margin..."
+                placeholder={t("e.g. Incipient lesion on mesial; watch margin...")}
                 rows={2}
                 style={{
                   width: "100%",
@@ -711,7 +713,7 @@ export function ToothStateEditorModal({
                 transition: "all 100ms",
               }}
             >
-              {editingId !== null ? "✓ Apply Edits to Condition List" : "+ Add As Additional Condition"}
+              {editingId !== null ? t("✓ Apply Edits to Condition List") : t("+ Add As Additional Condition")}
             </button>
           </div>
         </div>
@@ -741,7 +743,7 @@ export function ToothStateEditorModal({
               cursor: "pointer",
             }}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -760,7 +762,7 @@ export function ToothStateEditorModal({
               boxShadow: "var(--shadow-sm)",
             }}
           >
-            {saving ? "Saving Changes..." : `Save Changes to ${quadLabel}`}
+            {saving ? t("Saving Changes...") : t("Save Changes to {label}", { label: quadLabel })}
           </button>
         </div>
       </div>

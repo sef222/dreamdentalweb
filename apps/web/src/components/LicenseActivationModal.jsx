@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
+import { useLanguage } from "@/utils/useLanguage";
 
 export default function LicenseActivationModal({ isLicensed, onActivated }) {
+  const { t } = useLanguage();
   const [code, setCode] = useState("");
   const [clinicName, setClinicName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,7 +14,7 @@ export default function LicenseActivationModal({ isLicensed, onActivated }) {
   const handleActivate = async (e) => {
     e.preventDefault();
     if (!code) {
-      setError("Please enter a license key.");
+      setError(t("Please enter a license key."));
       return;
     }
 
@@ -29,12 +31,12 @@ export default function LicenseActivationModal({ isLicensed, onActivated }) {
       const data = await res.json();
       
       if (!data.success) {
-        setError(data.error || "Activation failed.");
+        setError(data.error || t("Activation failed."));
       } else {
         onActivated();
       }
     } catch (err) {
-      setError("Network error. Please ensure you are online.");
+      setError(t("Network error. Please ensure you are online."));
     } finally {
       setLoading(false);
     }
@@ -71,10 +73,10 @@ export default function LicenseActivationModal({ isLicensed, onActivated }) {
             />
           </div>
           <h1 style={{ margin: "0 0 8px 0", fontSize: 24, fontWeight: 700, color: "var(--text-main)", fontFamily: "'Outfit', 'Inter', sans-serif", letterSpacing: "-0.02em" }}>
-            Activate Dream Dental
+            {t("Activate Dream Dental")}
           </h1>
           <p style={{ margin: 0, fontSize: 15, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-            Please enter your license key to activate this installation.
+            {t("Please enter your license key to activate this installation.")}
           </p>
         </div>
 
@@ -87,7 +89,7 @@ export default function LicenseActivationModal({ isLicensed, onActivated }) {
 
           <div style={{ marginBottom: 20 }}>
             <label style={{ display: "block", marginBottom: 8, fontSize: 14, fontWeight: 600, color: "var(--text-main)" }}>
-              License Key
+              {t("License Key")}
             </label>
             <input 
               type="text"
@@ -105,7 +107,7 @@ export default function LicenseActivationModal({ isLicensed, onActivated }) {
 
           <div style={{ marginBottom: 32 }}>
             <label style={{ display: "block", marginBottom: 8, fontSize: 14, fontWeight: 600, color: "var(--text-main)" }}>
-              Clinic Name (Optional)
+              {t("Clinic Name (Optional)")}
             </label>
             <input 
               type="text"
@@ -133,7 +135,7 @@ export default function LicenseActivationModal({ isLicensed, onActivated }) {
               transition: "opacity 0.2s"
             }}
           >
-            {loading ? "Activating..." : "Activate License"}
+            {loading ? t("Activating...") : t("Activate License")}
           </button>
         </form>
       </div>

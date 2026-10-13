@@ -327,7 +327,7 @@ function Field({
   autoFocus,
 }) {
   return (
-    <div style={{ marginBottom: 12 }}>
+    <div style={{ marginBottom: 12, textAlign: "start" }}>
       <label style={labelStyle}>{label}</label>
       <input
         type={type}
@@ -336,7 +336,11 @@ function Field({
         required={required}
         minLength={minLength}
         autoFocus={autoFocus}
-        style={inputStyle}
+        style={{
+          ...inputStyle,
+          textAlign: "start",
+          direction: (type === "email" || type === "password") ? "ltr" : "inherit",
+        }}
         placeholder={placeholder}
       />
     </div>

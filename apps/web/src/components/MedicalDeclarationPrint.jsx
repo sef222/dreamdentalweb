@@ -43,7 +43,7 @@ export function MedicalDeclarationPrint({ patientName, patientId, date, notes })
         </div>`;
 
     const html = `<!DOCTYPE html>
-<html lang="ar" translate="no">
+<html lang="${isArabic ? "ar" : "en"}" dir="${isArabic ? "rtl" : "ltr"}" translate="no">
 <head>
   <meta charset="UTF-8" />
   <meta name="google" content="notranslate" />

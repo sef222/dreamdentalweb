@@ -799,6 +799,8 @@ CREATE TABLE IF NOT EXISTS dental_lab_orders (
   cost NUMERIC(12,2) NOT NULL DEFAULT 0,
   appointment_id INTEGER REFERENCES dental_appointments(id) ON DELETE SET NULL,
   invoice_id INTEGER REFERENCES dental_invoices(id) ON DELETE SET NULL,
+  treatment_plan_id INTEGER REFERENCES dental_treatment_plans(id) ON DELETE SET NULL,
+  procedure_id INTEGER REFERENCES dental_treatment_plan_items(id) ON DELETE SET NULL,
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -936,6 +938,8 @@ CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_patient ON dental_lab_orders (p
 CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_doctor ON dental_lab_orders (doctor_id);
 CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_appointment ON dental_lab_orders (appointment_id);
 CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_invoice ON dental_lab_orders (invoice_id);
+CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_treatment_plan ON dental_lab_orders (treatment_plan_id);
+CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_procedure ON dental_lab_orders (procedure_id);
 CREATE INDEX IF NOT EXISTS idx_dental_lab_orders_status ON dental_lab_orders (status);
 
 -- Composite Performance Indexes for High-Frequency Queries

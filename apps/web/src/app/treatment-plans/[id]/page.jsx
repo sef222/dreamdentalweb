@@ -27,11 +27,19 @@ import {
   Phone,
   Check,
   X,
-  Printer,
   UserCog,
   CalendarPlus,
   Percent,
+  TestTube,
 } from "lucide-react";
+
+const LAB_STATUS_BADGES = {
+  draft: { bg: "var(--bg-surface)", border: "var(--border-color)", text: "var(--text-secondary)", label: "Draft" },
+  sent: { bg: "#EFF6FF", border: "#BFDBFE", text: "#1D4ED8", label: "Sent to Lab" },
+  received: { bg: "#ECFDF5", border: "#A7F3D0", text: "#059669", label: "Received in Clinic" },
+  delivered: { bg: "#F0FDF4", border: "#BBF7D0", text: "#166534", label: "Delivered to Patient" },
+  cancelled: { bg: "#FEF2F2", border: "#FECACA", text: "#DC2626", label: "Cancelled" },
+};
 
 const STATUS_COLORS = {
   draft: "var(--text-secondary)",
@@ -480,18 +488,40 @@ export default function TreatmentPlanDetailPage({ params }) {
     });
 
     if (completableItems.length === 0) {
-      toast.warning("No completed appointment procedures found to invoice. Only procedures whose linked appointment is marked as Complete can be invoiced.");
+      toast.warning(t("No completed appointment procedures found to invoice. Only procedures whose linked appointment is marked as Complete can be invoiced."));
       return;
     }
 
-    const initialItems = completableItems.map((it) => ({
-      id: it.id,
-      description: it.procedure_name + (it.description ? " (" + it.description + ")" : ""),
-      quantity: it.quantity || 1,
-      unit_price: it.unit_price ?? it.cost ?? 0,
-      selected: true,
-      appointment_id: it.appointment_id,
-    }));
+    const initialItems = completableItems.map((it) => {
+      const qty = Number(it.quantity || 1);
+      const effectivePrice = (it.discounted_unit_price != null && Number(it.discounted_unit_price) >= 0)
+        ? Number(it.discounted_unit_price)
+        : (it.unit_price != null && Number(it.unit_price) >= 0)
+        ? Number(it.unit_price)
+        : (it.total_price != null && Number(it.total_price) >= 0 && qty > 0)
+        ? Number(it.total_price) / qty
+        : (it.cost != null && Number(it.cost) >= 0 && qty > 0)
+        ? Number(it.cost) / qty
+        : Number(it.cost ?? 0);
+
+      return {
+        id: it.id,
+        description: it.procedure_name + (it.description ? " (" + it.description + ")" : ""),
+        quantity: qty,
+        unit_price: effectivePrice,
+        original_unit_price: Number(it.original_unit_price || it.unit_price || effectivePrice),
+        discounted_unit_price: it.discounted_unit_price != null && Number(it.discounted_unit_price) >= 0 ? Number(it.discounted_unit_price) : effectivePrice,
+        source_bundle_id: it.source_bundle_id || null,
+        source_bundle_name: it.source_bundle_name || null,
+        bundle_instance_id: it.bundle_instance_id || null,
+        bundle_sort_order: it.bundle_sort_order ?? null,
+        bundle_discount_amount: 0,
+        bundle_discount_type: it.bundle_discount_type || null,
+        manual_price_override: true,
+        selected: true,
+        appointment_id: it.appointment_id,
+      };
+    });
 
     setInvoiceForm({
       items: initialItems,
@@ -506,7 +536,7 @@ export default function TreatmentPlanDetailPage({ params }) {
     if (e && e.preventDefault) e.preventDefault();
     const selected = (invoiceForm.items || []).filter((it) => it.selected);
     if (selected.length === 0) {
-      toast.warning("Please select at least one procedure to invoice");
+      toast.warning(t("Please select at least one procedure to invoice"));
       return;
     }
     setSavingAction(true);
@@ -525,8 +555,18 @@ export default function TreatmentPlanDetailPage({ params }) {
             description: it.description,
             quantity: it.quantity,
             unit_price: it.unit_price,
+            original_unit_price: it.original_unit_price,
+            discounted_unit_price: it.discounted_unit_price,
+            source_bundle_id: it.source_bundle_id,
+            source_bundle_name: it.source_bundle_name,
+            bundle_instance_id: it.bundle_instance_id,
+            bundle_sort_order: it.bundle_sort_order,
+            bundle_discount_amount: 0,
+            bundle_discount_type: it.bundle_discount_type,
+            manual_price_override: true,
             source_type: "treatment_plan_item",
             source_id: it.id !== "default" ? it.id : undefined,
+            appointment_id: it.appointment_id,
             treatment_plan_id: planId,
           })),
         }),
@@ -633,12 +673,13 @@ export default function TreatmentPlanDetailPage({ params }) {
     );
   }
 
-  const { plan, items = [], appointments = [], invoices = [], history = [], financials = {}, progress = {}, appointments_summary = {} } = data;
+  const { plan, items = [], appointments = [], lab_orders = [], invoices = [], history = [], financials = {}, progress = {}, appointments_summary = {} } = data;
 
   const TABS = [
     { id: "overview", label: t("Overview"), icon: <ClipboardList className="h-4 w-4" /> },
     { id: "procedures", label: `${t("Procedures")} (${items.length})`, icon: <CheckCircle2 className="h-4 w-4" /> },
     { id: "appointments", label: `${t("Appointments")} (${appointments.length})`, icon: <Calendar className="h-4 w-4" /> },
+    { id: "labs", label: `${t("Lab Orders")} (${lab_orders.length})`, icon: <TestTube className="h-4 w-4" /> },
     { id: "financial", label: t("Financial"), icon: <DollarSign className="h-4 w-4" /> },
     { id: "notes", label: t("Notes"), icon: <FileText className="h-4 w-4" /> },
     { id: "history", label: `${t("History")} (${history.length})`, icon: <History className="h-4 w-4" /> },
@@ -653,7 +694,7 @@ export default function TreatmentPlanDetailPage({ params }) {
             style={{
               position: "fixed",
               top: 24,
-              right: 24,
+              insetInlineEnd: 24,
               zIndex: 9999,
               backgroundColor: "var(--primary)",
               color: "#fff",
@@ -690,18 +731,10 @@ export default function TreatmentPlanDetailPage({ params }) {
               border: "1px solid var(--border-color)",
             }}
           >
-            <ArrowLeft className="h-4 w-4" /> {t("Back to Treatment Plans")}
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t("Back to Treatment Plans")}
           </a>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => window.print()}
-              icon={<Printer className="h-4 w-4" />}
-            >
-              {t("Print")}
-            </Button>
             <Button
               variant="secondary"
               size="sm"
@@ -777,14 +810,14 @@ export default function TreatmentPlanDetailPage({ params }) {
                   <User className="h-4 w-4" /> {plan.patient_name || t("Unknown Patient")}
                   {plan.file_number && (
                     <span style={{ fontSize: 11, backgroundColor: "var(--primary-bg)", color: "var(--primary)", padding: "1px 6px", borderRadius: 4 }}>
-                      #{plan.file_number}
+                      <bdi dir="ltr">#{plan.file_number}</bdi>
                     </span>
                   )}
                 </a>
 
                 {plan.patient_phone && (
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--text-muted)" }}>
-                    <Phone className="h-3.5 w-3.5" /> {plan.patient_phone}
+                    <Phone className="h-3.5 w-3.5" /> <bdi dir="ltr">{plan.patient_phone}</bdi>
                   </span>
                 )}
 
@@ -1040,12 +1073,12 @@ export default function TreatmentPlanDetailPage({ params }) {
                   <div style={{ overflowX: "auto" }}>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                       <thead>
-                        <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "left", color: "var(--text-muted)", fontSize: 11, textTransform: "uppercase" }}>
-                          <th style={{ padding: "8px 12px" }}>{t("Procedure")}</th>
-                          <th style={{ padding: "8px 12px", width: 80 }}>{t("Qty")}</th>
-                          <th style={{ padding: "8px 12px", width: 120 }}>{t("Price")}</th>
-                          <th style={{ padding: "8px 12px", width: 120 }}>{t("Total")}</th>
-                          <th style={{ padding: "8px 12px", width: 130 }}>{t("Status")}</th>
+                        <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "start", color: "var(--text-muted)", fontSize: 11, textTransform: "uppercase" }}>
+                          <th style={{ padding: "8px 12px", textAlign: "start" }}>{t("Procedure")}</th>
+                          <th style={{ padding: "8px 12px", width: 80, textAlign: "end" }}>{t("Qty")}</th>
+                          <th style={{ padding: "8px 12px", width: 120, textAlign: "end" }}>{t("Price")}</th>
+                          <th style={{ padding: "8px 12px", width: 120, textAlign: "end" }}>{t("Total")}</th>
+                          <th style={{ padding: "8px 12px", width: 130, textAlign: "start" }}>{t("Status")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1067,11 +1100,39 @@ export default function TreatmentPlanDetailPage({ params }) {
                                     </span>
                                   </div>
                                 )}
+                                {proc.lab_orders && proc.lab_orders.length > 0 && (
+                                  <div style={{ marginTop: 3, display: "flex", gap: 4, flexWrap: "wrap" }}>
+                                    {proc.lab_orders.map((lo) => {
+                                      const lBadge = LAB_STATUS_BADGES[lo.status] || LAB_STATUS_BADGES.draft;
+                                      return (
+                                        <span
+                                          key={lo.id}
+                                          style={{
+                                            fontSize: 10,
+                                            fontWeight: 600,
+                                            color: lBadge.color,
+                                            backgroundColor: lBadge.bg,
+                                            border: `1px solid ${lBadge.border}`,
+                                            padding: "1px 6px",
+                                            borderRadius: 4,
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            gap: 3,
+                                          }}
+                                          title={`${lo.lab_name} - ${lo.item_name} (${t(lBadge.label)})`}
+                                        >
+                                          <TestTube className="h-2.5 w-2.5" />
+                                          {lo.item_name} ({t(lBadge.label)})
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                )}
                               </td>
-                              <td style={{ padding: "10px 12px", color: "var(--text-secondary)" }}>{proc.quantity || 1}x</td>
-                              <td style={{ padding: "10px 12px", color: "var(--text-secondary)" }}>{money.format(proc.unit_price ?? proc.cost ?? 0)}</td>
-                              <td style={{ padding: "10px 12px", fontWeight: 600, color: "var(--text-main)" }}>{money.format(proc.total_price ?? (proc.quantity || 1) * (proc.unit_price ?? proc.cost ?? 0))}</td>
-                              <td style={{ padding: "10px 12px" }}>
+                              <td style={{ padding: "10px 12px", color: "var(--text-secondary)", textAlign: "end" }}>{proc.quantity || 1}x</td>
+                              <td style={{ padding: "10px 12px", color: "var(--text-secondary)", textAlign: "end" }}>{money.format(proc.unit_price ?? proc.cost ?? 0)}</td>
+                              <td style={{ padding: "10px 12px", fontWeight: 600, color: "var(--text-main)", textAlign: "end" }}>{money.format(proc.total_price ?? (proc.quantity || 1) * (proc.unit_price ?? proc.cost ?? 0))}</td>
+                              <td style={{ padding: "10px 12px", textAlign: "start" }}>
                                 <span style={{ fontSize: 11, fontWeight: 600, color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`, padding: "2px 8px", borderRadius: 999 }}>
                                   {t(badge.label)}
                                 </span>
@@ -1297,14 +1358,14 @@ export default function TreatmentPlanDetailPage({ params }) {
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "left", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                      <th style={{ padding: "10px 12px", width: 60 }}>{t("Order")}</th>
-                      <th style={{ padding: "10px 12px" }}>{t("Procedure")}</th>
-                      <th style={{ padding: "10px 12px", width: 90 }}>{t("Qty")}</th>
-                      <th style={{ padding: "10px 12px", width: 130 }}>{t("Unit Price")}</th>
-                      <th style={{ padding: "10px 12px", width: 130 }}>{t("Total Price")}</th>
-                      <th style={{ padding: "10px 12px", width: 160 }}>{t("Status")}</th>
-                      <th style={{ padding: "10px 12px", width: 100, textAlign: "right" }}>{t("Actions")}</th>
+                    <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "start", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                      <th style={{ padding: "10px 12px", width: 60, textAlign: "start" }}>{t("Order")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Procedure")}</th>
+                      <th style={{ padding: "10px 12px", width: 90, textAlign: "end" }}>{t("Qty")}</th>
+                      <th style={{ padding: "10px 12px", width: 130, textAlign: "end" }}>{t("Unit Price")}</th>
+                      <th style={{ padding: "10px 12px", width: 130, textAlign: "end" }}>{t("Total Price")}</th>
+                      <th style={{ padding: "10px 12px", width: 160, textAlign: "start" }}>{t("Status")}</th>
+                      <th style={{ padding: "10px 12px", width: 100, textAlign: "end" }}>{t("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1412,6 +1473,36 @@ export default function TreatmentPlanDetailPage({ params }) {
                                 </span>
                               </div>
                             )}
+                            {proc.lab_orders && proc.lab_orders.length > 0 && (
+                              <div style={{ marginTop: 4, display: "flex", gap: 4, flexWrap: "wrap" }}>
+                                {proc.lab_orders.map((lo) => {
+                                  const lBadge = LAB_STATUS_BADGES[lo.status] || LAB_STATUS_BADGES.draft;
+                                  return (
+                                    <a
+                                      key={lo.id}
+                                      href="/labs"
+                                      style={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 4,
+                                        fontSize: 11,
+                                        fontWeight: 600,
+                                        color: lBadge.color,
+                                        backgroundColor: lBadge.bg,
+                                        border: `1px solid ${lBadge.border}`,
+                                        padding: "2px 7px",
+                                        borderRadius: 4,
+                                        textDecoration: "none",
+                                      }}
+                                      title={`${lo.lab_name} - ${lo.item_name} (${t(lBadge.label)})`}
+                                    >
+                                      <TestTube className="h-3 w-3" />
+                                      {t("Lab")}: {lo.item_name} ({t(lBadge.label)})
+                                    </a>
+                                  );
+                                })}
+                              </div>
+                            )}
                             {proc.notes && (
                               <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2, fontStyle: "italic" }}>
                                 {t("Note:")} {proc.notes}
@@ -1420,22 +1511,22 @@ export default function TreatmentPlanDetailPage({ params }) {
                           </td>
 
                           {/* Quantity */}
-                          <td style={{ padding: "12px 12px", color: "var(--text-main)", fontWeight: 600 }}>
+                          <td style={{ padding: "12px 12px", color: "var(--text-main)", fontWeight: 600, textAlign: "end" }}>
                             {proc.quantity || 1}
                           </td>
 
                           {/* Unit Price */}
-                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
+                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)", textAlign: "end" }}>
                             {money.format(proc.unit_price ?? proc.cost ?? 0)}
                           </td>
 
                           {/* Total Price */}
-                          <td style={{ padding: "12px 12px", fontWeight: 700, color: "var(--text-main)" }}>
+                          <td style={{ padding: "12px 12px", fontWeight: 700, color: "var(--text-main)", textAlign: "end" }}>
                             {money.format(lineTotal)}
                           </td>
 
                           {/* Status Dropdown/Selector */}
-                          <td style={{ padding: "12px 12px" }}>
+                          <td style={{ padding: "12px 12px", textAlign: "start" }}>
                             <select
                               value={proc.status || "planned"}
                               onChange={(e) => handleProcedureStatusChange(proc.id, e.target.value)}
@@ -1459,7 +1550,7 @@ export default function TreatmentPlanDetailPage({ params }) {
                           </td>
 
                           {/* Actions */}
-                          <td style={{ padding: "12px 12px", textAlign: "right" }}>
+                          <td style={{ padding: "12px 12px", textAlign: "end" }}>
                             <div style={{ display: "inline-flex", gap: 6 }}>
                               <button
                                 onClick={() => openEditProcedureModal(proc)}
@@ -1560,13 +1651,13 @@ export default function TreatmentPlanDetailPage({ params }) {
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "left", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase" }}>
-                      <th style={{ padding: "10px 12px" }}>{t("Scheduled Time")}</th>
-                      <th style={{ padding: "10px 12px" }}>{t("Dentist / Clinician")}</th>
-                      <th style={{ padding: "10px 12px" }}>{t("Chair")}</th>
-                      <th style={{ padding: "10px 12px" }}>{t("Duration")}</th>
-                      <th style={{ padding: "10px 12px" }}>{t("Status")}</th>
-                      <th style={{ padding: "10px 12px" }}>{t("Notes")}</th>
+                    <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "start", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase" }}>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Scheduled Time")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Dentist / Clinician")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Chair")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Duration")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Status")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Notes")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1605,6 +1696,135 @@ export default function TreatmentPlanDetailPage({ params }) {
                         </td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB: LAB ORDERS */}
+        {activeTab === "labs" && (
+          <div style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-color)", borderRadius: 16, padding: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
+              <div>
+                <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--text-main)", margin: 0 }}>
+                  {t("Lab Orders")} ({lab_orders.length})
+                </h3>
+                <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: "4px 0 0" }}>
+                  {t("Track restorations, prosthetics, and dental lab cases linked to this treatment plan.")}
+                </p>
+              </div>
+              <a
+                href="/labs"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "9px 18px",
+                  borderRadius: 8,
+                  backgroundColor: "var(--primary)",
+                  color: "#fff",
+                  textDecoration: "none",
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+              >
+                <TestTube className="h-4 w-4" /> {t("Open Labs Module")}
+              </a>
+            </div>
+
+            {lab_orders.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "48px 0", color: "var(--text-muted)" }}>
+                <TestTube className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                <h4 style={{ fontSize: 16, fontWeight: 600, color: "var(--text-main)", margin: "0 0 6px" }}>
+                  {t("No lab orders linked")}
+                </h4>
+                <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "0 0 16px" }}>
+                  {t("Lab orders created for procedures in this treatment plan will automatically appear here.")}
+                </p>
+                <a
+                  href="/labs"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "8px 16px",
+                    borderRadius: 8,
+                    backgroundColor: "var(--primary)",
+                    color: "#fff",
+                    textDecoration: "none",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  <TestTube className="h-4 w-4" /> {t("Go to Labs")}
+                </a>
+              </div>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "start", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase" }}>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Order / Restoration")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Dental Lab")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Linked Procedure")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Doctor")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Status")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Patient Fee")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Lab Cost")}</th>
+                      <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Date Created")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lab_orders.map((lo) => {
+                      const badge = LAB_STATUS_BADGES[lo.status] || LAB_STATUS_BADGES.draft;
+                      return (
+                        <tr key={lo.id} style={{ borderBottom: "1px solid var(--border-color)" }}>
+                          <td style={{ padding: "12px 12px" }}>
+                            <div style={{ fontWeight: 700, color: "var(--text-main)" }}>
+                              {lo.item_name}
+                            </div>
+                            <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                              #{lo.id}
+                            </div>
+                          </td>
+                          <td style={{ padding: "12px 12px", color: "var(--text-main)", fontWeight: 500 }}>
+                            {lo.lab_name}
+                          </td>
+                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
+                            {lo.procedure_name || (lo.procedure_id ? `${t("Procedure")} #${lo.procedure_id}` : "—")}
+                          </td>
+                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
+                            {lo.doctor_name || "—"}
+                          </td>
+                          <td style={{ padding: "12px 12px" }}>
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 600,
+                                padding: "2px 8px",
+                                borderRadius: 999,
+                                backgroundColor: badge.bg,
+                                color: badge.color,
+                                border: `1px solid ${badge.border}`,
+                              }}
+                            >
+                              {t(badge.label)}
+                            </span>
+                          </td>
+                          <td style={{ padding: "12px 12px", fontWeight: 600, color: "var(--text-main)", textAlign: "end" }}>
+                            {money.format(lo.patient_fee || 0)}
+                          </td>
+                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)", textAlign: "end" }}>
+                            {money.format(lo.cost || 0)}
+                          </td>
+                          <td style={{ padding: "12px 12px", color: "var(--text-muted)", fontSize: 12 }}>
+                            {formatDateTime(lo.created_at)}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1773,33 +1993,33 @@ export default function TreatmentPlanDetailPage({ params }) {
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                     <thead>
-                      <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "left", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase" }}>
-                        <th style={{ padding: "10px 12px" }}>{t("Invoice #")}</th>
-                        <th style={{ padding: "10px 12px" }}>{t("Date")}</th>
-                        <th style={{ padding: "10px 12px" }}>{t("Subtotal")}</th>
-                        <th style={{ padding: "10px 12px" }}>{t("Total")}</th>
-                        <th style={{ padding: "10px 12px" }}>{t("Paid")}</th>
-                        <th style={{ padding: "10px 12px" }}>{t("Status")}</th>
+                      <tr style={{ borderBottom: "1px solid var(--border-color)", textAlign: "start", color: "var(--text-muted)", fontSize: 12, textTransform: "uppercase" }}>
+                        <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Invoice #")}</th>
+                        <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Date")}</th>
+                        <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Subtotal")}</th>
+                        <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Total")}</th>
+                        <th style={{ padding: "10px 12px", textAlign: "end" }}>{t("Paid")}</th>
+                        <th style={{ padding: "10px 12px", textAlign: "start" }}>{t("Status")}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {invoices.map((inv) => (
                         <tr key={inv.id} style={{ borderBottom: "1px solid var(--border-color)" }}>
-                          <td style={{ padding: "12px 12px", fontWeight: 700, color: "var(--primary)" }}>
+                          <td style={{ padding: "12px 12px", fontWeight: 700, color: "var(--primary)", textAlign: "start" }}>
                             <a href={`/financial?invoice_id=${inv.id}`} style={{ color: "inherit", textDecoration: "none" }}>
-                              {inv.invoice_number || `INV-${inv.id}`}
+                              <bdi dir="ltr">{inv.invoice_number || `INV-${inv.id}`}</bdi>
                             </a>
                           </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
+                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)", textAlign: "start" }}>
                             {formatDate(inv.created_at)}
                           </td>
-                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)" }}>
+                          <td style={{ padding: "12px 12px", color: "var(--text-secondary)", textAlign: "end" }}>
                             {money.format(inv.subtotal || 0)}
                           </td>
-                          <td style={{ padding: "12px 12px", fontWeight: 700, color: "var(--text-main)" }}>
+                          <td style={{ padding: "12px 12px", fontWeight: 700, color: "var(--text-main)", textAlign: "end" }}>
                             {money.format(inv.total || 0)}
                           </td>
-                          <td style={{ padding: "12px 12px", color: "#059669", fontWeight: 600 }}>
+                          <td style={{ padding: "12px 12px", color: "#059669", fontWeight: 600, textAlign: "end" }}>
                             {money.format(inv.paid_amount || 0)}
                           </td>
                           <td style={{ padding: "12px 12px" }}>

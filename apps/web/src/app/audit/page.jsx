@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui";
 import { useTime } from "@/utils/useTime";
+import { useLanguage } from "@/utils/useLanguage";
 
 const ACTION_THEME = {
   LOGIN: { color: "var(--primary)", bg: "var(--primary-bg)" },
@@ -22,6 +23,7 @@ const ACTION_THEME = {
 
 export default function AuditPage() {
   const { formatDateTime } = useTime();
+  const { t, isRTL } = useLanguage();
   const [logs, setLogs] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -85,7 +87,7 @@ export default function AuditPage() {
               setActionFilter(e.target.value);
               setPage(1);
             }}
-            placeholder="Filter by action (e.g. LOGIN, CREATE_PATIENT)..."
+            placeholder={t("Filter by action (e.g. LOGIN, CREATE_PATIENT)...")}
             style={{
               flex: 1,
               padding: "9px 14px",
@@ -215,14 +217,14 @@ export default function AuditPage() {
                           fontSize: 12,
                         }}
                       >
-                        {formatDateTime(log.created_at)}
+                        <bdi dir="ltr">{formatDateTime(log.created_at)}</bdi>
                       </td>
                       <td data-label="User" style={{ padding: "10px 16px" }}>
                         <div style={{ fontWeight: 600, color: "var(--text-main)" }}>
                           {log.user_name || "System"}
                         </div>
                         <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                          {log.email}
+                          <bdi dir="ltr">{log.email}</bdi>
                         </div>
                       </td>
                       <td data-label="Action" style={{ padding: "10px 16px" }}>
@@ -249,7 +251,7 @@ export default function AuditPage() {
                       >
                         {log.entity_type && (
                           <span>
-                            {log.entity_type} #{log.entity_id}
+                            {log.entity_type} <bdi dir="ltr">#{log.entity_id}</bdi>
                           </span>
                         )}
                       </td>
@@ -261,7 +263,7 @@ export default function AuditPage() {
                           fontSize: 12,
                         }}
                       >
-                        {log.ip_address || "—"}
+                        <bdi dir="ltr">{log.ip_address || "—"}</bdi>
                       </td>
                     </tr>
                   ))
@@ -289,7 +291,7 @@ export default function AuditPage() {
                     backgroundColor: "var(--bg-surface)",
                   }}
                 >
-                  ← Prev
+                  {isRTL ? "→" : "←"} {t("Prev")}
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
@@ -304,7 +306,7 @@ export default function AuditPage() {
                     backgroundColor: "var(--bg-surface)",
                   }}
                 >
-                  Next →
+                  {t("Next")} {isRTL ? "←" : "→"}
                 </button>
               </div>
             </div>

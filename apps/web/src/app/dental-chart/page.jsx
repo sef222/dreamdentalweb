@@ -11,6 +11,7 @@ import {
   getUniversalNumber,
   getAnatomicalToothName,
 } from "@/utils/toothNumbering";
+import { useLanguage } from "@/utils/useLanguage";
 
 const UPPER_ADULT = [
   18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28,
@@ -23,6 +24,7 @@ const UPPER_PRIMARY = [55, 54, 53, 52, 51, 61, 62, 63, 64, 65];
 const LOWER_PRIMARY = [85, 84, 83, 82, 81, 71, 72, 73, 74, 75];
 
 export default function DentalChartPage() {
+  const { t, isRTL } = useLanguage();
   const [patientSearch, setPatientSearch] = useState("");
   const [patients, setPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -202,7 +204,7 @@ export default function DentalChartPage() {
         ...(result.states || []),
       ]);
       setIsEditorOpen(false);
-      const successMsg = `${getToothQuadrantLabel(toothNumber)} updated successfully.`;
+      const successMsg = `${getToothQuadrantLabel(toothNumber)} ${t("updated successfully.")}`;
       setFeedback(successMsg);
       toast.success(successMsg);
 
@@ -216,12 +218,12 @@ export default function DentalChartPage() {
       console.error(e);
       // Revert optimistic update
       setStates(previousStates);
-      const errMsg = e.message || "Failed to save tooth states. Changes reverted.";
+      const errMsg = e.message || t("Failed to save tooth states. Changes reverted.");
       setFeedback(errMsg);
       toast.error(errMsg, {
-        description: "Network error saving tooth states. Please try again.",
+        description: t("Network error saving tooth states. Please try again."),
         action: {
-          label: "Retry",
+          label: t("Retry"),
           onClick: () => handleSaveToothStates(toothNumber, updatedStates),
         },
       });
@@ -310,10 +312,10 @@ export default function DentalChartPage() {
               margin: 0,
             }}
           >
-            Dental Charting
+            {t("Dental Charting")}
           </h1>
           <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
-            Interactive clinical odontogram with Palmer/Quadrant (TL 4), Universal (#1-32), and FDI (#11-48) support
+            {t("Interactive clinical odontogram with Palmer/Quadrant (TL 4), Universal (#1-32), and FDI (#11-48) support")}
           </p>
         </div>
 
@@ -336,7 +338,7 @@ export default function DentalChartPage() {
               marginBottom: 8,
             }}
           >
-            Select Patient
+            {t("Select Patient")}
           </label>
           <input
             value={patientSearch}
@@ -344,7 +346,7 @@ export default function DentalChartPage() {
               setPatientSearch(e.target.value);
               searchPatients(e.target.value);
             }}
-            placeholder="Search patient by name, file number..."
+            placeholder={t("Search patient by name, file number...")}
             style={{
               width: "100%",
               padding: "9px 12px",
@@ -428,7 +430,7 @@ export default function DentalChartPage() {
                     margin: 0,
                   }}
                 >
-                  Tooth Chart — {selectedPatient.first_name} {selectedPatient.last_name}
+                  {t("Tooth Chart")} — {selectedPatient.first_name} {selectedPatient.last_name}
                 </h3>
 
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -447,9 +449,9 @@ export default function DentalChartPage() {
                         cursor: "pointer",
                         transition: "all 100ms",
                       }}
-                      title="Palmer / Quadrant notation (e.g. TR 8, TL 4)"
+                      title={t("Palmer / Quadrant notation (e.g. TR 8, TL 4)")}
                     >
-                      Palmer
+                      {t("Palmer")}
                     </button>
                     <button
                       type="button"
@@ -457,7 +459,7 @@ export default function DentalChartPage() {
                       style={{
                         padding: "6px 10px",
                         border: "none",
-                        borderLeft: "1px solid var(--border-color)",
+                        borderInlineStart: "1px solid var(--border-color)",
                         backgroundColor: notation === "universal" ? "var(--primary)" : "transparent",
                         color: notation === "universal" ? "#FFFFFF" : "var(--text-secondary)",
                         fontSize: "12px",
@@ -465,9 +467,9 @@ export default function DentalChartPage() {
                         cursor: "pointer",
                         transition: "all 100ms",
                       }}
-                      title="Universal numbering system (#1 - #32)"
+                      title={t("Universal numbering system (#1 - #32)")}
                     >
-                      Universal (#1-32)
+                      {t("Universal (#1-32)")}
                     </button>
                     <button
                       type="button"
@@ -475,7 +477,7 @@ export default function DentalChartPage() {
                       style={{
                         padding: "6px 10px",
                         border: "none",
-                        borderLeft: "1px solid var(--border-color)",
+                        borderInlineStart: "1px solid var(--border-color)",
                         backgroundColor: notation === "fdi" ? "var(--primary)" : "transparent",
                         color: notation === "fdi" ? "#FFFFFF" : "var(--text-secondary)",
                         fontSize: "12px",
@@ -483,9 +485,9 @@ export default function DentalChartPage() {
                         cursor: "pointer",
                         transition: "all 100ms",
                       }}
-                      title="FDI two-digit notation (#11 - #48)"
+                      title={t("FDI two-digit notation (#11 - #48)")}
                     >
-                      FDI
+                      {t("FDI")}
                     </button>
                   </div>
 
@@ -505,7 +507,7 @@ export default function DentalChartPage() {
                         transition: "all 100ms",
                       }}
                     >
-                      Permanent Teeth (1-8)
+                      {t("Permanent Teeth (1-8)")}
                     </button>
                     <button
                       type="button"
@@ -513,7 +515,7 @@ export default function DentalChartPage() {
                       style={{
                         padding: "6px 14px",
                         border: "none",
-                        borderLeft: "1px solid var(--border-color)",
+                        borderInlineStart: "1px solid var(--border-color)",
                         backgroundColor: isPrimary ? "var(--primary)" : "transparent",
                         color: isPrimary ? "#FFFFFF" : "var(--text-secondary)",
                         fontSize: "12px",
@@ -522,7 +524,7 @@ export default function DentalChartPage() {
                         transition: "all 100ms",
                       }}
                     >
-                      Primary Teeth (A-E)
+                      {t("Primary Teeth (A-E)")}
                     </button>
                   </div>
                 </div>
@@ -531,11 +533,11 @@ export default function DentalChartPage() {
               {/* Mobile Quadrant Zoom Tabs */}
               <div className="flex md:hidden" style={{ gap: 4, flexWrap: "wrap", justifyContent: "center", marginBottom: 16 }}>
                 {[
-                  { id: "all", label: "Full Arch" },
-                  { id: "UR", label: "UR (Q1)" },
-                  { id: "UL", label: "UL (Q2)" },
-                  { id: "LL", label: "LL (Q3)" },
-                  { id: "LR", label: "LR (Q4)" },
+                  { id: "all", label: t("Full Arch") },
+                  { id: "UR", label: t("UR (Q1)") },
+                  { id: "UL", label: t("UL (Q2)") },
+                  { id: "LL", label: t("LL (Q3)") },
+                  { id: "LR", label: t("LR (Q4)") },
                 ].map((q) => (
                   <button
                     key={q.id}
@@ -561,12 +563,12 @@ export default function DentalChartPage() {
               {mobileQuadrant !== "all" ? (
                 <div style={{ width: "100%", padding: "14px", backgroundColor: "var(--bg-app)", borderRadius: "10px", border: "1px solid var(--border-color)", marginBottom: 16 }}>
                   <div style={{ textAlign: "center", fontSize: "13px", fontWeight: 700, color: "var(--text-main)", marginBottom: 12 }}>
-                    {mobileQuadrant === "UR" && (isPrimary ? "Upper Right Primary (TR A-E)" : "Upper Right Quadrant (TR 1-8)")}
-                    {mobileQuadrant === "UL" && (isPrimary ? "Upper Left Primary (TL A-E)" : "Upper Left Quadrant (TL 1-8)")}
-                    {mobileQuadrant === "LL" && (isPrimary ? "Lower Left Primary (BL A-E)" : "Lower Left Quadrant (BL 1-8)")}
-                    {mobileQuadrant === "LR" && (isPrimary ? "Lower Right Primary (BR A-E)" : "Lower Right Quadrant (BR 1-8)")}
+                    {mobileQuadrant === "UR" && (isPrimary ? t("Upper Right Primary (TR A-E)") : t("Upper Right Quadrant (TR 1-8)"))}
+                    {mobileQuadrant === "UL" && (isPrimary ? t("Upper Left Primary (TL A-E)") : t("Upper Left Quadrant (TL 1-8)"))}
+                    {mobileQuadrant === "LL" && (isPrimary ? t("Lower Left Primary (BL A-E)") : t("Lower Left Quadrant (BL 1-8)"))}
+                    {mobileQuadrant === "LR" && (isPrimary ? t("Lower Right Primary (BR A-E)") : t("Lower Right Quadrant (BR 1-8)"))}
                   </div>
-                  <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
+                  <div dir="ltr" style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", direction: "ltr" }}>
                     {mobileQuadrant === "UR" && currentUpper.slice(0, currentUpper.length / 2).map((n) => (
                       <ToothBox key={n} num={n} states={getStatesForTooth(n)} onSelect={handleSelectTooth} selected={selectedTooth === n} isPrimary={isPrimary} isLarge={true} notation={notation} />
                     ))}
@@ -594,10 +596,10 @@ export default function DentalChartPage() {
                       letterSpacing: "0.5px",
                     }}
                   >
-                    {isPrimary ? "UPPER JAW (Maxilla) — PRIMARY TEETH" : "UPPER JAW (Maxilla) — PERMANENT TEETH"}
+                    {isPrimary ? t("UPPER JAW (Maxilla) — PRIMARY TEETH") : t("UPPER JAW (Maxilla) — PERMANENT TEETH")}
                   </div>
-                  <div className="overflow-x-auto mobile-scroll-x max-w-full pb-2 w-full" style={{ WebkitOverflowScrolling: "touch" }}>
-                    <div style={{ display: "flex", gap: 4, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center" }}>
+                  <div dir="ltr" className="overflow-x-auto mobile-scroll-x max-w-full pb-2 w-full" style={{ WebkitOverflowScrolling: "touch", direction: "ltr" }}>
+                    <div dir="ltr" style={{ display: "flex", gap: 4, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center", direction: "ltr" }}>
                       {currentUpper.slice(0, currentUpper.length / 2).map((n) => (
                         <ToothBox
                           key={n}
@@ -635,8 +637,8 @@ export default function DentalChartPage() {
                   />
 
                   {/* Lower Jaw */}
-                  <div className="overflow-x-auto mobile-scroll-x max-w-full pb-2 w-full" style={{ WebkitOverflowScrolling: "touch" }}>
-                    <div style={{ display: "flex", gap: 4, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center" }}>
+                  <div dir="ltr" className="overflow-x-auto mobile-scroll-x max-w-full pb-2 w-full" style={{ WebkitOverflowScrolling: "touch", direction: "ltr" }}>
+                    <div dir="ltr" style={{ display: "flex", gap: 4, padding: "0 10px", minWidth: "max-content", margin: "0 auto", justifyContent: "center", direction: "ltr" }}>
                       {currentLower.slice(0, currentLower.length / 2).map((n) => (
                         <ToothBox
                           key={n}
@@ -672,7 +674,7 @@ export default function DentalChartPage() {
                       letterSpacing: "0.5px",
                     }}
                   >
-                    {isPrimary ? "LOWER JAW (Mandible) — PRIMARY TEETH" : "LOWER JAW (Mandible) — PERMANENT TEETH"}
+                    {isPrimary ? t("LOWER JAW (Mandible) — PRIMARY TEETH") : t("LOWER JAW (Mandible) — PERMANENT TEETH")}
                   </div>
                 </>
               )}
@@ -703,7 +705,7 @@ export default function DentalChartPage() {
                       }}
                     />
                     <span style={{ fontSize: 11, color: "var(--text-secondary)", fontWeight: 500 }}>
-                      {c.label}
+                      {t(c.label)}
                     </span>
                   </div>
                 ))}
@@ -760,11 +762,11 @@ export default function DentalChartPage() {
                   {/* Active States summary */}
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 }}>
-                      Active Conditions ({selectedToothStates.length}):
+                      {t("Active Conditions")} ({selectedToothStates.length}):
                     </div>
                     {selectedToothStates.length === 0 ? (
                       <div style={{ fontSize: 12, color: "var(--text-muted)", fontStyle: "italic", padding: "4px 0" }}>
-                        Healthy enamel (no condition recorded).
+                        {t("Healthy enamel (no condition recorded).")}
                       </div>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -784,7 +786,7 @@ export default function DentalChartPage() {
                           >
                             <div>
                               <span style={{ fontWeight: 700, color: "var(--text-main)" }}>
-                                {st.state_label || st.state_type}
+                                {t(st.state_label || st.state_type)}
                               </span>
                               {st.surfaces && st.surfaces.length > 0 && (
                                 <span style={{ marginLeft: 6, color: "var(--primary)", fontWeight: 800, fontSize: 11, backgroundColor: "var(--primary-bg)", padding: "1px 5px", borderRadius: 3 }}>
@@ -821,7 +823,7 @@ export default function DentalChartPage() {
                         boxShadow: "var(--shadow-sm)",
                       }}
                     >
-                      ✏️ Edit Tooth States (Full Editor)
+                      {t("✏️ Edit Tooth States (Full Editor)")}
                     </button>
 
                     <button
@@ -840,19 +842,19 @@ export default function DentalChartPage() {
                         cursor: "pointer",
                       }}
                     >
-                      Mark Healthy / Clear Conditions
+                      {t("Mark Healthy / Clear Conditions")}
                     </button>
                   </div>
 
                   {/* Quick Side-Panel Editor for immediate fast edits */}
                   <div style={{ borderTop: "1px solid var(--border-color)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-main)" }}>
-                      Quick Update for {selectedQuadLabel}
+                      {t("Quick Update for")} {selectedQuadLabel}
                     </div>
 
                     <div>
                       <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-                        Condition
+                        {t("Condition")}
                       </label>
                       <select
                         value={panelCondition}
@@ -873,7 +875,7 @@ export default function DentalChartPage() {
                       >
                         {definitions.map((d) => (
                           <option key={d.key} value={d.key}>
-                            {d.label}
+                            {t(d.label)}
                           </option>
                         ))}
                       </select>
@@ -882,7 +884,7 @@ export default function DentalChartPage() {
                     {panelSupportsSurfaces && (
                       <div>
                         <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-                          Affected Surfaces
+                          {t("Affected Surfaces")}
                         </label>
                         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                           {["M", "O", "D", "B", "L"].map((surf) => {
@@ -913,12 +915,12 @@ export default function DentalChartPage() {
 
                     <div>
                       <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-                        Notes
+                        {t("Notes")}
                       </label>
                       <input
                         value={panelNotes}
                         onChange={(e) => setPanelNotes(e.target.value)}
-                        placeholder="e.g. Incipient caries..."
+                        placeholder={t("e.g. Incipient caries...")}
                         style={{
                           width: "100%",
                           padding: "6px 8px",
@@ -947,7 +949,7 @@ export default function DentalChartPage() {
                         cursor: saving ? "not-allowed" : "pointer",
                       }}
                     >
-                      {saving ? "Saving..." : `Save ${panelDef?.label || "Condition"}`}
+                      {saving ? t("Saving...") : `${t("Save")} ${t(panelDef?.label || "Condition")}`}
                     </button>
                   </div>
                 </div>
@@ -963,7 +965,7 @@ export default function DentalChartPage() {
                     fontSize: 13,
                   }}
                 >
-                  Click any tooth to view its status and access the editor
+                  {t("Click any tooth to view its status and access the editor")}
                 </div>
               )}
 
@@ -985,10 +987,10 @@ export default function DentalChartPage() {
                       margin: 0,
                     }}
                   >
-                    Clinical Audit History
+                    {t("Clinical Audit History")}
                   </h3>
                   <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 600 }}>
-                    {history.length} events
+                    {history.length} {t("events")}
                   </span>
                 </div>
 
@@ -1036,7 +1038,7 @@ export default function DentalChartPage() {
                         </div>
 
                         <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-                          <span style={{ fontWeight: 600 }}>{h.state_label || stType}</span>
+                          <span style={{ fontWeight: 600 }}>{t(h.state_label || stType)}</span>
                           {surfaces.length > 0 && (
                             <span style={{ marginLeft: 4, color: "var(--primary)", fontWeight: 700 }}>
                               [{surfaces.join(", ")}]
@@ -1051,7 +1053,7 @@ export default function DentalChartPage() {
                         )}
 
                         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--text-muted)", marginTop: 2 }}>
-                          <span>{h.changed_by_name || "Dentist"}</span>
+                          <span>{h.changed_by_name || t("Dentist")}</span>
                           <span>{new Date(h.changed_at).toLocaleDateString("en", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                         </div>
                       </div>
@@ -1060,7 +1062,7 @@ export default function DentalChartPage() {
 
                   {history.length === 0 && (
                     <div style={{ color: "var(--text-secondary)", textAlign: "center", padding: "16px 0", fontSize: 13 }}>
-                      No dental chart history recorded yet.
+                      {t("No dental chart history recorded yet.")}
                     </div>
                   )}
                 </div>
@@ -1090,10 +1092,10 @@ export default function DentalChartPage() {
                 marginBottom: 6,
               }}
             >
-              Select a Patient
+              {t("Select a Patient")}
             </h3>
             <p style={{ color: "var(--text-muted)", fontSize: 14 }}>
-              Search for a patient above to open their dental chart
+              {t("Search for a patient above to open their dental chart")}
             </p>
           </div>
         )}

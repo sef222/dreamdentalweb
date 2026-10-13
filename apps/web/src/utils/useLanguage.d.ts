@@ -9,6 +9,8 @@ export function LanguageProvider({
 export function useLanguage(): {
   language: "en" | "ar" | string;
   isRTL: boolean;
+  t: (key: string, params?: Record<string, string | number>) => string;
+  setLanguage: (lang: "en" | "ar" | string) => void;
 };
 
 export function setLanguage(lang: "en" | "ar" | string): void;

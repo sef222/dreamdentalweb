@@ -67,28 +67,33 @@ try {
 
 // 2. Stamp targetVersion & Compile Web Application locally
 console.log('\n--- Step 2: Stamping Version & Compiling Web Application (Production Build) ---');
+const srcVersionTs = path.join(webDir, 'src', 'config', 'version.ts');
+const srcPkgJson = path.join(webDir, 'package.json');
+const originalVersionTsContent = existsSync(srcVersionTs) ? readFileSync(srcVersionTs, 'utf8') : null;
+const originalPkgJsonContent = existsSync(srcPkgJson) ? readFileSync(srcPkgJson, 'utf8') : null;
+const originalVersionMatch = originalVersionTsContent?.match(/CURRENT_VERSION\s*=\s*['"]([^'"]+)['"]/);
+const originalVersion = originalVersionMatch ? originalVersionMatch[1] : null;
+
 try {
-  const srcVersionTs = path.join(webDir, 'src', 'config', 'version.ts');
-  if (existsSync(srcVersionTs)) {
-    const vContent = readFileSync(srcVersionTs, 'utf8');
+  if (originalVersionTsContent !== null) {
     writeFileSync(
       srcVersionTs,
-      vContent.replace(/CURRENT_VERSION\s*=\s*['"][^'"]+['"]/, `CURRENT_VERSION = '${targetVersion}'`),
+      originalVersionTsContent.replace(/CURRENT_VERSION\s*=\s*['"][^'"]+['"]/, `CURRENT_VERSION = '${targetVersion}'`),
       'utf8'
     );
   }
-  const srcPkgJson = path.join(webDir, 'package.json');
-  if (existsSync(srcPkgJson)) {
-    const pContent = readFileSync(srcPkgJson, 'utf8');
+  if (originalPkgJsonContent !== null) {
     writeFileSync(
       srcPkgJson,
-      pContent.replace(/("version"\s*:\s*)"[^"]+"/, `$1"${targetVersion}"`),
+      originalPkgJsonContent.replace(/("version"\s*:\s*)"[^"]+"/, `$1"${targetVersion}"`),
       'utf8'
     );
   }
   execSync('bun run build', { cwd: webDir, stdio: 'inherit' });
   console.log('[Step 2] Production build succeeded.');
 } catch (err) {
+  if (originalVersionTsContent !== null) writeFileSync(srcVersionTs, originalVersionTsContent, 'utf8');
+  if (originalPkgJsonContent !== null) writeFileSync(srcPkgJson, originalPkgJsonContent, 'utf8');
   console.error('[Error] Web production build failed.');
   process.exit(1);
 }
@@ -226,6 +231,11 @@ const protectedPatterns = [
   'license_cache.json',
   'Patients',
   'xrays',
+  'dreamdental-i18n',
+  'service-account',
+  'credentials',
+  'private_key',
+  'gcp-key',
 ];
 
 function auditDir(dir) {
@@ -299,6 +309,30 @@ const channelLatest = {
 const latestPath = path.join(outputDir, 'latest.json');
 writeFileSync(latestPath, JSON.stringify(channelLatest, null, 2), 'utf8');
 console.log(`[Channel Index] Created: ${latestPath}`);
+
+// Restore local workspace version files so local installation can still test OTA upgrading to targetVersion
+if (originalVersionTsContent !== null) {
+  writeFileSync(srcVersionTs, originalVersionTsContent, 'utf8');
+}
+if (originalPkgJsonContent !== null) {
+  writeFileSync(srcPkgJson, originalPkgJsonContent, 'utf8');
+}
+if (originalVersion) {
+  const localServerAssetsDir = path.join(webDir, 'build', 'server', 'assets');
+  if (existsSync(localServerAssetsDir)) {
+    for (const file of readdirSync(localServerAssetsDir)) {
+      if (file.startsWith('version') && file.endsWith('.js')) {
+        const assetPath = path.join(localServerAssetsDir, file);
+        const assetContent = readFileSync(assetPath, 'utf8');
+        writeFileSync(
+          assetPath,
+          assetContent.replace(/CURRENT_VERSION\s*=\s*['"][^'"]+['"]/, `CURRENT_VERSION = "${originalVersion}"`),
+          'utf8'
+        );
+      }
+    }
+  }
+}
 
 console.log('\n================================================================');
 console.log('RELEASE PACKAGE READY FOR MANUAL UPLOAD');

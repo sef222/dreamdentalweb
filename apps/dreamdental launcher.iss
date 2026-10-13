@@ -55,8 +55,8 @@ Source: "icon.ico"; DestDir: "{app}\apps"; Flags: ignoreversion
 ; Production Web Application Assets
 Source: "web\package.json"; DestDir: "{app}\apps\web"; Flags: ignoreversion
 Source: "web\bun.lock"; DestDir: "{app}\apps\web"; Flags: ignoreversion
-Source: "web\build\*"; DestDir: "{app}\apps\web\build"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.bak,*.log,*.tmp,Thumbs.db,.DS_Store,.vite\*"
-Source: "web\public\*"; DestDir: "{app}\apps\web\public"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.bak,*.log,*.tmp,Thumbs.db,.DS_Store"
+Source: "web\build\*"; DestDir: "{app}\apps\web\build"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.bak,*.log,*.tmp,Thumbs.db,.DS_Store,.vite\*,*credentials*,*service-account*,*dreamdental-i18n*"
+Source: "web\public\*"; DestDir: "{app}\apps\web\public"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.bak,*.log,*.tmp,Thumbs.db,.DS_Store,*credentials*,*service-account*,*dreamdental-i18n*"
 Source: "web\db\schema.sql"; DestDir: "{app}\apps\web\db"; Flags: ignoreversion
 Source: "web\scripts\init-db.mjs"; DestDir: "{app}\apps\web\scripts"; Flags: ignoreversion
 

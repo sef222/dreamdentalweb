@@ -27,20 +27,10 @@ export async function GET(request) {
     plans = await sql`
       SELECT tp.*, u.first_name || ' ' || u.last_name as dentist_name,
         p.first_name || ' ' || p.last_name as patient_name,
-        a.id as appointment_id,
-        a.scheduled_at as appointment_scheduled_at,
-        a.status as appointment_status,
-        a.duration_minutes as appointment_duration_minutes
+        p.file_number
       FROM dental_treatment_plans tp
       LEFT JOIN dental_users u ON tp.dentist_id = u.id
       LEFT JOIN dental_patients p ON tp.patient_id = p.id
-      LEFT JOIN LATERAL (
-        SELECT id, scheduled_at, status, duration_minutes
-        FROM dental_appointments
-        WHERE treatment_plan_id = tp.id
-        ORDER BY scheduled_at ASC
-        LIMIT 1
-      ) a ON true
       WHERE tp.patient_id = ${patient_id}
       ORDER BY tp.created_at DESC
     `;
@@ -48,20 +38,10 @@ export async function GET(request) {
     plans = await sql`
       SELECT tp.*, u.first_name || ' ' || u.last_name as dentist_name,
         p.first_name || ' ' || p.last_name as patient_name,
-        a.id as appointment_id,
-        a.scheduled_at as appointment_scheduled_at,
-        a.status as appointment_status,
-        a.duration_minutes as appointment_duration_minutes
+        p.file_number
       FROM dental_treatment_plans tp
       LEFT JOIN dental_users u ON tp.dentist_id = u.id
       LEFT JOIN dental_patients p ON tp.patient_id = p.id
-      LEFT JOIN LATERAL (
-        SELECT id, scheduled_at, status, duration_minutes
-        FROM dental_appointments
-        WHERE treatment_plan_id = tp.id
-        ORDER BY scheduled_at ASC
-        LIMIT 1
-      ) a ON true
       ORDER BY tp.created_at DESC LIMIT 50
     `;
   }
@@ -72,15 +52,22 @@ export async function GET(request) {
 
     const [allAppointments, allLabOrders, allItems] = await Promise.all([
       sql`
-        SELECT id, scheduled_at, status, duration_minutes, treatment_type, treatment_plan_id, patient_id
-        FROM dental_appointments
-        WHERE treatment_plan_id = ANY(${planIds})
-        ORDER BY scheduled_at ASC
-      `,
+        SELECT DISTINCT a.id, a.scheduled_at, a.status, a.duration_minutes, a.treatment_type, a.treatment_plan_id, a.patient_id
+        FROM dental_appointments a
+        LEFT JOIN dental_treatment_plan_items tpi ON tpi.appointment_id = a.id
+        WHERE (
+          a.treatment_plan_id = ANY(${planIds})
+          OR tpi.plan_id = ANY(${planIds})
+          OR a.patient_id = ANY(${patientIds})
+        )
+        ORDER BY a.scheduled_at ASC, a.id ASC
+      `.catch(() => []),
       sql`
         SELECT lo.*
         FROM dental_lab_orders lo
-        WHERE lo.patient_id = ANY(${patientIds})
+        WHERE lo.treatment_plan_id = ANY(${planIds})
+           OR lo.procedure_id IN (SELECT id FROM dental_treatment_plan_items WHERE plan_id = ANY(${planIds}))
+           OR lo.patient_id = ANY(${patientIds})
         ORDER BY lo.created_at DESC
       `.catch(() => []),
       sql`
@@ -99,22 +86,30 @@ export async function GET(request) {
       itemsByPlan.set(item.plan_id, list);
     }
 
-    const labsByPatient = new Map();
-    for (const lo of allLabOrders) {
-      const list = labsByPatient.get(lo.patient_id) || [];
-      list.push(lo);
-      labsByPatient.set(lo.patient_id, list);
-    }
+    const now = new Date();
+    const nowTime = now.getTime();
+    const EXCLUDED_STATUSES = new Set(["cancelled", "completed", "no-show"]);
 
     for (const plan of plans) {
       plan.items = itemsByPlan.get(plan.id) || [];
-      // Appointments matching this plan specifically
-      const planAppts = allAppointments.filter((a) => a.treatment_plan_id === plan.id);
+      const planItemIds = new Set(plan.items.map(it => it.id));
+      const planItemApptIds = new Set(plan.items.map(it => it.appointment_id).filter(Boolean));
+      const otherPlanApptIds = new Set(
+        allItems.filter(it => it.plan_id !== plan.id && it.appointment_id).map(it => it.appointment_id)
+      );
+
+      // Appointments matching this plan specifically (sorted chronologically)
+      const planAppts = allAppointments
+        .filter((a) => a.treatment_plan_id === plan.id || planItemApptIds.has(a.id))
+        .sort((a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime());
       plan.appointments = planAppts;
-      const patientLabs = labsByPatient.get(plan.patient_id) || [];
       const planApptIds = new Set(planAppts.map(a => a.id));
-      plan.lab_orders = patientLabs.filter(
-        lo => lo.appointment_id && planApptIds.has(lo.appointment_id)
+
+      // Lab orders linked to this treatment plan, its procedures, or its appointments
+      plan.lab_orders = allLabOrders.filter(lo =>
+        lo.treatment_plan_id === plan.id ||
+        (lo.procedure_id && planItemIds.has(lo.procedure_id)) ||
+        (lo.appointment_id && planApptIds.has(lo.appointment_id) && (!lo.treatment_plan_id || lo.treatment_plan_id === plan.id))
       );
 
       // Card-level summary statistics
@@ -126,10 +121,31 @@ export async function GET(request) {
       const active_denom = procedure_count - cancelled_count;
       const progress_percent = active_denom > 0 ? Math.round((completed_count / active_denom) * 100) : 0;
 
-      const now = new Date();
-      const upcoming = plan.appointments.find(
-        (a) => new Date(a.scheduled_at) >= now && a.status !== "cancelled" && a.status !== "completed"
+      // Real upcoming appointments for this patient (strictly future or ongoing, not cancelled/completed/no-show)
+      const patientUpcoming = allAppointments
+        .filter((a) => {
+          if (a.patient_id !== plan.patient_id) return false;
+          if (EXCLUDED_STATUSES.has(a.status)) return false;
+          const schedTime = new Date(a.scheduled_at).getTime();
+          if (isNaN(schedTime)) return false;
+          const durationMins = a.duration_minutes || 30;
+          const endTime = schedTime + durationMins * 60000;
+          return schedTime >= nowTime || endTime >= nowTime || (schedTime >= nowTime - 12 * 3600000 && ["scheduled", "confirmed", "in_progress", "arrived"].includes(a.status));
+        })
+        .sort((a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime());
+
+      // 1. Prioritize chronologically earliest upcoming appointment linked to this plan
+      const upcomingPlanAppt = patientUpcoming.find(
+        (a) => a.treatment_plan_id === plan.id || planItemApptIds.has(a.id)
       );
+
+      // 2. Fallback to chronologically earliest upcoming appointment for patient that is NOT claimed by another plan
+      const unassignedPatientAppt = patientUpcoming.find((a) => {
+        const isOtherPlan = (a.treatment_plan_id != null && a.treatment_plan_id !== plan.id) || otherPlanApptIds.has(a.id);
+        return !isOtherPlan;
+      });
+
+      const upcoming = upcomingPlanAppt || unassignedPatientAppt || null;
 
       plan.procedure_count = procedure_count;
       plan.completed_count = completed_count;
@@ -139,6 +155,7 @@ export async function GET(request) {
       plan.progress_percent = progress_percent;
       plan.appointments_count = plan.appointments.length;
       plan.upcoming_appointment = upcoming ? upcoming.scheduled_at : null;
+      plan.upcoming_appointment_id = upcoming ? upcoming.id : null;
     }
   }
 

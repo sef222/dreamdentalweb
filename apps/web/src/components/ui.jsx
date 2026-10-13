@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { FolderOpen } from "lucide-react";
+import { useLanguage } from "../utils/useLanguage";
 
 export const Card = React.memo(function Card({ 
   children, 
@@ -290,8 +291,10 @@ export const PageHeader = React.memo(function PageHeader({
   );
 });
 
-export const Input = React.memo(function Input({ label, error, isRTL, style, required, hint, ...props }) {
+export const Input = React.memo(function Input({ label, error, isRTL, style, required, hint, type, ...props }) {
   const [focused, setFocused] = useState(false);
+  const isLtrType = type === "email" || type === "tel" || type === "password" || type === "url";
+
   return (
     <div style={{ marginBottom: "20px", ...style }}>
       {label && (
@@ -300,6 +303,7 @@ export const Input = React.memo(function Input({ label, error, isRTL, style, req
         </label>
       )}
       <input
+        type={type}
         {...props}
         onFocus={(e) => { setFocused(true); if(props.onFocus) props.onFocus(e); }}
         onBlur={(e) => { setFocused(false); if(props.onBlur) props.onBlur(e); }}
@@ -311,7 +315,8 @@ export const Input = React.memo(function Input({ label, error, isRTL, style, req
           backgroundColor: "var(--bg-card)",
           color: "var(--text-main)",
           fontSize: "14px",
-          textAlign: isRTL ? "right" : "left",
+          textAlign: isLtrType ? "left" : "start",
+          direction: isLtrType ? "ltr" : undefined,
           transition: "all 0.2s ease",
           boxShadow: focused && !error ? "0 0 0 3px rgba(47, 111, 106, 0.20)" : (error ? "0 0 0 3px rgba(220,38,38,0.15)" : "none"),
           ...props.style
@@ -342,13 +347,14 @@ export const Select = React.memo(function Select({ label, error, isRTL, options,
           onBlur={(e) => { setFocused(false); if(props.onBlur) props.onBlur(e); }}
           style={{
             width: "100%",
-            padding: "10px 32px 10px 14px",
+            padding: "10px 14px",
+            paddingInlineEnd: "36px",
             borderRadius: "var(--radius-md)",
             border: `1px solid ${error ? "var(--danger)" : (focused ? "var(--input-border-focus)" : "var(--input-border)")}`,
             backgroundColor: "var(--bg-card)",
             color: "var(--text-main)",
             fontSize: "14px",
-            textAlign: isRTL ? "right" : "left",
+            textAlign: "start",
             appearance: "none",
             transition: "all 0.2s ease",
             boxShadow: focused && !error ? "0 0 0 3px rgba(47, 111, 106, 0.20)" : (error ? "0 0 0 3px rgba(220,38,38,0.15)" : "none"),
@@ -360,7 +366,7 @@ export const Select = React.memo(function Select({ label, error, isRTL, options,
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        <span style={{ position: "absolute", [isRTL ? 'left' : 'right']: 14, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "var(--text-muted)" }}>▼</span>
+        <span style={{ position: "absolute", insetInlineEnd: 14, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "var(--text-muted)" }}>▼</span>
       </div>
       {error && <div style={{ color: "var(--danger)", fontSize: "12px", marginTop: "6px", fontWeight: 500, display: "flex", alignItems: "center", gap: 4 }}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -387,7 +393,9 @@ export const Skeleton = React.memo(function Skeleton({ width = "100%", height = 
   );
 });
 
-export const EmptyState = React.memo(function EmptyState({ icon, title = "No data", description = "", action }) {
+export const EmptyState = React.memo(function EmptyState({ icon, title, description = "", action }) {
+  const { t } = useLanguage();
+  const displayTitle = title || t("No data");
   return (
     <div style={{
       display: "flex",
@@ -404,7 +412,7 @@ export const EmptyState = React.memo(function EmptyState({ icon, title = "No dat
       <div style={{ marginBottom: "20px", color: "var(--text-muted)", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {icon || <FolderOpen size={48} strokeWidth={1.5} />}
       </div>
-      <h3 style={{ fontSize: "18px", fontWeight: 600, color: "var(--text-main)", margin: "0 0 8px 0", fontFamily: "Outfit, Inter, sans-serif" }}>{title}</h3>
+      <h3 style={{ fontSize: "18px", fontWeight: 600, color: "var(--text-main)", margin: "0 0 8px 0", fontFamily: "Outfit, Inter, sans-serif" }}>{displayTitle}</h3>
       {description && <p style={{ fontSize: "14px", color: "var(--text-muted)", margin: "0 0 24px 0", maxWidth: "420px", lineHeight: 1.5 }}>{description}</p>}
       {action && <div style={{ marginTop: 8 }}>{action}</div>}
     </div>
@@ -412,6 +420,7 @@ export const EmptyState = React.memo(function EmptyState({ icon, title = "No dat
 });
 
 export const SearchableSelect = React.memo(function SearchableSelect({ options, value, onChange, isMulti, placeholder, label, error, required, hint }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [dropdownStyle, setDropdownStyle] = useState({});
@@ -491,7 +500,7 @@ export const SearchableSelect = React.memo(function SearchableSelect({ options, 
         }}
       >
         <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: (!value || (isMulti && value.length === 0)) ? 400 : 500 }}>{displayValue}</span>
-        <span style={{ fontSize: 10, color: "var(--text-muted)", flexShrink: 0, marginLeft: 6, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "rotate(0deg)" }}>▼</span>
+        <span style={{ fontSize: 10, color: "var(--text-muted)", flexShrink: 0, marginInlineStart: 6, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "rotate(0deg)" }}>▼</span>
       </div>
 
       {open && (
@@ -500,7 +509,7 @@ export const SearchableSelect = React.memo(function SearchableSelect({ options, 
             <input
               autoFocus
               type="text"
-              placeholder="Search..."
+              placeholder={placeholder || t("Search...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onClick={(e) => e.stopPropagation()}
@@ -544,21 +553,21 @@ export const SearchableSelect = React.memo(function SearchableSelect({ options, 
                   )}
                   {o.label}
                   {isSelected && !isMulti && (
-                    <span style={{ marginLeft: "auto", color: "var(--primary)" }}>✓</span>
+                    <span style={{ marginInlineStart: "auto", color: "var(--primary)" }}>✓</span>
                   )}
                 </div>
               );
             })}
-            {filtered.length === 0 && <div style={{ padding: "24px", color: "var(--text-muted)", fontSize: 14, textAlign: "center" }}>No results found</div>}
+            {filtered.length === 0 && <div style={{ padding: "24px", color: "var(--text-muted)", fontSize: 14, textAlign: "center" }}>{t("No results found")}</div>}
           </div>
           {isMulti && value && value.length > 0 && (
             <div style={{ padding: "10px 16px", borderTop: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: "var(--bg-surface)" }}>
-              <span style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>{value.length} selected</span>
+              <span style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>{value.length} {t("selected")}</span>
               <button
                 onMouseDown={(e) => { e.preventDefault(); onChange([]); setOpen(false); }}
                 style={{ fontSize: 13, color: "var(--danger)", background: "none", border: "none", cursor: "pointer", fontWeight: 600 }}
               >
-                Clear all
+                {t("Clear all")}
               </button>
             </div>
           )}
@@ -583,6 +592,7 @@ export const Modal = React.memo(function Modal({
   style = {},
   showClose = true,
 }) {
+  const { t } = useLanguage();
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
@@ -678,7 +688,7 @@ export const Modal = React.memo(function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close modal"
+                aria-label={t("Close modal")}
                 style={{
                   background: "transparent",
                   border: "none",

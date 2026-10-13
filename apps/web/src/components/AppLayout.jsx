@@ -222,8 +222,8 @@ export default function AppLayout({ children }) {
         }
         @media (max-width: 767px) {
           .app-main-wrapper {
-            margin-left: 0 !important;
-            margin-right: 0 !important;
+            margin-inline-start: 0 !important;
+            margin-inline-end: 0 !important;
             width: 100% !important;
           }
         }
@@ -309,7 +309,7 @@ export default function AppLayout({ children }) {
             <button
               onClick={toggleTheme}
               style={{ background: "var(--bg-surface)", border: "1px solid var(--border-color)", cursor: "pointer", color: "var(--text-secondary)", width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-md)", transition: "all 0.2s" }}
-              title="Toggle theme"
+              title={t("Toggle theme")}
             >
               {theme === "light"
                 ? <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
@@ -328,7 +328,7 @@ export default function AppLayout({ children }) {
             <button
               onClick={() => setLanguage(language === "en" ? "ar" : "en")}
               style={{ background: "var(--bg-surface)", border: "1px solid var(--border-color)", cursor: "pointer", color: "var(--text-secondary)", width: 44, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-md)", transition: "all 0.2s", fontWeight: 600, fontSize: 13 }}
-              title="Toggle Language"
+              title={t("Toggle Language")}
             >
               {language === "en" ? "AR" : "EN"}
             </button>
@@ -336,7 +336,7 @@ export default function AppLayout({ children }) {
             <button
               onClick={() => setIsConnectModalOpen(true)}
               style={{ background: "var(--bg-surface)", border: "1px solid var(--border-color)", cursor: "pointer", color: "var(--text-secondary)", width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-md)", transition: "all 0.2s" }}
-              title="Connect Devices"
+              title={t("Connect Devices")}
             >
               <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <rect x="4" y="2" width="16" height="20" rx="2" ry="2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -375,8 +375,8 @@ export default function AppLayout({ children }) {
               transition: "transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
               transform: isQuickActionsOpen ? "rotate(45deg) scale(1.08)" : "rotate(0deg) scale(1)",
             }}
-            aria-label="Quick actions"
-            title="Quick Actions (Ctrl+N)"
+            aria-label={t("Quick actions")}
+            title={t("Quick Actions (Ctrl+N)")}
           >
             <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" /></svg>
           </button>

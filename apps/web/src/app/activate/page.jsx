@@ -276,7 +276,7 @@ export default function ActivatePage() {
               background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)",
               borderRadius: 10, padding: "14px 16px", color: "#fff",
               fontSize: 18, letterSpacing: "0.1em", fontFamily: "monospace",
-              fontWeight: 600, transition: "all 0.2s", textAlign: "center",
+              fontWeight: 600, transition: "all 0.2s", textAlign: "center", direction: "ltr",
             }}
           />
           <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 11, margin: "6px 0 0", textAlign: "center" }}>

@@ -3,8 +3,10 @@ import { CircleDollarSign } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui";
+import { useLanguage } from "@/utils/useLanguage";
 
 export default function UsersPage() {
+  const { t, isRTL } = useLanguage();
   const [users, setUsers] = useState([]);
   const [roles, setRoles] = useState([]);
   const [permissions, setPermissions] = useState([]);
@@ -55,7 +57,7 @@ export default function UsersPage() {
       const rd = await rRes.json();
       const pd = await pRes.json();
       if (!uRes.ok || !rRes.ok) {
-        setError(ud.error || rd.error || "Failed to load");
+        setError(ud.error || rd.error || t("Failed to load"));
         return;
       }
       setUsers(ud.users || []);
@@ -64,11 +66,11 @@ export default function UsersPage() {
       setRolePerms(rd.role_permissions || []);
       setProcedures(pd.templates || []);
     } catch (e) {
-      setError("Failed to load");
+      setError(t("Failed to load"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -95,7 +97,7 @@ export default function UsersPage() {
       });
       const d = await res.json();
       if (!res.ok) {
-        setError(d.error || "Failed to save");
+        setError(d.error || t("Failed to save"));
         setSaving(false);
         return;
       }
@@ -111,7 +113,7 @@ export default function UsersPage() {
       });
       load();
     } catch (e) {
-      setError("Failed to save");
+      setError(t("Failed to save"));
     } finally {
       setSaving(false);
     }
@@ -150,7 +152,7 @@ export default function UsersPage() {
       }
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to save role");
+        setError(data.error || t("Failed to save role"));
         return;
       }
       setShowRoleForm(false);
@@ -158,7 +160,7 @@ export default function UsersPage() {
       setRoleForm({ name: "", description: "", permissions: [] });
       load();
     } catch (e) {
-      setError("Failed to save role");
+      setError(t("Failed to save role"));
     } finally {
       setSaving(false);
     }
@@ -216,7 +218,7 @@ export default function UsersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to save permissions");
+        setError(data.error || t("Failed to save permissions"));
         return;
       }
       setShowPermForm(false);
@@ -224,7 +226,7 @@ export default function UsersPage() {
       setPermForm({ permissions: [] });
       load();
     } catch (e) {
-      setError("Failed to save permissions");
+      setError(t("Failed to save permissions"));
     } finally {
       setSaving(false);
     }
@@ -282,11 +284,11 @@ export default function UsersPage() {
         loadCommissions(activeDoctor.id);
       } else {
         const d = await res.json().catch(() => ({}));
-        setError(d.error || "Failed to save commission rate");
+        setError(d.error || t("Failed to save commission rate"));
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to save commission rate");
+      setError(t("Failed to save commission rate"));
     }
   };
 
@@ -301,11 +303,11 @@ export default function UsersPage() {
         loadCommissions(activeDoctor.id);
       } else {
         const d = await res.json().catch(() => ({}));
-        setError(d.error || "Failed to delete commission rate");
+        setError(d.error || t("Failed to delete commission rate"));
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to delete commission rate");
+      setError(t("Failed to delete commission rate"));
     }
   };
 
@@ -323,11 +325,11 @@ export default function UsersPage() {
         load();
       } else {
         const d = await res.json().catch(() => ({}));
-        setError(d.error || "Failed to update base commission rate");
+        setError(d.error || t("Failed to update base commission rate"));
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to update base commission rate");
+      setError(t("Failed to update base commission rate"));
     }
   };
 
@@ -352,10 +354,10 @@ export default function UsersPage() {
                 margin: 0,
               }}
             >
-              User Management
+              {t("User Management")}
             </h1>
             <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
-              Manage staff accounts and permissions
+              {t("Manage staff accounts and permissions")}
             </p>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -368,7 +370,7 @@ export default function UsersPage() {
                   setShowRoleForm(true);
                 }}
               >
-                + New Role
+                {t("+ New Role")}
               </Button>
             )}
             {tab === "users" && (
@@ -387,7 +389,7 @@ export default function UsersPage() {
                   setShowUserForm(true);
                 }}
               >
-                + New User
+                {t("+ New User")}
               </Button>
             )}
           </div>
@@ -402,9 +404,9 @@ export default function UsersPage() {
           }}
         >
           {[
-            ["users", "Users"],
-            ["roles", "Roles & Permissions"],
-            ["commissions", "Commissions"],
+            ["users", t("Users")],
+            ["roles", t("Roles & Permissions")],
+            ["commissions", t("Commissions")],
           ].map(([v, l]) => (
             <button
               key={v}
@@ -463,19 +465,19 @@ export default function UsersPage() {
                   }}
                 >
                   {[
-                    "Name",
-                    "Email",
-                    "Role",
-                    "Phone",
-                    "Last Login",
-                    "Status",
-                    "Actions",
+                    { key: "Name", label: t("Name"), align: "start" },
+                    { key: "Email", label: t("Email"), align: "start" },
+                    { key: "Role", label: t("Role"), align: "start" },
+                    { key: "Phone", label: t("Phone"), align: "start" },
+                    { key: "Last Login", label: t("Last Login"), align: "start" },
+                    { key: "Status", label: t("Status"), align: "start" },
+                    { key: "Actions", label: t("Actions"), align: "end" },
                   ].map((h) => (
                     <th
-                      key={h}
+                      key={h.key}
                       style={{
                         padding: "11px 16px",
-                        textAlign: "start",
+                        textAlign: h.align,
                         fontSize: 12,
                         fontWeight: 600,
                         color: "var(--text-secondary)",
@@ -483,7 +485,7 @@ export default function UsersPage() {
                         letterSpacing: "0.05em",
                       }}
                     >
-                      {h}
+                      {h.label}
                     </th>
                   ))}
                 </tr>
@@ -499,7 +501,7 @@ export default function UsersPage() {
                         color: "var(--text-muted)",
                       }}
                     >
-                      Loading...
+                      {t("Loading...")}
                     </td>
                   </tr>
                 ) : (
@@ -552,11 +554,12 @@ export default function UsersPage() {
                           padding: "12px 16px",
                           color: "var(--text-secondary)",
                           fontSize: 13,
+                          textAlign: "start",
                         }}
                       >
-                        {u.email}
+                        <bdi dir="ltr">{u.email}</bdi>
                       </td>
-                      <td data-label="Role" style={{ padding: "12px 16px" }}>
+                      <td data-label="Role" style={{ padding: "12px 16px", textAlign: "start" }}>
                         <span
                           style={{
                             backgroundColor: "var(--bg-subtle)",
@@ -576,22 +579,24 @@ export default function UsersPage() {
                           padding: "12px 16px",
                           color: "var(--text-secondary)",
                           fontSize: 13,
+                          textAlign: "start",
                         }}
                       >
-                        {u.phone || "—"}
+                        {u.phone ? <bdi dir="ltr">{u.phone}</bdi> : "—"}
                       </td>
                       <td data-label="Last Login"
                         style={{
                           padding: "12px 16px",
                           color: "var(--text-secondary)",
                           fontSize: 13,
+                          textAlign: "start",
                         }}
                       >
-                        {u.last_login
+                        <bdi dir="ltr">{u.last_login
                           ? new Date(u.last_login).toLocaleDateString("en")
-                          : "Never"}
+                          : t("Never")}</bdi>
                       </td>
-                      <td data-label="Status" style={{ padding: "12px 16px" }}>
+                      <td data-label="Status" style={{ padding: "12px 16px", textAlign: "start" }}>
                         <span
                           style={{
                             backgroundColor: u.is_active
@@ -604,11 +609,11 @@ export default function UsersPage() {
                             borderRadius: 999,
                           }}
                         >
-                          {u.is_active ? "ACTIVE" : "INACTIVE"}
+                          {u.is_active ? t("ACTIVE") : t("INACTIVE")}
                         </span>
                       </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <div style={{ display: "flex", gap: 6 }}>
+                      <td style={{ padding: "12px 16px", textAlign: "end" }}>
+                        <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
                           <button
                             onClick={() => {
                               setEditUser(u);
@@ -633,7 +638,7 @@ export default function UsersPage() {
                               fontWeight: 500,
                             }}
                           >
-                            Edit
+                            {t("Edit")}
                           </button>
                           <button
                             onClick={() => openUserPermissions(u)}
@@ -648,7 +653,7 @@ export default function UsersPage() {
                               fontWeight: 500,
                             }}
                           >
-                            Permissions
+                            {t("Permissions")}
                           </button>
                           <button
                             onClick={() => toggleUser(u)}
@@ -665,7 +670,7 @@ export default function UsersPage() {
                               fontWeight: 500,
                             }}
                           >
-                            {u.is_active ? "Disable" : "Enable"}
+                            {u.is_active ? t("Disable") : t("Enable")}
                           </button>
                         </div>
                       </td>
@@ -696,17 +701,17 @@ export default function UsersPage() {
                   }}
                 >
                   {[
-                    "Role",
-                    "Description",
-                    "Type",
-                    "Permissions Count",
-                    "Actions",
+                    { key: "Role", label: t("Role"), align: "start" },
+                    { key: "Description", label: t("Description"), align: "start" },
+                    { key: "Type", label: t("Type"), align: "start" },
+                    { key: "Permissions Count", label: t("Permissions Count"), align: "start" },
+                    { key: "Actions", label: t("Actions"), align: "end" },
                   ].map((h) => (
                     <th
-                      key={h}
+                      key={h.key}
                       style={{
                         padding: "11px 16px",
-                        textAlign: "start",
+                        textAlign: h.align,
                         fontSize: 12,
                         fontWeight: 600,
                         color: "var(--text-secondary)",
@@ -714,7 +719,7 @@ export default function UsersPage() {
                         letterSpacing: "0.05em",
                       }}
                     >
-                      {h}
+                      {h.label}
                     </th>
                   ))}
                 </tr>
@@ -770,7 +775,7 @@ export default function UsersPage() {
                             border: `1px solid ${r.is_custom ? "var(--warning-border)" : "var(--primary-border)"}`,
                           }}
                         >
-                          {r.is_custom ? "CUSTOM" : "SYSTEM"}
+                          {r.is_custom ? t("CUSTOM") : t("SYSTEM")}
                         </span>
                       </td>
                       <td data-label="Permissions Count"
@@ -781,10 +786,10 @@ export default function UsersPage() {
                         }}
                       >
                         {count === permissions.length
-                          ? "All permissions"
-                          : `${count} permissions`}
+                          ? t("All permissions")
+                          : t("{count} permissions", { count })}
                       </td>
-                      <td style={{ padding: "12px 16px" }}>
+                      <td style={{ padding: "12px 16px", textAlign: "end" }}>
                         <button
                           onClick={() => openEditRole(r)}
                           style={{
@@ -798,7 +803,7 @@ export default function UsersPage() {
                             fontWeight: 500,
                           }}
                         >
-                          Edit Permissions
+                          {t("Edit Permissions")}
                         </button>
                       </td>
                     </tr>
@@ -813,7 +818,7 @@ export default function UsersPage() {
         {tab === "commissions" && (
           <div className="flex flex-col lg:flex-row gap-6 items-start">
             <div className="w-full lg:w-72 shrink-0 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl p-4">
-              <h3 style={{ margin: "0 0 16px 0", fontSize: 16 }}>Doctors</h3>
+              <h3 style={{ margin: "0 0 16px 0", fontSize: 16 }}>{t("Doctors")}</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {users.map(u => (
                   <div
@@ -840,13 +845,13 @@ export default function UsersPage() {
                 <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 24 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
                     <h2 style={{ margin: 0, fontSize: 20 }}>
-                      Commission Splits for {activeDoctor.first_name} {activeDoctor.last_name}
+                      {t("Commission Splits for")} {activeDoctor.first_name} {activeDoctor.last_name}
                     </h2>
                   </div>
 
                   <div style={{ marginBottom: 24, display: "flex", alignItems: "center", gap: 12, padding: 16, backgroundColor: "var(--bg-app)", borderRadius: 8, border: "1px solid var(--border-color)", flexWrap: "wrap" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontWeight: 600, fontSize: 14 }}>Commission Mode:</span>
+                      <span style={{ fontWeight: 600, fontSize: 14 }}>{t("Commission Mode:")}</span>
                       <select
                         value={activeDoctor.commission_mode || "none"}
                         onChange={async (e) => {
@@ -864,13 +869,13 @@ export default function UsersPage() {
                         }}
                         style={{ padding: "6px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)" }}
                       >
-                        <option value="none">None (No Commission)</option>
-                        <option value="flat_rate">Flat Percentage on Total</option>
+                        <option value="none">{t("None (No Commission)")}</option>
+                        <option value="flat_rate">{t("Flat Percentage on Total")}</option>
                       </select>
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 8, opacity: activeDoctor.commission_mode === "none" ? 0.5 : 1 }}>
-                      <span style={{ fontWeight: 600, fontSize: 14 }}>Default Commission Rate (%):</span>
+                      <span style={{ fontWeight: 600, fontSize: 14 }}>{t("Default Commission Rate (%):")}</span>
                       <input 
                         type="number" 
                         value={activeDoctor.commission_rate || 0}
@@ -885,7 +890,7 @@ export default function UsersPage() {
               ) : (
                 <div style={{ padding: 60, textAlign: "center", border: "1px dashed var(--border-color)", borderRadius: 12, color: "var(--text-muted)" }}>
                   <div style={{ fontSize: 32, marginBottom: 16 }}><CircleDollarSign className="h-5 w-5 inline-block" /></div>
-                  Select a doctor from the sidebar to manage their commission splits.
+                  {t("Select a doctor from the sidebar to manage their commission splits.")}
                 </div>
               )}
             </div>
@@ -933,7 +938,7 @@ export default function UsersPage() {
                     margin: 0,
                   }}
                 >
-                  {editUser ? "Edit User" : "New User"}
+                  {editUser ? t("Edit User") : t("New User")}
                 </h2>
                 <button
                   onClick={() => {
@@ -954,7 +959,7 @@ export default function UsersPage() {
               <form onSubmit={handleSaveUser} style={{ padding: 24 }}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label style={lbl}>First Name *</label>
+                    <label style={lbl}>{t("First Name")} *</label>
                     <input
                       value={userForm.first_name}
                       onChange={(e) =>
@@ -968,7 +973,7 @@ export default function UsersPage() {
                     />
                   </div>
                   <div>
-                    <label style={lbl}>Last Name *</label>
+                    <label style={lbl}>{t("Last Name")} *</label>
                     <input
                       value={userForm.last_name}
                       onChange={(e) =>
@@ -982,7 +987,7 @@ export default function UsersPage() {
                     />
                   </div>
                   <div style={{ gridColumn: "1 / -1" }}>
-                    <label style={lbl}>Email *</label>
+                    <label style={lbl}>{t("Email")} *</label>
                     <input
                       type="email"
                       value={userForm.email}
@@ -996,8 +1001,8 @@ export default function UsersPage() {
                   <div style={{ gridColumn: "1 / -1" }}>
                     <label style={lbl}>
                       {editUser
-                        ? "New Password (leave blank to keep)"
-                        : "Password *"}
+                        ? t("New Password (leave blank to keep)")
+                        : t("Password *")}
                     </label>
                     <input
                       type="password"
@@ -1010,13 +1015,13 @@ export default function UsersPage() {
                       style={inp}
                       placeholder={
                         editUser
-                          ? "Leave blank to keep current"
-                          : "Min. 8 characters"
+                          ? t("Leave blank to keep current")
+                          : t("Min. 8 characters")
                       }
                     />
                   </div>
                   <div>
-                    <label style={lbl}>Role *</label>
+                    <label style={lbl}>{t("Role")} *</label>
                     <select
                       value={userForm.role_id}
                       onChange={(e) =>
@@ -1025,7 +1030,7 @@ export default function UsersPage() {
                       required
                       style={inp}
                     >
-                      <option value="">Select role</option>
+                      <option value="">{t("Select role")}</option>
                       {roles.map((r) => (
                         <option key={r.id} value={r.id}>
                           {r.name}
@@ -1034,7 +1039,7 @@ export default function UsersPage() {
                     </select>
                   </div>
                   <div>
-                    <label style={lbl}>Phone</label>
+                    <label style={lbl}>{t("Phone")}</label>
                     <input
                       value={userForm.phone}
                       onChange={(e) =>
@@ -1078,7 +1083,7 @@ export default function UsersPage() {
                       backgroundColor: "var(--bg-surface)",
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -1096,10 +1101,10 @@ export default function UsersPage() {
                     }}
                   >
                     {saving
-                      ? "Saving..."
+                      ? t("Saving...")
                       : editUser
-                        ? "Update User"
-                        : "Create User"}
+                        ? t("Update User")
+                        : t("Create User")}
                   </button>
                 </div>
               </form>
@@ -1152,7 +1157,7 @@ export default function UsersPage() {
                     margin: 0,
                   }}
                 >
-                  {editRole ? `Edit: ${editRole.name}` : "New Custom Role"}
+                  {editRole ? `${t("Edit")}: ${editRole.name}` : t("New Custom Role")}
                 </h2>
                 <button
                   onClick={() => {
@@ -1173,7 +1178,7 @@ export default function UsersPage() {
               <form onSubmit={handleSaveRole} style={{ padding: 24 }}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
                   <div>
-                    <label style={lbl}>Role Name *</label>
+                    <label style={lbl}>{t("Role Name")} *</label>
                     <input
                       value={roleForm.name}
                       onChange={(e) =>
@@ -1181,11 +1186,11 @@ export default function UsersPage() {
                       }
                       required
                       style={inp}
-                      placeholder="e.g. Dental Assistant"
+                      placeholder={t("e.g. Dental Assistant")}
                     />
                   </div>
                   <div>
-                    <label style={lbl}>Description</label>
+                    <label style={lbl}>{t("Description")}</label>
                     <input
                       value={roleForm.description}
                       onChange={(e) =>
@@ -1195,7 +1200,7 @@ export default function UsersPage() {
                         }))
                       }
                       style={inp}
-                      placeholder="Role description"
+                      placeholder={t("Role description")}
                     />
                   </div>
                 </div>
@@ -1208,7 +1213,7 @@ export default function UsersPage() {
                     marginBottom: 12,
                   }}
                 >
-                  Permissions
+                  {t("Permissions")}
                 </div>
                 {Object.entries(permsByCategory).map(([cat, perms]) => (
                   <div key={cat} style={{ marginBottom: 20 }}>
@@ -1293,7 +1298,7 @@ export default function UsersPage() {
                       backgroundColor: "var(--bg-surface)",
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -1310,7 +1315,7 @@ export default function UsersPage() {
                       cursor: "pointer",
                     }}
                   >
-                    {saving ? "Saving..." : "Save Permissions"}
+                    {saving ? t("Saving...") : t("Save Permissions")}
                   </button>
                 </div>
               </form>
@@ -1364,11 +1369,11 @@ export default function UsersPage() {
                       margin: 0,
                     }}
                   >
-                    Permissions: {editPermUser.first_name}{" "}
+                    {t("Permissions")}: {editPermUser.first_name}{" "}
                     {editPermUser.last_name}
                   </h2>
                   <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
-                    Saving creates a custom role for this user.
+                    {t("Saving creates a custom role for this user.")}
                   </div>
                 </div>
                 <button
@@ -1473,7 +1478,7 @@ export default function UsersPage() {
                       backgroundColor: "var(--bg-surface)",
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                   <button
                     type="submit"
@@ -1490,7 +1495,7 @@ export default function UsersPage() {
                       cursor: "pointer",
                     }}
                   >
-                    {saving ? "Saving..." : "Save User Permissions"}
+                    {saving ? t("Saving...") : t("Save User Permissions")}
                   </button>
                 </div>
               </form>

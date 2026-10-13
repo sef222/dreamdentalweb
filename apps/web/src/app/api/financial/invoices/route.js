@@ -105,6 +105,134 @@ export async function POST(request) {
 
     const effectiveTaxRate = tax_rate != null && tax_rate !== '' ? parseFloat(tax_rate) : settingsTaxRate;
 
+    // Resolve agreed prices for treatment plan items to protect against stale/0 prices or overriding agreed fees
+    const tpItemIds = selectedItems
+      .filter((it) => (it.source_type === "treatment_plan_item" || it.source_type === "treatment_plan") && it.source_id)
+      .map((it) => parseInt(it.source_id, 10))
+      .filter((id) => !isNaN(id) && id > 0);
+
+    if (tpItemIds.length > 0) {
+      const dbTpItems = await sql`
+        SELECT tpi.*, pt.name as template_name
+        FROM dental_treatment_plan_items tpi
+        LEFT JOIN dental_procedure_templates pt ON tpi.template_id = pt.id
+        WHERE tpi.id = ANY(${tpItemIds}::int[])
+      `;
+      const tpItemsMap = new Map();
+      for (const row of dbTpItems) {
+        tpItemsMap.set(Number(row.id), row);
+      }
+
+      for (const item of selectedItems) {
+        if ((item.source_type === "treatment_plan_item" || item.source_type === "treatment_plan") && tpItemsMap.has(Number(item.source_id))) {
+          const dbItem = tpItemsMap.get(Number(item.source_id));
+          const qty = Number(item.quantity || dbItem.quantity || 1);
+          const agreedPrice = (item.unit_price != null && Number(item.unit_price) >= 0)
+            ? Number(item.unit_price)
+            : (dbItem.discounted_unit_price != null && Number(dbItem.discounted_unit_price) >= 0)
+            ? Number(dbItem.discounted_unit_price)
+            : (dbItem.unit_price != null && Number(dbItem.unit_price) >= 0)
+            ? Number(dbItem.unit_price)
+            : (dbItem.total_price != null && Number(dbItem.total_price) >= 0 && qty > 0)
+            ? Number(dbItem.total_price) / qty
+            : (dbItem.cost != null && Number(dbItem.cost) >= 0 && qty > 0)
+            ? Number(dbItem.cost) / qty
+            : Number(dbItem.cost ?? 0);
+
+          item.unit_price = agreedPrice;
+          item.cost = agreedPrice;
+          item.manual_unit_price = agreedPrice;
+          item.original_unit_price = Number(item.original_unit_price || dbItem.original_unit_price || dbItem.unit_price || agreedPrice);
+          item.discounted_unit_price = (dbItem.discounted_unit_price != null && Number(dbItem.discounted_unit_price) >= 0)
+            ? Number(dbItem.discounted_unit_price)
+            : (item.discounted_unit_price != null && Number(item.discounted_unit_price) >= 0 ? Number(item.discounted_unit_price) : agreedPrice);
+          item.quantity = qty;
+          item.description = item.description || dbItem.procedure_name || "Treatment Procedure";
+          item.appointment_id = item.appointment_id || dbItem.appointment_id || null;
+          item.treatment_plan_id = item.treatment_plan_id || dbItem.plan_id || treatment_plan_id || null;
+          item.template_id = item.template_id || dbItem.template_id || null;
+          item.source_bundle_id = item.source_bundle_id || dbItem.source_bundle_id || null;
+          item.source_bundle_name = item.source_bundle_name || dbItem.source_bundle_name || null;
+          item.bundle_instance_id = item.bundle_instance_id || dbItem.bundle_instance_id || null;
+          item.bundle_sort_order = item.bundle_sort_order ?? dbItem.bundle_sort_order ?? null;
+          // Set bundle_discount_amount to 0 to prevent double discounting because agreedPrice is already net
+          item.bundle_discount_amount = 0;
+          item.bundle_discount_type = item.bundle_discount_type || dbItem.bundle_discount_type || null;
+          item.manual_price_override = true;
+          item.manual_override = true;
+        }
+      }
+    }
+
+    // Also resolve prices for appointment procedures (source_type === "procedure")
+    const procItemIds = selectedItems
+      .filter((it) => it.source_type === "procedure" && it.source_id)
+      .map((it) => parseInt(it.source_id, 10))
+      .filter((id) => !isNaN(id) && id > 0);
+
+    if (procItemIds.length > 0) {
+      const dbProcs = await sql`
+        SELECT ap.*, pt.name as template_name, pt.default_cost,
+          tpi.id as plan_item_id,
+          tpi.plan_id as plan_id,
+          tpi.unit_price as plan_unit_price,
+          tpi.discounted_unit_price as plan_discounted_unit_price,
+          tpi.total_price as plan_total_price,
+          tpi.quantity as plan_quantity,
+          tpi.cost as plan_cost,
+          tpi.procedure_name as plan_procedure_name
+        FROM dental_appointment_procedures ap
+        LEFT JOIN dental_procedure_templates pt ON ap.template_id = pt.id
+        LEFT JOIN dental_treatment_plan_items tpi ON tpi.appointment_procedure_id = ap.id
+        WHERE ap.id = ANY(${procItemIds}::int[])
+      `;
+      const procsMap = new Map();
+      for (const row of dbProcs) {
+        procsMap.set(Number(row.id), row);
+      }
+
+      for (const item of selectedItems) {
+        if (item.source_type === "procedure" && procsMap.has(Number(item.source_id))) {
+          const dbProc = procsMap.get(Number(item.source_id));
+          const qty = Number(item.quantity || dbProc.plan_quantity || 1);
+          let agreedPrice = null;
+          if (item.unit_price != null && Number(item.unit_price) >= 0) {
+            agreedPrice = Number(item.unit_price);
+          } else if (dbProc.plan_discounted_unit_price != null && Number(dbProc.plan_discounted_unit_price) >= 0) {
+            agreedPrice = Number(dbProc.plan_discounted_unit_price);
+          } else if (dbProc.plan_unit_price != null && Number(dbProc.plan_unit_price) >= 0) {
+            agreedPrice = Number(dbProc.plan_unit_price);
+          } else if (dbProc.plan_total_price != null && Number(dbProc.plan_total_price) >= 0 && qty > 0) {
+            agreedPrice = Number(dbProc.plan_total_price) / qty;
+          } else if (dbProc.cost_override != null && Number(dbProc.cost_override) >= 0) {
+            agreedPrice = Number(dbProc.cost_override);
+          } else if (dbProc.discounted_unit_price != null && Number(dbProc.discounted_unit_price) >= 0) {
+            agreedPrice = Number(dbProc.discounted_unit_price);
+          } else if (dbProc.original_unit_price != null && Number(dbProc.original_unit_price) >= 0) {
+            agreedPrice = Number(dbProc.original_unit_price);
+          } else if (dbProc.default_cost != null && Number(dbProc.default_cost) >= 0) {
+            agreedPrice = Number(dbProc.default_cost);
+          } else {
+            agreedPrice = 0;
+          }
+
+          item.unit_price = agreedPrice;
+          item.cost = agreedPrice;
+          item.manual_unit_price = agreedPrice;
+          item.original_unit_price = Number(item.original_unit_price || dbProc.original_unit_price || agreedPrice);
+          item.discounted_unit_price = agreedPrice;
+          item.quantity = qty;
+          item.description = item.description || dbProc.plan_procedure_name || dbProc.template_name || "Appointment Procedure";
+          item.appointment_id = item.appointment_id || dbProc.appointment_id || null;
+          item.treatment_plan_id = item.treatment_plan_id || dbProc.plan_id || null;
+          item.template_id = item.template_id || dbProc.template_id || null;
+          item.bundle_discount_amount = 0;
+          item.manual_price_override = true;
+          item.manual_override = true;
+        }
+      }
+    }
+
     const calculation = await calculateBundlePricing(
       selectedItems,
       discount || 0,

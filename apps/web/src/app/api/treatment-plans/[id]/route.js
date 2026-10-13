@@ -60,7 +60,10 @@ export async function GET(request, context) {
 
   // Ensure procedures from linked appointments are synchronized
   const linkedAppts = await sql`
-    SELECT id, status FROM dental_appointments WHERE treatment_plan_id = ${id}
+    SELECT DISTINCT a.id, a.status 
+    FROM dental_appointments a
+    WHERE a.treatment_plan_id = ${id}
+       OR a.id IN (SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_id IS NOT NULL)
   `;
   for (const appt of linkedAppts) {
     await syncAppointmentProceduresToTreatmentPlan(appt.id, id, appt.status);
@@ -77,7 +80,7 @@ export async function GET(request, context) {
     ORDER BY tpi.sort_order ASC, tpi.id ASC
   `;
 
-  // 3. Appointments from Appointments module (plan-linked appointments only)
+  // 3. Appointments from Appointments module (all plan-linked appointments)
   const appointments = await sql`
     SELECT a.id, a.scheduled_at, a.duration_minutes, a.status, a.notes, a.treatment_type,
       u.first_name || ' ' || u.last_name as dentist_name,
@@ -86,28 +89,184 @@ export async function GET(request, context) {
     LEFT JOIN dental_users u ON a.dentist_id = u.id
     LEFT JOIN dental_chairs c ON a.chair_id = c.id
     WHERE a.treatment_plan_id = ${id}
+       OR a.id IN (SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_id IS NOT NULL)
     ORDER BY a.scheduled_at ASC
   `;
 
-  // 4. Invoices & actual amount_paid from Financial module (reference only)
-  const invoices = await sql`
-    SELECT i.id, i.invoice_number, i.status, i.total, i.subtotal, i.discount, i.created_at,
-      COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0) as paid_amount
+  // Chronologically next upcoming appointment for patient/plan from real source of truth
+  const upcomingApptRows = await sql`
+    SELECT a.id, a.scheduled_at, a.duration_minutes, a.status, a.notes, a.treatment_type, a.treatment_plan_id,
+      u.first_name || ' ' || u.last_name as dentist_name,
+      c.name as chair_name,
+      CASE 
+        WHEN (a.treatment_plan_id = ${id} OR a.id IN (
+          SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_id IS NOT NULL
+        )) THEN 1
+        WHEN (a.treatment_plan_id IS NOT NULL AND a.treatment_plan_id != ${id}) OR a.id IN (
+          SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id != ${id} AND appointment_id IS NOT NULL
+        ) THEN 3
+        ELSE 2
+      END as relevancy_rank
+    FROM dental_appointments a
+    LEFT JOIN dental_users u ON a.dentist_id = u.id
+    LEFT JOIN dental_chairs c ON a.chair_id = c.id
+    WHERE a.patient_id = ${plan.patient_id}
+      AND (
+        a.scheduled_at >= NOW()
+        OR (a.scheduled_at + (COALESCE(a.duration_minutes, 30) || ' minutes')::interval) >= NOW()
+        OR (a.scheduled_at >= (NOW() - INTERVAL '12 hours') AND a.status IN ('scheduled', 'confirmed', 'in_progress', 'arrived'))
+      )
+      AND a.status NOT IN ('cancelled', 'completed', 'no-show')
+    ORDER BY relevancy_rank ASC, a.scheduled_at ASC
+  `;
+  // Exclude appointments claimed by other treatment plans (relevancy_rank = 3)
+  const relevantUpcoming = upcomingApptRows.filter((a) => a.relevancy_rank < 3);
+  const upcoming_appointment = relevantUpcoming[0] || null;
+  if (upcoming_appointment) {
+    plan.upcoming_appointment = upcoming_appointment.scheduled_at;
+    plan.upcoming_appointment_id = upcoming_appointment.id;
+  } else {
+    plan.upcoming_appointment = null;
+    plan.upcoming_appointment_id = null;
+  }
+
+  // 4. Lab Orders from source of truth (dental_lab_orders)
+  const labOrders = await sql`
+    SELECT lo.*,
+      u.first_name || ' ' || u.last_name as doctor_name,
+      a.scheduled_at as appointment_scheduled_at,
+      i.invoice_number,
+      tpi.procedure_name
+    FROM dental_lab_orders lo
+    LEFT JOIN dental_users u ON lo.doctor_id = u.id
+    LEFT JOIN dental_appointments a ON lo.appointment_id = a.id
+    LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
+    LEFT JOIN dental_treatment_plan_items tpi ON lo.procedure_id = tpi.id
+    WHERE lo.treatment_plan_id = ${id}
+       OR lo.procedure_id IN (SELECT id FROM dental_treatment_plan_items WHERE plan_id = ${id})
+       OR (
+         lo.treatment_plan_id IS NULL
+         AND lo.procedure_id IS NULL
+         AND lo.appointment_id IS NOT NULL
+         AND lo.appointment_id IN (
+           SELECT id FROM dental_appointments WHERE treatment_plan_id = ${id}
+           UNION
+           SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_id IS NOT NULL
+         )
+       )
+    ORDER BY lo.created_at DESC
+  `;
+
+  const labOrdersByProcId = new Map();
+  for (const lo of labOrders) {
+    if (lo.procedure_id) {
+      const list = labOrdersByProcId.get(Number(lo.procedure_id)) || [];
+      list.push(lo);
+      labOrdersByProcId.set(Number(lo.procedure_id), list);
+    }
+  }
+
+  // Count items associated with each appointment to prevent cross-procedure bleed
+  const itemsByApptId = new Map();
+  for (const item of items) {
+    if (item.appointment_id) {
+      const list = itemsByApptId.get(Number(item.appointment_id)) || [];
+      list.push(item);
+      itemsByApptId.set(Number(item.appointment_id), list);
+    }
+  }
+
+  for (const item of items) {
+    const directLabs = labOrdersByProcId.get(Number(item.id)) || [];
+    // Only associate an unassigned appointment-level lab if this procedure is the single procedure on the appointment
+    const apptLabs = [];
+    if (item.appointment_id) {
+      const procsOnAppt = itemsByApptId.get(Number(item.appointment_id)) || [];
+      if (procsOnAppt.length === 1) {
+        for (const lo of labOrders) {
+          if (!lo.procedure_id && Number(lo.appointment_id) === Number(item.appointment_id)) {
+            apptLabs.push(lo);
+          }
+        }
+      }
+    }
+
+    const combined = [...directLabs];
+    for (const al of apptLabs) {
+      if (!combined.some(x => x.id === al.id)) combined.push(al);
+    }
+    item.lab_orders = combined;
+    item.lab_order = combined[0] || null;
+    item.has_lab_order = combined.length > 0;
+  }
+
+  // 5. Invoices & actual amount_paid from Financial module (reference only)
+  const planItemIds = new Set(items.map((it) => Number(it.id)));
+  const planApIds = new Set(items.map((it) => Number(it.appointment_procedure_id)).filter(Boolean));
+  const planApptIds = new Set(items.map((it) => Number(it.appointment_id)).filter(Boolean));
+  for (const a of appointments) {
+    if (a.id) planApptIds.add(Number(a.id));
+  }
+
+  const rawInvoices = await sql`
+    SELECT DISTINCT i.id, i.invoice_number, i.status, i.total, i.subtotal, i.discount, i.created_at, i.treatment_plan_id
     FROM dental_invoices i
+    LEFT JOIN dental_invoice_items dii ON dii.invoice_id = i.id
     WHERE i.treatment_plan_id = ${id}
+       OR dii.treatment_plan_id = ${id}
+       OR (dii.source_type = 'treatment_plan_item' AND dii.source_id IN (
+            SELECT id FROM dental_treatment_plan_items WHERE plan_id = ${id}
+          ))
+       OR (dii.source_type = 'procedure' AND dii.source_id IN (
+            SELECT appointment_procedure_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_procedure_id IS NOT NULL
+          ))
+       OR (dii.appointment_id IS NOT NULL AND dii.appointment_id IN (
+            SELECT appointment_id FROM dental_treatment_plan_items WHERE plan_id = ${id} AND appointment_id IS NOT NULL
+          ))
     ORDER BY i.created_at DESC
   `;
 
-  // Compute actual payments across all invoices for this treatment plan
-  const paidRow = await sql`
-    SELECT COALESCE(SUM(dp.amount), 0) as total_paid
-    FROM dental_payments dp
-    JOIN dental_invoices di ON dp.invoice_id = di.id
-    WHERE di.treatment_plan_id = ${id}
-  `;
-  const amount_paid = Number(paidRow[0]?.total_paid || 0);
+  let totalPlanPaid = 0;
+  const invoices = [];
 
-  // 5. History log
+  for (const inv of rawInvoices) {
+    const pmtRes = await sql`SELECT COALESCE(SUM(amount), 0) as paid FROM dental_payments WHERE invoice_id = ${inv.id}`;
+    const invPaid = Number(pmtRes[0]?.paid || 0);
+    const invTotal = Number(inv.total || 0);
+
+    const invoiceItems = await sql`SELECT * FROM dental_invoice_items WHERE invoice_id = ${inv.id}`;
+    const matchingItems = invoiceItems.filter((dii) => {
+      if (Number(dii.treatment_plan_id) === id) return true;
+      if (dii.source_type === "treatment_plan" && Number(dii.source_id) === id) return true;
+      if (dii.source_type === "treatment_plan_item" && planItemIds.has(Number(dii.source_id))) return true;
+      if (dii.source_type === "procedure" && planApIds.has(Number(dii.source_id))) return true;
+      if (dii.appointment_id && planApptIds.has(Number(dii.appointment_id))) return true;
+      if (inv.treatment_plan_id === id && !dii.treatment_plan_id) return true;
+      return false;
+    });
+
+    let planItemsTotal = 0;
+    if (invoiceItems.length > 0) {
+      planItemsTotal = matchingItems.reduce((sum, it) => sum + Number(it.total || 0), 0);
+    } else if (inv.treatment_plan_id === id) {
+      planItemsTotal = invTotal;
+    }
+
+    const payRatio = invTotal > 0 ? Math.min(1, Math.max(0, invPaid / invTotal)) : 1;
+    const planPaid = Math.min(planItemsTotal, planItemsTotal * payRatio);
+    totalPlanPaid += planPaid;
+
+    invoices.push({
+      ...inv,
+      paid_amount: invPaid,
+      plan_paid_amount: planPaid,
+      plan_items_total: planItemsTotal,
+    });
+  }
+
+  const amount_paid = totalPlanPaid;
+
+  // 6. History log
   const history = await sql`
     SELECT *
     FROM dental_treatment_plan_history
@@ -117,14 +276,22 @@ export async function GET(request, context) {
   `;
 
   // Financial summary calculations
-  const estimated_total = items.reduce((sum, item) => {
-    const qty = Number(item.quantity || 1);
-    const price = Number(item.unit_price ?? item.cost ?? 0);
-    const itemTotal = item.total_price != null && Number(item.total_price) > 0
-      ? Number(item.total_price)
-      : qty * price;
-    return sum + itemTotal;
-  }, 0);
+  const estimated_total = items
+    .filter((i) => i.status !== "cancelled")
+    .reduce((sum, item) => {
+      const qty = Number(item.quantity || 1);
+      const price = (item.discounted_unit_price != null && Number(item.discounted_unit_price) >= 0)
+        ? Number(item.discounted_unit_price)
+        : (item.unit_price != null && Number(item.unit_price) >= 0)
+        ? Number(item.unit_price)
+        : (item.total_price != null && Number(item.total_price) >= 0 && qty > 0)
+        ? Number(item.total_price) / qty
+        : Number(item.cost ?? 0);
+      const itemTotal = (item.total_price != null && Number(item.total_price) >= 0)
+        ? Number(item.total_price)
+        : qty * price;
+      return sum + itemTotal;
+    }, 0);
 
   const discount = Number(plan.discount || 0);
   const final_total = Math.max(0, estimated_total - discount);
@@ -141,17 +308,13 @@ export async function GET(request, context) {
     ? Math.round((completed_procedures / active_denominator) * 100)
     : 0;
 
-  // Appointments summary
-  const now = new Date();
-  const upcoming_appointment = appointments.find(
-    (a) => new Date(a.scheduled_at) >= now && a.status !== "cancelled" && a.status !== "completed"
-  ) || null;
   const completed_appointments_count = appointments.filter((a) => a.status === "completed").length;
 
   return Response.json({
     plan,
     items,
     appointments,
+    lab_orders: labOrders,
     invoices,
     history,
     financials: {

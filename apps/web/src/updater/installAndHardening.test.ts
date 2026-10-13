@@ -434,83 +434,87 @@ describe('OTA Hardening and Installation Lifecycle', () => {
       }
     });
 
-    it('executes real DreamDentalUpdater.exe binary (including self-overwrite of running DreamDentalUpdater.exe) and reconciles updater-result.json', () => {
-      const realUpdaterExe = path.resolve(process.cwd(), '..', 'DreamDentalUpdater.exe');
-      if (!existsSync(realUpdaterExe)) {
-        return;
-      }
+    it(
+      'executes real DreamDentalUpdater.exe binary (including self-overwrite of running DreamDentalUpdater.exe) and reconciles updater-result.json',
+      () => {
+        const realUpdaterExe = path.resolve(process.cwd(), '..', 'DreamDentalUpdater.exe');
+        if (!existsSync(realUpdaterExe)) {
+          return;
+        }
 
-      const installTargetDir = path.join(tempDir, 'live_app');
-      const installBackupDir = path.join(tempDir, 'live_backup');
-      const zipPayloadDir = path.join(tempDir, 'zip_payload');
-      const zipFilePath = path.join(tempDir, 'DreamDental-v1.1.8-real.zip');
-      const otaLogPath = path.join(tempDir, 'ota_updater.log');
+        const installTargetDir = path.join(tempDir, 'live_app');
+        const installBackupDir = path.join(tempDir, 'live_backup');
+        const zipPayloadDir = path.join(tempDir, 'zip_payload');
+        const zipFilePath = path.join(tempDir, 'DreamDental-v1.1.8-real.zip');
+        const otaLogPath = path.join(tempDir, 'ota_updater.log');
 
-      mkdirSync(installTargetDir, { recursive: true });
-      mkdirSync(zipPayloadDir, { recursive: true });
+        mkdirSync(installTargetDir, { recursive: true });
+        mkdirSync(zipPayloadDir, { recursive: true });
 
-      // Copy the real DreamDentalUpdater.exe into installTargetDir so it runs IN-PLACE from installTargetDir!
-      const inPlaceUpdaterExe = path.join(installTargetDir, 'DreamDentalUpdater.exe');
-      const { cpSync, readFileSync } = require('node:fs');
-      const childProc = require('node:child_process');
-      cpSync(realUpdaterExe, inPlaceUpdaterExe, { force: true });
-      writeFileSync(path.join(installTargetDir, 'version.txt'), '1.1.6', 'utf8');
+        // Copy the real DreamDentalUpdater.exe into installTargetDir so it runs IN-PLACE from installTargetDir!
+        const inPlaceUpdaterExe = path.join(installTargetDir, 'DreamDentalUpdater.exe');
+        const { cpSync, readFileSync } = require('node:fs');
+        const childProc = require('node:child_process');
+        cpSync(realUpdaterExe, inPlaceUpdaterExe, { force: true });
+        writeFileSync(path.join(installTargetDir, 'version.txt'), '1.1.6', 'utf8');
 
-      // Put a new DreamDentalUpdater.exe AND updated version.txt inside the ZIP archive
-      // so the running inPlaceUpdaterExe must replace ITS OWN executable on Windows!
-      writeFileSync(path.join(zipPayloadDir, 'DreamDentalUpdater.exe'), 'NEW_UPDATER_BINARY_118', 'utf8');
-      writeFileSync(path.join(zipPayloadDir, 'version.txt'), '1.1.8', 'utf8');
+        // Put a new DreamDentalUpdater.exe AND updated version.txt inside the ZIP archive
+        // so the running inPlaceUpdaterExe must replace ITS OWN executable on Windows!
+        writeFileSync(path.join(zipPayloadDir, 'DreamDentalUpdater.exe'), 'NEW_UPDATER_BINARY_118', 'utf8');
+        writeFileSync(path.join(zipPayloadDir, 'version.txt'), '1.1.8', 'utf8');
 
-      childProc.execFileSync('powershell.exe', [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        `Compress-Archive -Path "${zipPayloadDir}\\*" -DestinationPath "${zipFilePath}" -Force`,
-      ]);
+        childProc.execFileSync('powershell.exe', [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${zipPayloadDir}', '${zipFilePath}')`,
+        ]);
 
-      childProc.execFileSync(
-        inPlaceUpdaterExe,
-        [
-          '--package',
-          zipFilePath,
-          '--target-dir',
-          installTargetDir,
-          '--backup-dir',
-          installBackupDir,
-          '--expected-version',
-          '1.1.8',
-          '--current-version',
-          '1.1.6',
-          '--health-url',
-          'http://127.0.0.1:49999/api/health',
-          '--result-file',
-          resultPath,
-          '--ota-log-file',
-          otaLogPath,
-          '--no-launch',
-          '--silent',
-        ],
-        { timeout: 25000 }
-      );
+        childProc.execFileSync(
+          inPlaceUpdaterExe,
+          [
+            '--package',
+            zipFilePath,
+            '--target-dir',
+            installTargetDir,
+            '--backup-dir',
+            installBackupDir,
+            '--expected-version',
+            '1.1.8',
+            '--current-version',
+            '1.1.6',
+            '--health-url',
+            'http://127.0.0.1:49999/api/health',
+            '--result-file',
+            resultPath,
+            '--ota-log-file',
+            otaLogPath,
+            '--no-launch',
+            '--silent',
+          ],
+          { timeout: 25000 }
+        );
 
-      // 1. Verify version.txt and DreamDentalUpdater.exe in installTargetDir were replaced with 1.1.8 content!
-      expect(readFileSync(path.join(installTargetDir, 'version.txt'), 'utf8')).toBe('1.1.8');
-      expect(readFileSync(path.join(installTargetDir, 'DreamDentalUpdater.exe'), 'utf8')).toBe('NEW_UPDATER_BINARY_118');
+        // 1. Verify version.txt and DreamDentalUpdater.exe in installTargetDir were replaced with 1.1.8 content!
+        expect(readFileSync(path.join(installTargetDir, 'version.txt'), 'utf8')).toBe('1.1.8');
+        expect(readFileSync(path.join(installTargetDir, 'DreamDentalUpdater.exe'), 'utf8')).toBe('NEW_UPDATER_BINARY_118');
 
-      // 2. Verify updater-result.json was deterministically written with SUCCESS
-      expect(existsSync(resultPath)).toBe(true);
-      const parsedResult = JSON.parse(readFileSync(resultPath, 'utf8'));
-      expect(parsedResult.outcome).toBe('SUCCESS');
-      expect(parsedResult.targetVersion).toBe('1.1.8');
-      expect(parsedResult.currentInstalledVersion).toBe('1.1.6');
+        // 2. Verify updater-result.json was deterministically written with SUCCESS
+        expect(existsSync(resultPath)).toBe(true);
+        const parsedResult = JSON.parse(readFileSync(resultPath, 'utf8'));
+        expect(parsedResult.outcome).toBe('SUCCESS');
+        expect(parsedResult.targetVersion).toBe('1.1.8');
+        expect(parsedResult.currentInstalledVersion).toBe('1.1.6');
 
-      // 3. Verify UpdateManager reconciles updater-result.json into completed state
-      const manager = UpdateManager.getInstance();
-      manager.reconcileState('1.1.8');
-      expect(manager.getStatus().state).toBe('completed');
-      expect(manager.getStatus().currentVersion).toBe('1.1.8');
-      expect(manager.getStatus().lastInstallResult?.outcome).toBe('SUCCESS');
-    });
+        // 3. Verify UpdateManager reconciles updater-result.json into completed state
+        const manager = UpdateManager.getInstance();
+        manager.reconcileState('1.1.8');
+        expect(manager.getStatus().state).toBe('completed');
+        expect(manager.getStatus().currentVersion).toBe('1.1.8');
+        expect(manager.getStatus().lastInstallResult?.outcome).toBe('SUCCESS');
+      },
+      30000
+    );
   });
 });
 

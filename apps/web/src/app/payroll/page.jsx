@@ -193,35 +193,35 @@ export default function PayrollPage() {
           <table className="responsive-table w-full border-collapse text-sm">
             <thead>
               <tr style={{ backgroundColor: "var(--bg-app)", borderBottom: "1px solid var(--border-color)" }}>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Employee</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Base Salary</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Commissions</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Late Deductions</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Overtime Bonus</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Net Payout</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Status</th>
-                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>Actions</th>
+                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Employee")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Base Salary")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Commissions")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Late Deductions")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Overtime Bonus")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Net Payout")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "start", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Status")}</th>
+                <th style={{ padding: "12px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-secondary)" }}>{t("Actions")}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={8} style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>Loading...</td></tr>
+                <tr><td colSpan={8} style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>{t("Loading...")}</td></tr>
               ) : payrolls.length === 0 ? (
-                <tr><td colSpan={8} style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>No active employees found.</td></tr>
+                <tr><td colSpan={8} style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>{t("No active employees found.")}</td></tr>
               ) : (
                 payrolls.map((p, i) => (
                   <tr key={p.user_id} style={{ borderBottom: i < payrolls.length - 1 ? "1px solid var(--bg-subtle)" : "none" }}>
-                    <td data-label="Employee" style={{ padding: "12px 16px" }}>
+                    <td data-label="Employee" style={{ padding: "12px 16px", textAlign: "start" }}>
                       <div style={{ fontWeight: 600 }}>{p.employee_name}</div>
                       <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{p.role_name}</div>
-                      <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>Total Hours: {Number(p.total_hours).toFixed(1)}h</div>
+                      <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>{t("Total Hours:")} {Number(p.total_hours).toFixed(1)}h</div>
                     </td>
-                    <td data-label="Base Salary" style={{ padding: "12px 16px", fontWeight: 500 }}>{format(p.base_salary)}</td>
-                    <td data-label="Commissions" style={{ padding: "12px 16px", fontWeight: 500, color: "var(--success)" }}>+{format(p.commissions || 0)}</td>
-                    <td data-label="Late Deductions" style={{ padding: "12px 16px", fontWeight: 500, color: "var(--danger)" }}>-{format(p.late_deductions)}</td>
-                    <td data-label="Overtime Bonus" style={{ padding: "12px 16px", fontWeight: 500, color: "var(--success)" }}>+{format(p.overtime_bonus)}</td>
-                    <td data-label="Net Payout" style={{ padding: "12px 16px", fontWeight: 700, color: "var(--primary)" }}>{format(p.net_payout)}</td>
-                    <td data-label="Status" style={{ padding: "12px 16px" }}>
+                    <td data-label="Base Salary" style={{ padding: "12px 16px", fontWeight: 500, textAlign: "end" }}>{format(p.base_salary)}</td>
+                    <td data-label="Commissions" style={{ padding: "12px 16px", fontWeight: 500, color: "var(--success)", textAlign: "end" }}><bdi dir="ltr">+{format(p.commissions || 0)}</bdi></td>
+                    <td data-label="Late Deductions" style={{ padding: "12px 16px", fontWeight: 500, color: "var(--danger)", textAlign: "end" }}><bdi dir="ltr">-{format(p.late_deductions)}</bdi></td>
+                    <td data-label="Overtime Bonus" style={{ padding: "12px 16px", fontWeight: 500, color: "var(--success)", textAlign: "end" }}><bdi dir="ltr">+{format(p.overtime_bonus)}</bdi></td>
+                    <td data-label="Net Payout" style={{ padding: "12px 16px", fontWeight: 700, color: "var(--primary)", textAlign: "end" }}>{format(p.net_payout)}</td>
+                    <td data-label="Status" style={{ padding: "12px 16px", textAlign: "start" }}>
                       <span style={{ 
                         padding: "4px 8px", borderRadius: 999, fontSize: 11, fontWeight: 600,
                         backgroundColor: p.status === 'paid' ? "var(--success-bg)" : "var(--warning-bg)",
@@ -231,12 +231,12 @@ export default function PayrollPage() {
                         {p.status.toUpperCase()}
                       </span>
                     </td>
-                    <td style={{ padding: "12px 16px" }}>
+                    <td style={{ padding: "12px 16px", textAlign: "end" }}>
                       <button 
                         onClick={() => setEditPayroll(p)}
                         style={{ color: "var(--primary)", border: "1px solid var(--primary-border)", backgroundColor: "var(--primary-bg)", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 500 }}
                       >
-                        Edit / Pay
+                        {t("Edit / Pay")}
                       </button>
                     </td>
                   </tr>
@@ -251,47 +251,47 @@ export default function PayrollPage() {
         <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
           <div style={{ backgroundColor: "var(--bg-surface)", borderRadius: 12, width: "100%", maxWidth: 500, maxHeight: "90vh", overflowY: "auto" }}>
             <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>Review Payroll: {editPayroll.employee_name}</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>{t("Review Payroll")}: {editPayroll.employee_name}</h2>
               <button onClick={() => setEditPayroll(null)} style={{ border: "none", background: "none", cursor: "pointer", fontSize: 20, color: "var(--text-muted)" }}>×</button>
             </div>
             <form onSubmit={handleSave} style={{ padding: 24 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 }}>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>Base Salary</label>
+                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>{t("Base Salary")}</label>
                   <input type="number" value={editPayroll.base_salary} onChange={e => setEditPayroll(handleRecalculateNet({...editPayroll, base_salary: e.target.value}))} style={{ width: "100%", padding: "8px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)" }} />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>Commissions (Auto)</label>
+                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>{t("Commissions (Auto)")}</label>
                   <input type="number" value={editPayroll.commissions || 0} disabled style={{ width: "100%", padding: "8px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "var(--bg-subtle)", color: "var(--text-muted)" }} />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>Late Deductions</label>
+                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>{t("Late Deductions")}</label>
                   <input type="number" value={editPayroll.late_deductions} onChange={e => setEditPayroll(handleRecalculateNet({...editPayroll, late_deductions: e.target.value}))} style={{ width: "100%", padding: "8px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)" }} />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>Overtime Bonus</label>
+                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>{t("Overtime Bonus")}</label>
                   <input type="number" value={editPayroll.overtime_bonus} onChange={e => setEditPayroll(handleRecalculateNet({...editPayroll, overtime_bonus: e.target.value}))} style={{ width: "100%", padding: "8px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)" }} />
                 </div>
               </div>
 
               <div style={{ padding: 16, backgroundColor: "var(--bg-app)", borderRadius: 8, border: "1px solid var(--border-color)", marginBottom: 20 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                  <span style={{ fontWeight: 600 }}>Total Net Payout:</span>
+                  <span style={{ fontWeight: 600 }}>{t("Total Net Payout:")}</span>
                   <span style={{ fontSize: 20, fontWeight: 700, color: "var(--primary)" }}>{format(editPayroll.net_payout)}</span>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>Status</label>
+                  <label style={{ display: "block", fontSize: 13, marginBottom: 6, color: "var(--text-secondary)" }}>{t("Status")}</label>
                   <select value={editPayroll.status} onChange={e => setEditPayroll({...editPayroll, status: e.target.value})} style={{ width: "100%", padding: "8px 12px", borderRadius: 6, border: "1px solid var(--border-color)", background: "var(--bg-surface)", color: "var(--text-main)" }}>
-                    <option value="draft">Draft</option>
-                    <option value="approved">Approved</option>
-                    <option value="paid">Paid</option>
+                    <option value="draft">{t("Draft")}</option>
+                    <option value="approved">{t("Approved")}</option>
+                    <option value="paid">{t("Paid")}</option>
                   </select>
                 </div>
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
-                <button type="button" onClick={() => setEditPayroll(null)} style={{ padding: "8px 16px", borderRadius: 6, border: "1px solid var(--border-color)", backgroundColor: "var(--bg-surface)", cursor: "pointer" }}>Cancel</button>
-                <button type="submit" style={{ padding: "8px 16px", borderRadius: 6, border: "none", backgroundColor: "var(--primary)", color: "var(--bg-surface)", fontWeight: 600, cursor: "pointer" }}>Save Payroll</button>
+                <button type="button" onClick={() => setEditPayroll(null)} style={{ padding: "8px 16px", borderRadius: 6, border: "1px solid var(--border-color)", backgroundColor: "var(--bg-surface)", cursor: "pointer" }}>{t("Cancel")}</button>
+                <button type="submit" style={{ padding: "8px 16px", borderRadius: 6, border: "none", backgroundColor: "var(--primary)", color: "var(--bg-surface)", fontWeight: 600, cursor: "pointer" }}>{t("Save Payroll")}</button>
               </div>
             </form>
           </div>

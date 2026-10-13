@@ -24,3 +24,11 @@ license_cache.json
 /data/installed-version.json
 /data/updater-result.json
 /data/updates/
+
+# Google Cloud Service Account Credentials & Translation Secrets
+*dreamdental-i18n*.json
+*service-account*.json
+*credentials*.json
+*.credentials.json
+gcp-key*.json
+.gcp/

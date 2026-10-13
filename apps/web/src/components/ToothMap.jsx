@@ -8,6 +8,7 @@ import {
 } from "@/utils/toothNumbering";
 
 import { ToothBox, DEFAULT_TOOTH_CONDITIONS as CONDITIONS } from "./ToothBox";
+import { useLanguage } from "@/utils/useLanguage";
 
 const UPPER_TEETH = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
 const LOWER_TEETH = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
@@ -33,6 +34,7 @@ export function ToothMap({
   showNotationToggle = true,
   definitions,
 }) {
+  const { t } = useLanguage();
   const [hoveredTooth, setHoveredTooth] = useState(null);
   const [isPrimaryInternal, setIsPrimaryInternal] = useState(false);
   const [internalNotation, setInternalNotation] = useState("quadrant");
@@ -145,7 +147,7 @@ export function ToothMap({
                 cursor: "pointer",
                 transition: "all 100ms",
               }}
-              title="Palmer / Quadrant notation (e.g. TR 8, TL 4)"
+              title={t("Palmer / Quadrant notation (e.g. TR 8, TL 4)")}
             >
               Palmer
             </button>
@@ -155,7 +157,7 @@ export function ToothMap({
               style={{
                 padding: "6px 10px",
                 border: "none",
-                borderLeft: "1px solid var(--border-color)",
+                borderInlineStart: "1px solid var(--border-color)",
                 backgroundColor: notation === "universal" ? "var(--primary)" : "transparent",
                 color: notation === "universal" ? "#FFFFFF" : "var(--text-secondary)",
                 fontSize: "12px",
@@ -163,7 +165,7 @@ export function ToothMap({
                 cursor: "pointer",
                 transition: "all 100ms",
               }}
-              title="Universal numbering system (#1 - #32)"
+              title={t("Universal numbering system (#1 - #32)")}
             >
               Universal (#1-32)
             </button>
@@ -173,7 +175,7 @@ export function ToothMap({
               style={{
                 padding: "6px 10px",
                 border: "none",
-                borderLeft: "1px solid var(--border-color)",
+                borderInlineStart: "1px solid var(--border-color)",
                 backgroundColor: notation === "fdi" ? "var(--primary)" : "transparent",
                 color: notation === "fdi" ? "#FFFFFF" : "var(--text-secondary)",
                 fontSize: "12px",
@@ -181,7 +183,7 @@ export function ToothMap({
                 cursor: "pointer",
                 transition: "all 100ms",
               }}
-              title="FDI two-digit notation (#11 - #48)"
+              title={t("FDI two-digit notation (#11 - #48)")}
             >
               FDI
             </button>
@@ -204,7 +206,7 @@ export function ToothMap({
                 transition: "all 100ms",
               }}
             >
-              Permanent Teeth (1-8)
+              {t("Permanent Teeth (1-8)")}
             </button>
             <button
               type="button"
@@ -212,7 +214,7 @@ export function ToothMap({
               style={{
                 padding: "6px 14px",
                 border: "none",
-                borderLeft: "1px solid var(--border-color)",
+                borderInlineStart: "1px solid var(--border-color)",
                 backgroundColor: isPrimary ? "var(--primary)" : "transparent",
                 color: isPrimary ? "#FFFFFF" : "var(--text-secondary)",
                 fontSize: "12px",
@@ -221,7 +223,7 @@ export function ToothMap({
                 transition: "all 100ms",
               }}
             >
-              Primary Teeth (A-E)
+              {t("Primary Teeth (A-E)")}
             </button>
           </div>
         )}
@@ -229,7 +231,7 @@ export function ToothMap({
         {/* Mobile Quadrant Zoom Selector */}
         <div className="flex md:hidden" style={{ gap: 4, flexWrap: "wrap", justifyContent: "center" }}>
           {[
-            { id: "all", label: "Full Arch" },
+            { id: "all", label: t("Full Arch") },
             { id: "UR", label: "UR (Q1)" },
             { id: "UL", label: "UL (Q2)" },
             { id: "LL", label: "LL (Q3)" },
@@ -265,7 +267,7 @@ export function ToothMap({
             {mobileQuadrant === "LL" && (isPrimary ? "Lower Left Primary (BL A-E)" : "Lower Left Quadrant (BL 1-8)")}
             {mobileQuadrant === "LR" && (isPrimary ? "Lower Right Primary (BR A-E)" : "Lower Right Quadrant (BR 1-8)")}
           </div>
-          <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
+          <div dir="ltr" style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", direction: "ltr" }}>
             {mobileQuadrant === "UR" && upperRight.map((t) => renderTooth(t, true))}
             {mobileQuadrant === "UL" && upperLeft.map((t) => renderTooth(t, true))}
             {mobileQuadrant === "LL" && lowerLeft.map((t) => renderTooth(t, true))}
@@ -287,8 +289,9 @@ export function ToothMap({
           >
             {isPrimary ? "UPPER JAW (Maxilla) — PRIMARY TEETH" : "UPPER JAW (Maxilla) — PERMANENT TEETH"}
           </div>
-          <div className="overflow-x-auto mobile-scroll-x max-w-full w-full pb-1" style={{ WebkitOverflowScrolling: "touch" }}>
+          <div dir="ltr" className="overflow-x-auto mobile-scroll-x max-w-full w-full pb-1" style={{ WebkitOverflowScrolling: "touch", direction: "ltr" }}>
             <div
+              dir="ltr"
               style={{
                 display: "flex",
                 justifyContent: "center",
@@ -298,10 +301,11 @@ export function ToothMap({
                 position: "relative",
                 minWidth: "max-content",
                 margin: "0 auto",
+                direction: "ltr",
               }}
             >
               <div className="hidden sm:block" style={{ position: "absolute", left: 0, fontWeight: "bold", color: "var(--text-muted)", fontSize: 13 }}>R</div>
-              <div style={{ display: "flex", gap: 4, padding: "0 10px" }}>
+              <div dir="ltr" style={{ display: "flex", gap: 4, padding: "0 10px", direction: "ltr" }}>
                 {upperRight.map((t) => renderTooth(t))}
                 <div style={{ width: 2, backgroundColor: "var(--border-color)", margin: "0 4px" }} />
                 {upperLeft.map((t) => renderTooth(t))}
@@ -322,8 +326,9 @@ export function ToothMap({
           />
 
           {/* Lower Jaw */}
-          <div className="overflow-x-auto mobile-scroll-x max-w-full w-full pb-1" style={{ WebkitOverflowScrolling: "touch" }}>
+          <div dir="ltr" className="overflow-x-auto mobile-scroll-x max-w-full w-full pb-1" style={{ WebkitOverflowScrolling: "touch", direction: "ltr" }}>
             <div
+              dir="ltr"
               style={{
                 display: "flex",
                 justifyContent: "center",
@@ -333,10 +338,11 @@ export function ToothMap({
                 position: "relative",
                 minWidth: "max-content",
                 margin: "0 auto",
+                direction: "ltr",
               }}
             >
               <div className="hidden sm:block" style={{ position: "absolute", left: 0, fontWeight: "bold", color: "var(--text-muted)", fontSize: 13 }}>R</div>
-              <div style={{ display: "flex", gap: 4, padding: "0 10px" }}>
+              <div dir="ltr" style={{ display: "flex", gap: 4, padding: "0 10px", direction: "ltr" }}>
                 {lowerRight.map((t) => renderTooth(t))}
                 <div style={{ width: 2, backgroundColor: "var(--border-color)", margin: "0 4px" }} />
                 {lowerLeft.map((t) => renderTooth(t))}

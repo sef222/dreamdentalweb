@@ -16,6 +16,7 @@ import {
   Play,
 } from "lucide-react";
 import { useUpdateStatus } from "@/hooks/useUpdateStatus";
+import { useLanguage } from "@/utils/useLanguage";
 
 function formatBytes(bytes) {
   if (!bytes || bytes <= 0 || Number.isNaN(bytes)) return "0 MB";
@@ -45,6 +46,7 @@ export default function GlobalUpdateNotification() {
     dismissNotification,
     toggleLogsExpanded,
   } = useUpdateStatus();
+  const { t } = useLanguage();
 
   if (!status || notificationDismissed) return null;
 
@@ -166,7 +168,7 @@ export default function GlobalUpdateNotification() {
       style={{
         position: "fixed",
         top: "16px",
-        right: "16px",
+        insetInlineEnd: "16px",
         zIndex: 99999,
         width: "380px",
         maxWidth: "calc(100vw - 32px)",
@@ -252,8 +254,8 @@ export default function GlobalUpdateNotification() {
         <button
           type="button"
           onClick={dismissNotification}
-          aria-label="Dismiss update notification"
-          title="Dismiss"
+          aria-label={t("Dismiss update notification")}
+          title={t("Dismiss")}
           style={{
             background: "transparent",
             border: "none",
@@ -432,7 +434,7 @@ export default function GlobalUpdateNotification() {
             </div>
 
             <div style={{ fontSize: "11px", color: "#FCA5A5", lineHeight: 1.4 }}>
-              <strong>Reason:</strong> {errorDetails?.reason || error || "Update operation failed."}
+              <strong>{t("Reason:")}</strong> {errorDetails?.reason ? t(errorDetails.reason) : (error ? t(error) : t("Update operation failed."))}
             </div>
 
             {errorDetails?.expected && errorDetails?.received && (
@@ -555,7 +557,7 @@ export default function GlobalUpdateNotification() {
             }}
           >
             {logs.length === 0 ? (
-              <div style={{ color: "#6B7280" }}>No update log entries recorded yet.</div>
+              <div style={{ color: "#6B7280" }}>{t("No update log entries recorded yet.")}</div>
             ) : (
               logs.map((entry, idx) => (
                 <div

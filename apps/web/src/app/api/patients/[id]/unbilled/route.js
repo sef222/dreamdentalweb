@@ -55,9 +55,14 @@ export async function GET(request, { params }) {
         ap.cost_override,
         ap.is_invoiced,
         pt.name,
-        pt.default_cost
+        pt.default_cost,
+        tpi.unit_price as plan_unit_price,
+        tpi.discounted_unit_price as plan_discounted_unit_price,
+        tpi.total_price as plan_total_price,
+        tpi.quantity as plan_quantity
       FROM dental_appointment_procedures ap
       JOIN dental_procedure_templates pt ON ap.template_id = pt.id
+      LEFT JOIN dental_treatment_plan_items tpi ON tpi.appointment_procedure_id = ap.id
       WHERE ap.appointment_id = ANY(${apptIds})
         AND ap.is_invoiced = false
     `;
@@ -80,6 +85,17 @@ export async function GET(request, { params }) {
 
     if (procs.length > 0) {
       for (const p of procs) {
+        const procQty = Number(p.plan_quantity || 1);
+        const resolvedUnitPrice = (p.plan_discounted_unit_price != null && Number(p.plan_discounted_unit_price) >= 0)
+          ? Number(p.plan_discounted_unit_price)
+          : (p.plan_unit_price != null && Number(p.plan_unit_price) >= 0)
+          ? Number(p.plan_unit_price)
+          : (p.discounted_unit_price != null && Number(p.discounted_unit_price) >= 0)
+          ? Number(p.discounted_unit_price)
+          : (p.cost_override != null && Number(p.cost_override) >= 0)
+          ? Number(p.cost_override)
+          : Number(p.default_cost ?? 0);
+
         items.push({
           source_id: p.id,
           source_type: "procedure",
@@ -91,13 +107,13 @@ export async function GET(request, { params }) {
           bundle_instance_id: p.bundle_instance_id,
           bundle_sort_order: p.bundle_sort_order,
           description: `${p.name} (${apptDate})`,
-          quantity: 1,
-          unit_price: parseFloat(p.cost_override || p.default_cost || 0),
+          quantity: procQty,
+          unit_price: resolvedUnitPrice,
           original_unit_price: p.original_unit_price ? parseFloat(p.original_unit_price) : null,
-          discounted_unit_price: p.discounted_unit_price ? parseFloat(p.discounted_unit_price) : null,
-          bundle_discount_amount: parseFloat(p.bundle_discount_amount || 0),
+          discounted_unit_price: resolvedUnitPrice,
+          bundle_discount_amount: 0,
           bundle_discount_type: p.bundle_discount_type,
-          manual_price_override: p.manual_price_override,
+          manual_price_override: true,
           pricing_rule_id: p.pricing_rule_id,
           pricing_rule_name: p.pricing_rule_name,
         });
@@ -120,7 +136,8 @@ export async function GET(request, { params }) {
 
   // Approved treatment plan items that have not been invoiced yet AND whose linked appointment is completed
   const tpItems = await sql`
-    SELECT tpi.id, tpi.template_id, tpi.procedure_name, tpi.cost, tpi.tooth_numbers, tpi.is_invoiced,
+    SELECT tpi.id, tpi.template_id, tpi.procedure_name, tpi.cost, tpi.unit_price, tpi.quantity, tpi.total_price,
+           tpi.tooth_numbers, tpi.is_invoiced,
            tpi.appointment_id, tpi.appointment_procedure_id,
            tpi.source_bundle_id, tpi.source_bundle_name, tpi.bundle_instance_id, tpi.bundle_sort_order,
            tpi.original_unit_price, tpi.discounted_unit_price, tpi.bundle_discount_amount, tpi.bundle_discount_type,
@@ -158,6 +175,17 @@ export async function GET(request, { params }) {
       ti.tooth_numbers && ti.tooth_numbers.length
         ? ` [Teeth: ${ti.tooth_numbers.join(", ")}]`
         : "";
+    const qty = Number(ti.quantity || 1);
+    const resolvedPrice = (ti.discounted_unit_price != null && Number(ti.discounted_unit_price) >= 0)
+      ? Number(ti.discounted_unit_price)
+      : (ti.unit_price != null && Number(ti.unit_price) >= 0)
+      ? Number(ti.unit_price)
+      : (ti.total_price != null && Number(ti.total_price) >= 0 && qty > 0)
+      ? Number(ti.total_price) / qty
+      : (ti.cost != null && Number(ti.cost) >= 0 && qty > 0)
+      ? Number(ti.cost) / qty
+      : Number(ti.cost ?? 0);
+
     items.push({
       source_id: ti.id,
       source_type: "treatment_plan_item",
@@ -168,13 +196,13 @@ export async function GET(request, { params }) {
       bundle_instance_id: ti.bundle_instance_id,
       bundle_sort_order: ti.bundle_sort_order,
       description: `${ti.procedure_name}${teeth} (Plan: ${ti.plan_title})`,
-      quantity: 1,
-      unit_price: parseFloat(ti.cost || 0),
+      quantity: qty,
+      unit_price: resolvedPrice,
       original_unit_price: ti.original_unit_price ? parseFloat(ti.original_unit_price) : null,
-      discounted_unit_price: ti.discounted_unit_price ? parseFloat(ti.discounted_unit_price) : null,
-      bundle_discount_amount: parseFloat(ti.bundle_discount_amount || 0),
+      discounted_unit_price: resolvedPrice,
+      bundle_discount_amount: 0,
       bundle_discount_type: ti.bundle_discount_type,
-      manual_price_override: ti.manual_price_override,
+      manual_price_override: true,
       pricing_rule_id: ti.pricing_rule_id,
       pricing_rule_name: ti.pricing_rule_name,
     });

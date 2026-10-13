@@ -85,11 +85,11 @@ export default function AttendanceToggle({ user }) {
         }
       } else {
         const errData = await res.json().catch(() => ({}));
-        toast.error(errData.error || "Failed to update attendance status.");
+        toast.error(errData.error ? t(errData.error) : t("Failed to update attendance status."));
       }
     } catch (err) {
       console.error("Attendance action failed", err);
-      toast.error("Network error. Failed to update attendance status.");
+      toast.error(t("Network error. Failed to update attendance status."));
     } finally {
       setLoading(false);
     }
