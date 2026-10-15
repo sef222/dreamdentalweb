@@ -1,9 +1,9 @@
 import sql from "../utils/sql.js";
-import { getAuthUser, requirePermission } from "../utils/auth-helper.js";
+import { getAuthUser, requirePermission, logAudit } from "../utils/auth-helper.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, "view_financial");
+  const denied = requirePermission(user, "view_financial", request);
   if (denied) return denied;
 
   const url = new URL(request.url);
@@ -26,7 +26,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, "edit_financial");
+  const denied = requirePermission(user, "edit_financial", request);
   if (denied) return denied;
 
   try {
@@ -40,6 +40,16 @@ export async function POST(request) {
       DO UPDATE SET commission_rate = EXCLUDED.commission_rate
       RETURNING id, doctor_id, template_id as procedure_id, commission_rate
     `;
+
+    await logAudit(
+      user.id,
+      "UPSERT_COMMISSION_OVERRIDE",
+      "procedure_commission",
+      result[0]?.id || null,
+      null,
+      result[0] || { doctor_id, procedure_id, commission_rate },
+      request,
+    );
     
     return Response.json({ commission: result[0] });
   } catch (err) {

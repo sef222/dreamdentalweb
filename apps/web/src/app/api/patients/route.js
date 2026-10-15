@@ -58,6 +58,15 @@ export async function GET(request) {
       total = parseInt(t[0].count);
     }
 
+    const canViewFinancial =
+      user.role_name === "Administrator" ||
+      (user.permissions && user.permissions.includes("view_financial"));
+    if (!canViewFinancial) {
+      for (const p of patients) {
+        delete p.total_outstanding;
+      }
+    }
+
     return Response.json({ patients, total, page, limit });
   } catch(e) {
     console.error("GET patients error:", e);

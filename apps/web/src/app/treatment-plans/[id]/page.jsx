@@ -220,10 +220,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       }
       setShowEditPlanModal(false);
       cacheDelete("/api/treatment-plans");
-      showToast("Treatment plan updated successfully");
+      showToast(t("Treatment plan updated successfully"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to update plan");
+      toast.error(err.message || t("Failed to update plan"));
     } finally {
       setSavingAction(false);
     }
@@ -243,10 +243,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       });
       if (!res.ok) throw new Error("Failed to change status");
       cacheDelete("/api/treatment-plans");
-      showToast(`Plan status changed to ${newStatus}`);
+      showToast(t("Plan status changed to {status}", { status: t(newStatus) }));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to change status");
+      toast.error(err.message || t("Failed to change status"));
     } finally {
       setSavingAction(false);
     }
@@ -308,10 +308,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       }
       setShowProcedureModal(false);
       cacheDelete("/api/treatment-plans");
-      showToast(isEdit ? "Procedure updated" : "Procedure added to plan");
+      showToast(isEdit ? t("Procedure updated") : t("Procedure added to plan"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to save procedure");
+      toast.error(err.message || t("Failed to save procedure"));
     } finally {
       setSavingAction(false);
     }
@@ -331,7 +331,7 @@ export default function TreatmentPlanDetailPage({ params }) {
       cacheDelete("/api/treatment-plans");
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to update procedure status");
+      toast.error(err.message || t("Failed to update procedure status"));
     } finally {
       setSavingAction(false);
     }
@@ -350,10 +350,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       });
       if (!res.ok) throw new Error("Failed to delete procedure");
       cacheDelete("/api/treatment-plans");
-      showToast("Procedure removed");
+      showToast(t("Procedure removed"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to delete procedure");
+      toast.error(err.message || t("Failed to delete procedure"));
     } finally {
       setSavingAction(false);
     }
@@ -406,10 +406,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       if (!res.ok) throw new Error("Failed to update discount");
       setShowDiscountModal(false);
       cacheDelete("/api/treatment-plans");
-      showToast("Discount updated");
+      showToast(t("Discount updated"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to update discount");
+      toast.error(err.message || t("Failed to update discount"));
     } finally {
       setSavingAction(false);
     }
@@ -429,10 +429,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       });
       if (!res.ok) throw new Error("Failed to add note");
       setNewNote("");
-      showToast("Note added");
+      showToast(t("Note added"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to add note");
+      toast.error(err.message || t("Failed to add note"));
     } finally {
       setSavingAction(false);
     }
@@ -455,10 +455,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       }
       setIsEditingNotes(false);
       cacheDelete("/api/treatment-plans");
-      showToast("General notes updated successfully");
+      showToast(t("General notes updated successfully"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to update general notes");
+      toast.error(err.message || t("Failed to update general notes"));
     } finally {
       setSavingAction(false);
     }
@@ -579,10 +579,10 @@ export default function TreatmentPlanDetailPage({ params }) {
       setShowInvoiceModal(false);
       cacheDelete("/api/financial/invoices");
       cacheDelete("/api/treatment-plans");
-      showToast("Invoice created successfully");
+      showToast(t("Invoice created successfully"));
       fetchPlan();
     } catch (err) {
-      toast.error(err.message || "Failed to create invoice");
+      toast.error(err.message || t("Failed to create invoice"));
     } finally {
       setSavingAction(false);
     }

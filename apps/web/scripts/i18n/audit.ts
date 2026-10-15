@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-interface AuditResult {
+export interface AuditResult {
   file: string;
   hardcodedText: Array<{ line: number; text: string; context: string }>;
   untranslatedToasts: Array<{ line: number; text: string }>;
+  untranslatedApiErrors: Array<{ line: number; text: string }>;
 }
 
 export class TranslationAuditor {
@@ -52,62 +53,104 @@ export class TranslationAuditor {
       const lines = content.split(/\r?\n/);
       const hardcodedText: Array<{ line: number; text: string; context: string }> = [];
       const untranslatedToasts: Array<{ line: number; text: string }> = [];
+      const untranslatedApiErrors: Array<{ line: number; text: string }> = [];
+      const isApiFile = file.includes(`${path.sep}api${path.sep}`);
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const lineNum = i + 1;
-
-        // Skip import lines, comments, console, and log lines
-        if (/^\s*(import\s|\/\/|\/\*|\*|console\.)/.test(line)) continue;
-
-        // 1. Check toast calls without t()
-        const toastMatch = /toast\.(?:error|success|info|warning)\(\s*(["'])(.+?)\1/g;
-        let tm: RegExpExecArray | null;
-        while ((tm = toastMatch.exec(line)) !== null) {
-          const msg = tm[2].trim();
-          if (msg && !msg.startsWith('t(') && !/^[0-9\s.,!?:;_-]+$/.test(msg)) {
-            untranslatedToasts.push({ line: lineNum, text: msg });
+      if (isApiFile) {
+        // Audit API route files for untranslated error messages
+        const apiErrorMatch = /\b(?:apiError|createApiErrorResponse)\s*\(\s*[^,]+?,\s*(["'])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+        let aem: RegExpExecArray | null;
+        while ((aem = apiErrorMatch.exec(content)) !== null) {
+          const msg = aem[2].replace(/\\"/g, '"').replace(/\\'/g, "'").trim();
+          if (msg && (!(msg in this.enJson) || !(msg in this.arJson))) {
+            const lineNum = content.slice(0, aem.index).split(/\r?\n/).length;
+            untranslatedApiErrors.push({ line: lineNum, text: msg });
           }
         }
 
-        // 2. Check placeholder="..." or title="..." or label="..." without t(...)
-        const attrMatch = /(?:placeholder|title|aria-label)\s*=\s*(["'])(.+?)\1/g;
-        let am: RegExpExecArray | null;
-        while ((am = attrMatch.exec(line)) !== null) {
-          const val = am[2].trim();
-          if (
-            val &&
-            !val.startsWith('{') &&
-            !val.startsWith('/') &&
-            !/^(text|button|submit|checkbox|radio|hidden|password|number|date|email|tel)$/i.test(val) &&
-            /[a-zA-Z]{2,}/.test(val)
-          ) {
-            hardcodedText.push({ line: lineNum, text: val, context: `attr: ${val}` });
+        const labOrderValMatch = /\bnew\s+LabOrderValidationError\(\s*(["'])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+        let lovm: RegExpExecArray | null;
+        while ((lovm = labOrderValMatch.exec(content)) !== null) {
+          const msg = lovm[2].replace(/\\"/g, '"').replace(/\\'/g, "'").trim();
+          if (msg && (!(msg in this.enJson) || !(msg in this.arJson))) {
+            const lineNum = content.slice(0, lovm.index).split(/\r?\n/).length;
+            untranslatedApiErrors.push({ line: lineNum, text: msg });
+          }
+        }
+      } else {
+        // Audit UI component files (.jsx, .tsx)
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const lineNum = i + 1;
+
+          // Skip import lines, comments, console, and log lines
+          if (/^\s*(import\s|\/\/|\/\*|\*|console\.)/.test(line)) continue;
+
+          // 1. Check toast calls without t()
+          const toastMatch = /\b(?:toast\.(?:error|success|info|warning)|showToast)\(\s*(?:(?:[a-zA-Z0-9_?.()\[\]\s]+\|\|\s*)*)(["'])(.+?)\1/g;
+          let tm: RegExpExecArray | null;
+          while ((tm = toastMatch.exec(line)) !== null) {
+            const msg = tm[2].trim();
+            if (msg && !msg.startsWith('t(') && !/^[0-9\s.,!?:;_-]+$/.test(msg)) {
+              untranslatedToasts.push({ line: lineNum, text: msg });
+            }
+          }
+
+          // 2. Check placeholder="..." or title="..." or aria-label="..." without t(...)
+          const attrMatch = /(?:placeholder|title|aria-label)\s*=\s*(["'])(.+?)\1/g;
+          let am: RegExpExecArray | null;
+          while ((am = attrMatch.exec(line)) !== null) {
+            const val = am[2].trim();
+            if (
+              val &&
+              !val.startsWith('{') &&
+              !val.startsWith('/') &&
+              !/^(text|button|submit|checkbox|radio|hidden|password|number|date|email|tel)$/i.test(val) &&
+              /[a-zA-Z]{2,}/.test(val)
+            ) {
+              hardcodedText.push({ line: lineNum, text: val, context: `attr: ${val}` });
+            }
+          }
+
+          // 3. Check single-line JSX text nodes: >Text<
+          const jsxTextMatch = />\s*([A-Za-z][A-Za-z0-9\s.,!?:;()/'"#-]{2,})\s*</g;
+          let jm: RegExpExecArray | null;
+          while ((jm = jsxTextMatch.exec(line)) !== null) {
+            const txt = jm[1].trim();
+            if (
+              txt &&
+              !/^(true|false|null|undefined|className|style|id|key|ref|onChange|onClick|hidden|relative|absolute|flex|grid|block)$/i.test(txt) &&
+              !/^[0-9.,\s]+$/.test(txt) &&
+              txt.length > 2
+            ) {
+              hardcodedText.push({ line: lineNum, text: txt, context: `jsx: >${txt}<` });
+            }
           }
         }
 
-        // 3. Check JSX text nodes: >Text<
-        const jsxTextMatch = />\s*([A-Za-z][A-Za-z0-9\s.,!?:;()/'"#-]{2,})\s*</g;
-        let jm: RegExpExecArray | null;
-        while ((jm = jsxTextMatch.exec(line)) !== null) {
-          const txt = jm[1].trim();
-          // Filter out CSS/JS identifiers, tags, and code
+        // 4. Check multi-line JSX text nodes across line breaks: >\n  Text\n<
+        const multilineJsxRegex = />\s*(\r?\n\s*)+([A-Za-z][A-Za-z0-9\s.,!?:;()/'"#-]{2,})\s*(\r?\n\s*)+</g;
+        let mlm: RegExpExecArray | null;
+        while ((mlm = multilineJsxRegex.exec(content)) !== null) {
+          const txt = mlm[2].trim();
           if (
             txt &&
             !/^(true|false|null|undefined|className|style|id|key|ref|onChange|onClick|hidden|relative|absolute|flex|grid|block)$/i.test(txt) &&
             !/^[0-9.,\s]+$/.test(txt) &&
             txt.length > 2
           ) {
-            hardcodedText.push({ line: lineNum, text: txt, context: `jsx: >${txt}<` });
+            const lineNum = content.slice(0, mlm.index).split(/\r?\n/).length;
+            hardcodedText.push({ line: lineNum, text: txt, context: `jsx: >\\n${txt}\\n<` });
           }
         }
       }
 
-      if (hardcodedText.length > 0 || untranslatedToasts.length > 0) {
+      if (hardcodedText.length > 0 || untranslatedToasts.length > 0 || untranslatedApiErrors.length > 0) {
         results.push({
           file: path.relative(this.srcDir, file),
           hardcodedText,
           untranslatedToasts,
+          untranslatedApiErrors,
         });
       }
     }
@@ -127,7 +170,7 @@ export class TranslationAuditor {
         file === 'build' ||
         file === '.react-router' ||
         file === '__create' ||
-        file === 'api' // Skip server backend API routes
+        file === '.cache'
       ) {
         continue;
       }
@@ -137,7 +180,7 @@ export class TranslationAuditor {
       if (stat.isDirectory()) {
         results = results.concat(this.walk(fullPath));
       } else if (
-        /\.(jsx|tsx)$/.test(file) &&
+        /\.(jsx?|tsx?)$/.test(file) &&
         !file.includes('.test.') &&
         !file.includes('.spec.')
       ) {

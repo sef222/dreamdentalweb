@@ -4,6 +4,7 @@ import {
   requirePermission,
   logAudit,
 } from "../../utils/auth-helper.js";
+import { sanitizePatient } from "../../utils/money-visibility.js";
 
 export async function GET(request, { params }) {
   try {
@@ -34,7 +35,7 @@ export async function GET(request, { params }) {
     if (!patients.length)
       return Response.json({ error: "Patient not found" }, { status: 404 });
 
-    const patient = patients[0];
+    const patient = sanitizePatient(patients[0], user);
     const [
       phones,
       addresses,
@@ -166,67 +167,78 @@ export async function PUT(request, { params }) {
   } = body;
 
   try {
-    const updated = await sql`
-      UPDATE dental_patients SET
-        first_name = COALESCE(${first_name || null}, first_name),
-        last_name = COALESCE(${last_name || null}, last_name),
-        date_of_birth = COALESCE(${date_of_birth || null}, date_of_birth),
-        gender = COALESCE(${gender || null}, gender),
-        national_id = COALESCE(${national_id !== undefined ? national_id : null}, national_id),
-        email = COALESCE(${email !== undefined ? email : null}, email),
-        blood_type = COALESCE(${blood_type !== undefined ? blood_type : null}, blood_type),
-        occupation = COALESCE(${occupation !== undefined ? occupation : null}, occupation),
-        referred_by = COALESCE(${referred_by !== undefined ? referred_by : null}, referred_by),
-        notes = COALESCE(${notes !== undefined ? notes : null}, notes),
-        updated_at = NOW()
-      WHERE id = ${id} RETURNING *
-    `;
+    const txResults = await sql.transaction((tx) => {
+      const operations = [
+        tx`
+          UPDATE dental_patients SET
+            first_name = COALESCE(${first_name || null}, first_name),
+            last_name = COALESCE(${last_name || null}, last_name),
+            date_of_birth = COALESCE(${date_of_birth || null}, date_of_birth),
+            gender = COALESCE(${gender || null}, gender),
+            national_id = COALESCE(${national_id !== undefined ? national_id : null}, national_id),
+            email = COALESCE(${email !== undefined ? email : null}, email),
+            blood_type = COALESCE(${blood_type !== undefined ? blood_type : null}, blood_type),
+            occupation = COALESCE(${occupation !== undefined ? occupation : null}, occupation),
+            referred_by = COALESCE(${referred_by !== undefined ? referred_by : null}, referred_by),
+            notes = COALESCE(${notes !== undefined ? notes : null}, notes),
+            updated_at = NOW()
+          WHERE id = ${id} RETURNING *
+        `,
+      ];
 
-    if (medical) {
-      await sql`
-        INSERT INTO dental_medical_history (patient_id, allergies, chronic_diseases, medications, previous_surgeries, family_history, smoking, alcohol, notes)
-        VALUES (${id}, ${medical.allergies || []}, ${medical.chronic_diseases || []}, ${medical.medications || []}, ${medical.previous_surgeries || []}, ${medical.family_history || ""}, ${medical.smoking || false}, ${medical.alcohol || false}, ${medical.notes || ""})
-        ON CONFLICT (patient_id) DO UPDATE SET
-          allergies = EXCLUDED.allergies, chronic_diseases = EXCLUDED.chronic_diseases,
-          medications = EXCLUDED.medications, previous_surgeries = EXCLUDED.previous_surgeries,
-          family_history = EXCLUDED.family_history, smoking = EXCLUDED.smoking,
-          alcohol = EXCLUDED.alcohol, notes = EXCLUDED.notes, updated_at = NOW()
-      `;
-    }
+      if (medical) {
+        operations.push(
+          tx`
+            INSERT INTO dental_medical_history (patient_id, allergies, chronic_diseases, medications, previous_surgeries, family_history, smoking, alcohol, notes)
+            VALUES (${id}, ${medical.allergies || []}, ${medical.chronic_diseases || []}, ${medical.medications || []}, ${medical.previous_surgeries || []}, ${medical.family_history || ""}, ${medical.smoking || false}, ${medical.alcohol || false}, ${medical.notes || ""})
+            ON CONFLICT (patient_id) DO UPDATE SET
+              allergies = EXCLUDED.allergies, chronic_diseases = EXCLUDED.chronic_diseases,
+              medications = EXCLUDED.medications, previous_surgeries = EXCLUDED.previous_surgeries,
+              family_history = EXCLUDED.family_history, smoking = EXCLUDED.smoking,
+              alcohol = EXCLUDED.alcohol, notes = EXCLUDED.notes, updated_at = NOW()
+          `
+        );
+      }
 
-    if (phones) {
-      await sql`DELETE FROM dental_patient_phones WHERE patient_id = ${id}`;
-      if (phones.length > 0) {
-        const valuesStr = phones.map((_, i) => `($${i * 4 + 1}, $${i * 4 + 2}, $${i * 4 + 3}, $${i * 4 + 4})`).join(', ');
-        const flatValues = phones.flatMap(ph => [id, ph.phone, ph.label || "Mobile", ph.is_primary || false]);
-        await sql(`INSERT INTO dental_patient_phones (patient_id, phone, label, is_primary) VALUES ${valuesStr}`, flatValues);
+      if (phones) {
+        operations.push(tx`DELETE FROM dental_patient_phones WHERE patient_id = ${id}`);
+        if (phones.length > 0) {
+          const valuesStr = phones.map((_, i) => `($${i * 4 + 1}, $${i * 4 + 2}, $${i * 4 + 3}, $${i * 4 + 4})`).join(', ');
+          const flatValues = phones.flatMap(ph => [id, ph.phone, ph.label || "Mobile", ph.is_primary || false]);
+          operations.push(tx(`INSERT INTO dental_patient_phones (patient_id, phone, label, is_primary) VALUES ${valuesStr}`, flatValues));
+        }
       }
-    }
-    if (addresses) {
-      await sql`DELETE FROM dental_patient_addresses WHERE patient_id = ${id}`;
-      if (addresses.length > 0) {
-        const valuesStr = addresses.map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`).join(', ');
-        const flatValues = addresses.flatMap(addr => [id, addr.address, addr.city || "", addr.country || "Saudi Arabia", addr.is_primary || false]);
-        await sql(`INSERT INTO dental_patient_addresses (patient_id, address, city, country, is_primary) VALUES ${valuesStr}`, flatValues);
+      if (addresses) {
+        operations.push(tx`DELETE FROM dental_patient_addresses WHERE patient_id = ${id}`);
+        if (addresses.length > 0) {
+          const valuesStr = addresses.map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`).join(', ');
+          const flatValues = addresses.flatMap(addr => [id, addr.address, addr.city || "", addr.country || "Saudi Arabia", addr.is_primary || false]);
+          operations.push(tx(`INSERT INTO dental_patient_addresses (patient_id, address, city, country, is_primary) VALUES ${valuesStr}`, flatValues));
+        }
       }
-    }
-    if (emergency !== undefined) {
-      await sql`DELETE FROM dental_emergency_contacts WHERE patient_id = ${id}`;
-      if (emergency && emergency.length > 0) {
-        const valuesStr = emergency.map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`).join(', ');
-        const flatValues = emergency.flatMap(ec => [id, ec.name, ec.relationship || "", ec.phone, ec.email || ""]);
-        await sql(`INSERT INTO dental_emergency_contacts (patient_id, name, relationship, phone, email) VALUES ${valuesStr}`, flatValues);
+      if (emergency !== undefined) {
+        operations.push(tx`DELETE FROM dental_emergency_contacts WHERE patient_id = ${id}`);
+        if (emergency && emergency.length > 0) {
+          const valuesStr = emergency.map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`).join(', ');
+          const flatValues = emergency.flatMap(ec => [id, ec.name, ec.relationship || "", ec.phone, ec.email || ""]);
+          operations.push(tx(`INSERT INTO dental_emergency_contacts (patient_id, name, relationship, phone, email) VALUES ${valuesStr}`, flatValues));
+        }
       }
-    }
-    if (insurance !== undefined) {
-      await sql`DELETE FROM dental_insurance WHERE patient_id = ${id}`;
-      if (insurance && (insurance.provider || insurance.policy_number || insurance.group_number || insurance.coverage_notes)) {
-        await sql`
-          INSERT INTO dental_insurance (patient_id, provider, policy_number, group_number, coverage_notes)
-          VALUES (${id}, ${insurance.provider || null}, ${insurance.policy_number || null}, ${insurance.group_number || null}, ${insurance.coverage_notes || null})
-        `;
+      if (insurance !== undefined) {
+        operations.push(tx`DELETE FROM dental_insurance WHERE patient_id = ${id}`);
+        if (insurance && (insurance.provider || insurance.policy_number || insurance.group_number || insurance.coverage_notes)) {
+          operations.push(
+            tx`
+              INSERT INTO dental_insurance (patient_id, provider, policy_number, group_number, coverage_notes)
+              VALUES (${id}, ${insurance.provider || null}, ${insurance.policy_number || null}, ${insurance.group_number || null}, ${insurance.coverage_notes || null})
+            `
+          );
+        }
       }
-    }
+
+      return operations;
+    });
+    const updated = txResults[0] || [];
 
     await logAudit(
       user.id,

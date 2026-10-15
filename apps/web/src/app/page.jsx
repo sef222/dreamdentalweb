@@ -1,7 +1,10 @@
 "use client";
 import { useEffect } from "react";
 import { CustomToothIcon } from "@/components/CustomToothIcon";
+import { useLanguage } from "@/utils/useLanguage";
+
 export default function HomePage() {
+  const { t } = useLanguage();
   useEffect(() => {
     (async () => {
       try {
@@ -42,7 +45,7 @@ export default function HomePage() {
           <img src="/dreamdental-symbol-sparkle.png" alt="Dream Dental" style={{ width: 44, height: 44, objectFit: "contain" }} />
         </div>
         <div style={{ fontSize: 14, color: "var(--text-secondary)" }}>
-          Loading Dream Dental...
+          {t("Loading Dream Dental...")}
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@ import React from "react";
 import { useCurrency } from "@/utils/currency";
 import { useLanguage } from "@/utils/useLanguage";
 
-export function ProcedureCard({
+export const ProcedureCard = React.memo(function ProcedureCard({
   tmpl,
   categoryName,
   onEdit,
@@ -194,6 +194,15 @@ export function ProcedureCard({
       </div>
     </div>
   );
-}
+}, (prev, next) => {
+  return (
+    prev.tmpl === next.tmpl &&
+    prev.categoryName === next.categoryName &&
+    prev.isArabicProp === next.isArabicProp &&
+    prev.formatCost === next.formatCost &&
+    prev.translate === next.translate
+  );
+});
 
 export default ProcedureCard;
+

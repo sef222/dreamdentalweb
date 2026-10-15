@@ -55,13 +55,19 @@ export async function getAuthUser(request) {
   }
 }
 
-export function requireAuth(user) {
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+import { apiError, ERROR_CODES } from "./api-localization.js";
+
+export function requireAuth(user, request = null) {
+  if (!user) {
+    return apiError(request, "Unauthorized", 401, { code: ERROR_CODES.UNAUTHORIZED });
+  }
   return null;
 }
 
-export function requirePermission(user, permission) {
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+export function requirePermission(user, permission, request = null) {
+  if (!user) {
+    return apiError(request, "Unauthorized", 401, { code: ERROR_CODES.UNAUTHORIZED });
+  }
   if (user.role_name === "Administrator") return null;
 
   const allowedList = Array.isArray(permission) ? permission : [permission];
@@ -69,9 +75,11 @@ export function requirePermission(user, permission) {
   const hasAccess = allowedList.some((p) => userPerms.includes(p));
 
   if (!hasAccess) {
-    return Response.json(
-      { error: "Forbidden: insufficient permissions" },
-      { status: 403 },
+    return apiError(
+      request,
+      "Forbidden: insufficient permissions",
+      403,
+      { code: ERROR_CODES.FORBIDDEN }
     );
   }
   return null;

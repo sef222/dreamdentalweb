@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sql from "../../utils/sql.js";
-import { getAuthUser, requirePermission } from "../../utils/auth-helper.js";
+import { getAuthUser, requirePermission, logAudit } from "../../utils/auth-helper.js";
 
 function splitStatements(rawSql) {
   return rawSql
@@ -12,12 +12,8 @@ function splitStatements(rawSql) {
 
 export async function POST(request) {
   const user = await getAuthUser(request);
-  if (!user || user.role_name !== "Administrator") {
-    return Response.json(
-      { error: "Forbidden: Only an Administrator can reset the database" },
-      { status: 403 },
-    );
-  }
+  const denied = requirePermission(user, "user_management", request);
+  if (denied) return denied;
 
   const { confirmation } = await request.json();
   if (confirmation !== "DELETE EVERYTHING") {
@@ -107,6 +103,16 @@ export async function POST(request) {
   } catch (seedErr) {
     console.error("Error reseeding database baseline:", seedErr);
   }
+
+  await logAudit(
+    user.id,
+    "RESET_DATABASE",
+    "system",
+    null,
+    null,
+    { tables_reset: tables.length },
+    request,
+  );
 
   return Response.json({ success: true, message: "Database reset and re-seeded successfully." });
 }

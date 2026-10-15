@@ -8,13 +8,14 @@ import { ensureBundleWorkflowSchema } from "../utils/procedure-pricing.js";
 import { syncAppointmentProceduresToTreatmentPlan } from "../utils/treatment-plan-schema.js";
 import { parseWorkingHours, getAppointmentTimeMinutes } from "@/utils/working-hours";
 import { getClinicTimezone, getDayRange, localDatetimeToUtcIso } from "../utils/time-service.js";
+import { sanitizeAppointment } from "../utils/money-visibility.js";
 
-function procedureIdFromValue(value) {
+export function procedureIdFromValue(value) {
   const raw = String(value || "");
   return raw.includes(":") ? raw.split(":")[1] : raw;
 }
 
-export async function populateAppointmentData(appointmentId) {
+export async function populateAppointmentData(appointmentId, userContext = null) {
   const result = await sql`
     SELECT a.*,
       p.first_name || ' ' || p.last_name as patient_name, p.file_number,
@@ -64,7 +65,11 @@ export async function populateAppointmentData(appointmentId) {
     WHERE a.id = ${appointmentId}
     LIMIT 1
   `;
-  return result[0] || null;
+  const appt = result[0] || null;
+  if (appt && userContext) {
+    return sanitizeAppointment(appt, userContext);
+  }
+  return appt;
 }
 
 export async function GET(request) {
@@ -156,7 +161,8 @@ export async function GET(request) {
   query += " ORDER BY a.scheduled_at ASC LIMIT 200";
 
   const appointments = await sql(query, values);
-  return Response.json({ appointments });
+  const sanitized = appointments.map((a) => sanitizeAppointment(a, user));
+  return Response.json({ appointments: sanitized });
 }
 
 export async function POST(request) {
@@ -330,6 +336,52 @@ export async function POST(request) {
 
     if (appt[0].treatment_plan_id) {
       await syncAppointmentProceduresToTreatmentPlan(appt[0].id, appt[0].treatment_plan_id, appt[0].status);
+    }
+
+    if (status === "completed") {
+      await sql`UPDATE dental_appointment_procedures SET status = 'completed' WHERE appointment_id = ${appt[0].id}`;
+      await sql`UPDATE dental_appointments SET inventory_deducted = true WHERE id = ${appt[0].id}`;
+
+      let procs = await sql`SELECT template_id FROM dental_appointment_procedures WHERE appointment_id = ${appt[0].id}`;
+      let tids = procs.map(p => p.template_id).filter(Boolean);
+      if (!tids.length && treatment_type) {
+        const matchProcs = await sql`
+          SELECT pt.id as template_id
+          FROM dental_procedure_templates pt
+          WHERE LOWER(TRIM(pt.name)) = LOWER(TRIM(${treatment_type}))
+        `;
+        tids = matchProcs.map(p => p.template_id).filter(Boolean);
+      }
+      if (tids.length > 0) {
+        const invItems = await sql`
+          SELECT inventory_item_id, quantity_used 
+          FROM dental_procedure_template_materials 
+          WHERE template_id = ANY(${tids})
+        `;
+        for (const item of invItems) {
+          const qtyUsed = parseFloat(item.quantity_used || 0);
+          if (qtyUsed <= 0) continue;
+
+          const updateRes = await sql`
+            UPDATE dental_inventory_items 
+            SET quantity = GREATEST(0, quantity - ${qtyUsed}),
+                current_stock = GREATEST(0, COALESCE(current_stock, quantity) - ${qtyUsed}),
+                updated_at = NOW()
+            WHERE id = ${item.inventory_item_id}
+            RETURNING quantity
+          `;
+
+          if (updateRes.length > 0) {
+            const qtyAfter = parseFloat(updateRes[0].quantity);
+            const qtyBefore = qtyAfter + qtyUsed;
+
+            await sql`
+              INSERT INTO dental_inventory_transactions (item_id, transaction_type, quantity, quantity_before, quantity_after, notes, performed_by)
+              VALUES (${item.inventory_item_id}, 'used', ${-qtyUsed}, ${qtyBefore}, ${qtyAfter}, ${'Used in Appointment #' + appt[0].id}, ${user.id})
+            `;
+          }
+        }
+      }
     }
 
 

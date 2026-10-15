@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { CustomToothIcon } from "@/components/CustomToothIcon";
 import InsufficientMaterialsModal from "@/components/InsufficientMaterialsModal";
+import AppointmentSupplyTriageModal from "@/components/AppointmentSupplyTriageModal";
 import {
   normalizeProcedureCatalog,
   expandProcedureSelections,
@@ -326,6 +327,9 @@ export default function AppointmentsPage() {
   const [materialShortages, setMaterialShortages] = useState([]);
   const [showMaterialWarning, setShowMaterialWarning] = useState(false);
   const [checkingMaterials, setCheckingMaterials] = useState(false);
+  const [triageModalOpen, setTriageModalOpen] = useState(false);
+  const [triageAppt, setTriageAppt] = useState(null);
+  const [triageLoading, setTriageLoading] = useState(false);
 
   useEffect(() => {
     if (!form.patient_id) {
@@ -712,6 +716,7 @@ export default function AppointmentsPage() {
       setMaterialShortages([]);
       invalidateCache("/api/appointments");
       invalidateCache("/api/treatment-plans");
+      invalidateCache("/api/inventory");
       load();
 
       const returnTo = searchParams.get("return_to");
@@ -753,12 +758,59 @@ export default function AppointmentsPage() {
     }
   };
 
-  const updateStatus = async (id, status) => {
+  const updateStatus = async (id, status, triagePayload = null) => {
+    const targetAppt =
+      appointments.find((a) => a.id === id) ||
+      (selectedAppt?.id === id ? selectedAppt : null);
+
+    // If cancelling an appointment, check if it has clinical supplies or inventory deductions requiring triage
+    if (status === "cancelled" && !triagePayload) {
+      if (targetAppt?.inventory_deducted || targetAppt?.status === "completed") {
+        setTriageAppt(targetAppt);
+        setTriageModalOpen(true);
+        return;
+      }
+
+      // Check whether this appointment has pre-allocated clinical supplies from procedures
+      try {
+        const token = sessionStorage.getItem("dental_token");
+        const res = await fetch(`/api/appointments/${id}/supplies`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && ((Array.isArray(data.supplies) && data.supplies.length > 0) || data.inventory_deducted)) {
+            setTriageAppt({ ...targetAppt, ...data });
+            setTriageModalOpen(true);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to check appointment supplies for cancellation triage:", e);
+      }
+    }
+
     setAppointments((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status } : a))
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status,
+              inventory_deducted: status === "completed",
+            }
+          : a
+      )
     );
     if (selectedAppt && selectedAppt.id === id) {
-      setSelectedAppt((prev) => (prev ? { ...prev, status } : prev));
+      setSelectedAppt((prev) =>
+        prev
+          ? {
+              ...prev,
+              status,
+              inventory_deducted: status === "completed",
+            }
+          : prev
+      );
     }
     const token = sessionStorage.getItem("dental_token");
     await fetch(`/api/appointments/${id}`, {
@@ -767,11 +819,29 @@ export default function AppointmentsPage() {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({
+        status,
+        ...(triagePayload ? { inventory_triage: triagePayload } : {}),
+      }),
     });
     invalidateCache("/api/appointments");
     invalidateCache("/api/reports");
+    invalidateCache("/api/inventory");
     load();
+  };
+
+  const handleConfirmTriage = async (payload) => {
+    if (!triageAppt) return;
+    setTriageLoading(true);
+    try {
+      await updateStatus(triageAppt.id, "cancelled", payload);
+      setTriageModalOpen(false);
+      setTriageAppt(null);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setTriageLoading(false);
+    }
   };
 
   const navigate = (dir) => {
@@ -1629,7 +1699,7 @@ export default function AppointmentsPage() {
                       <option value="">-- {t("Select received lab order to attach")} --</option>
                       {unassignedLabOrders.map(lo => (
                         <option key={lo.id} value={lo.id}>
-                          {lo.item_name} ({lo.lab_name}) — {t("Patient Fee")}: {format(lo.patient_fee || 0)}
+                          {lo.item_name} ({lo.lab_name}) — {t("Patient Fee")}: {lo.patient_fee != null ? format(lo.patient_fee) : "-"}
                         </option>
                       ))}
                     </select>
@@ -1970,6 +2040,18 @@ export default function AppointmentsPage() {
           }}
         />
 
+        {/* Appointment Cancellation Supply Triage Modal */}
+        <AppointmentSupplyTriageModal
+          isOpen={triageModalOpen}
+          appointment={triageAppt}
+          loading={triageLoading}
+          onConfirm={handleConfirmTriage}
+          onCancel={() => {
+            setTriageModalOpen(false);
+            setTriageAppt(null);
+          }}
+        />
+
         {/* View Appointment Details Modal */}
         {viewModalOpen && selectedAppt && (
           <div
@@ -2020,7 +2102,6 @@ export default function AppointmentsPage() {
                     currentStatus={selectedAppt.status}
                     onSelectStatus={(newStatus) => {
                       updateStatus(selectedAppt.id, newStatus);
-                      setSelectedAppt(s => s ? { ...s, status: newStatus } : null);
                     }}
                   />
                   <button
@@ -2221,7 +2302,9 @@ export default function AppointmentsPage() {
                             )}
                           </div>
                           <span style={{ fontWeight: 600, color: "var(--text-main)" }}>
-                            {format(proc.cost || proc.cost_override || proc.default_cost || 0)}
+                            {(proc.cost != null || proc.cost_override != null || proc.default_cost != null)
+                              ? format(proc.cost || proc.cost_override || proc.default_cost || 0)
+                              : "-"}
                           </span>
                         </div>
                       ))}
@@ -2260,7 +2343,7 @@ export default function AppointmentsPage() {
                           </div>
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <span style={{ fontWeight: 600, color: "var(--text-main)" }}>
-                              {t("Fee")}: {format(lo.patient_fee || 0)}
+                              {t("Fee")}: {lo.patient_fee != null ? format(lo.patient_fee) : "-"}
                             </span>
                             <span
                               style={{

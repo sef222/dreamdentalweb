@@ -6,6 +6,8 @@ import { TokenMasker } from './token-masker.js';
 import { I18nSyncEngine } from './sync-engine.js';
 import { GoogleCloudAuthenticator, DEFAULT_CREDENTIALS_PATH } from './authenticator.js';
 import { GoogleCloudTranslator } from './translator.js';
+import { CodebaseScanner } from './scanner.js';
+import { TranslationAuditor } from './audit.js';
 
 describe('DreamDental Google Cloud Translation & i18n System', () => {
   let tempDir: string;
@@ -356,6 +358,264 @@ describe('DreamDental Google Cloud Translation & i18n System', () => {
       expect(Object.keys(arParsed).length).toBeGreaterThan(600);
       expect(arParsed.Dashboard).toBe('لوحة التحكم');
       expect(arParsed.Patients).toBe('المرضى');
+    });
+  });
+
+  describe('8. String Discovery Pipeline & Pattern Detection Regression Tests', () => {
+    it('detects multi-line t(...) calls and template literals with line breaks', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'Component.jsx');
+      fs.writeFileSync(
+        testFile,
+        `
+        import React from "react";
+        export function TestComponent() {
+          const a = t(
+            "Multi-line string with indentation"
+          );
+          const b = t(\`Multi-line template literal
+            spanning across lines\`);
+          return <div>{a} {b}</div>;
+        }
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("Multi-line string with indentation");
+      expect(keys).toContain("Multi-line template literal\n            spanning across lines");
+    });
+
+    it('detects API error responses (apiError, createApiErrorResponse, localizeMessage)', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'route.js');
+      fs.writeFileSync(
+        testFile,
+        `
+        export async function POST(request) {
+          if (!valid) return apiError(request, "Invoice ID required", 400);
+          if (missing) return createApiErrorResponse(request, "Lab order #{id} not found", 404);
+          const localized = localizeMessage("Treatment plan not found", lang);
+          return Response.json({ message: localized });
+        }
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("Invoice ID required");
+      expect(keys).toContain("Lab order #{id} not found");
+      expect(keys).toContain("Treatment plan not found");
+    });
+
+    it('detects domain validation exceptions (new LabOrderValidationError)', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'validator.js');
+      fs.writeFileSync(
+        testFile,
+        `
+        export function validate(order) {
+          if (order.invoiced) throw new LabOrderValidationError("Cannot modify patient on an invoiced lab order");
+        }
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("Cannot modify patient on an invoiced lab order");
+    });
+
+    it('detects toast notifications and fallback literals', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'Modal.jsx');
+      fs.writeFileSync(
+        testFile,
+        `
+        export function MyModal() {
+          const handleAction = async () => {
+            try {
+              showToast("Appointment inventory reconciled successfully");
+            } catch (err) {
+              toast.error(err.message || "Failed to update general notes");
+              toast.success("Treatment plan updated successfully");
+            }
+          };
+        }
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("Appointment inventory reconciled successfully");
+      expect(keys).toContain("Failed to update general notes");
+      expect(keys).toContain("Treatment plan updated successfully");
+    });
+
+    it('detects navigation labels and route page title mappings', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'Nav.jsx');
+      fs.writeFileSync(
+        testFile,
+        `
+        const PAGE_TITLES = {
+          "/dashboard": "Dashboard",
+          "/audit": "Audit Logs",
+        };
+        const NAV = [
+          { label: "Clinical", items: [{ href: "/patients", label: "Patients" }] }
+        ];
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("Dashboard");
+      expect(keys).toContain("Audit Logs");
+      expect(keys).toContain("Clinical");
+      expect(keys).toContain("Patients");
+    });
+
+    it('detects table header arrays mapped to t(h)', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'Table.jsx');
+      fs.writeFileSync(
+        testFile,
+        `
+        export function MyTable() {
+          return (
+            <tr>
+              {[
+                "File #",
+                "Patient Name",
+                "Phone",
+                "Actions"
+              ].map((h) => (
+                <th key={h}>{t(h)}</th>
+              ))}
+            </tr>
+          );
+        }
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("File #");
+      expect(keys).toContain("Patient Name");
+      expect(keys).toContain("Phone");
+      expect(keys).toContain("Actions");
+    });
+
+    it('filters out technical identifiers, CSS tokens, URLs, and code keywords', () => {
+      const scanner = new CodebaseScanner(tempDir);
+      const testFile = path.join(tempDir, 'Code.jsx');
+      fs.writeFileSync(
+        testFile,
+        `
+        export function Component() {
+          const path = "/api/patients";
+          const method = "POST";
+          const mime = "application/json";
+          const flag = "true";
+          const prop = "className";
+          return <div className="flex grid absolute" />;
+        }
+      `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).not.toContain("/api/patients");
+      expect(keys).not.toContain("POST");
+      expect(keys).not.toContain("application/json");
+      expect(keys).not.toContain("true");
+      expect(keys).not.toContain("className");
+      expect(keys).not.toContain("flex");
+    });
+
+    it('extracts fallback t(err.message || "Fallback"), Response.json({ error: "..." }), and window.confirm("...") strings', () => {
+      const fakeSrc = path.join(tempDir, 'src_fallback');
+      fs.mkdirSync(fakeSrc, { recursive: true });
+
+      const scanner = new CodebaseScanner(fakeSrc);
+      fs.writeFileSync(
+        path.join(fakeSrc, 'FallbackSample.jsx'),
+        `
+        export function FallbackSample(err) {
+          const msg = t(err.message || "Failed to sync commissions");
+          if (window.confirm("Confirm deleting this record?")) {
+            return Response.json({ error: "Month and year are required" }, { status: 400 });
+          }
+          return <div>{msg}</div>;
+        }
+        `
+      );
+
+      const keys = scanner.extractKeys();
+      expect(keys).toContain("Failed to sync commissions");
+      expect(keys).toContain("Confirm deleting this record?");
+      expect(keys).toContain("Month and year are required");
+    });
+  });
+
+  describe('9. Translation Auditor & Parity Coverage', () => {
+    it('auditor flags untranslated API error messages when missing from dictionary', () => {
+      const fakeSrc = path.join(tempDir, 'src');
+      const fakeLocales = path.join(fakeSrc, 'locales');
+      const fakeApi = path.join(fakeSrc, 'api');
+      fs.mkdirSync(fakeLocales, { recursive: true });
+      fs.mkdirSync(fakeApi, { recursive: true });
+
+      fs.writeFileSync(path.join(fakeLocales, 'en.json'), JSON.stringify({ Known: 'Known' }));
+      fs.writeFileSync(path.join(fakeLocales, 'ar.json'), JSON.stringify({ Known: 'معروف' }));
+
+      fs.writeFileSync(
+        path.join(fakeApi, 'route.js'),
+        'apiError(request, "Unregistered critical failure", 400);'
+      );
+
+      const auditor = new TranslationAuditor(fakeSrc);
+      const results = auditor.auditSourceFiles();
+
+      const apiResult = results.find((r) => r.file.includes('route.js'));
+      expect(apiResult).toBeDefined();
+      expect(apiResult?.untranslatedApiErrors.some((e) => e.text === 'Unregistered critical failure')).toBe(true);
+    });
+
+    it('auditor flags multi-line JSX text nodes formatted across lines', () => {
+      const fakeSrc = path.join(tempDir, 'src');
+      const fakeLocales = path.join(fakeSrc, 'locales');
+      fs.mkdirSync(fakeLocales, { recursive: true });
+
+      fs.writeFileSync(path.join(fakeLocales, 'en.json'), JSON.stringify({}));
+      fs.writeFileSync(path.join(fakeLocales, 'ar.json'), JSON.stringify({}));
+
+      fs.writeFileSync(
+        path.join(fakeSrc, 'Component.jsx'),
+        '<td>\n  Unlocalized Multi Line Node\n</td>'
+      );
+
+      const auditor = new TranslationAuditor(fakeSrc);
+      const results = auditor.auditSourceFiles();
+
+      const compResult = results.find((r) => r.file.includes('Component.jsx'));
+      expect(compResult).toBeDefined();
+      expect(compResult?.hardcodedText.some((h) => h.text === 'Unlocalized Multi Line Node')).toBe(true);
+    });
+
+    it('confirms 100% key parity and placeholder parity across production en.json and ar.json', () => {
+      const enPath = path.resolve(__dirname, '../../src/locales/en.json');
+      const arPath = path.resolve(__dirname, '../../src/locales/ar.json');
+      const en = JSON.parse(fs.readFileSync(enPath, 'utf8'));
+      const ar = JSON.parse(fs.readFileSync(arPath, 'utf8'));
+
+      const enKeys = Object.keys(en);
+      const arKeys = Object.keys(ar);
+
+      expect(enKeys.length).toBe(arKeys.length);
+      for (const k of enKeys) {
+        expect(ar[k]).toBeDefined();
+        expect(typeof ar[k]).toBe('string');
+        expect(ar[k].trim().length).toBeGreaterThan(0);
+      }
+
+      // Check placeholder parity
+      const auditor = new TranslationAuditor();
+      const mismatches = auditor.getPlaceholderMismatches();
+      expect(mismatches).toEqual([]);
     });
   });
 });

@@ -72,7 +72,7 @@ export default function AuditPage() {
               margin: 0,
             }}
           >
-            Audit Logs
+            {t("Audit Logs")}
           </h1>
           <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "4px 0 0" }}>
             {total.toLocaleString()} total records
@@ -108,7 +108,7 @@ export default function AuditPage() {
               setPage(1);
             }}
           >
-            Clear
+            {t("Clear")}
           </Button>
         </div>
 
@@ -160,7 +160,7 @@ export default function AuditPage() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {h}
+                        {t(h)}
                       </th>
                     ),
                   )}
@@ -177,7 +177,7 @@ export default function AuditPage() {
                         color: "var(--text-muted)",
                       }}
                     >
-                      Loading...
+                      {t("Loading...")}
                     </td>
                   </tr>
                 ) : logs.length === 0 ? (
@@ -190,7 +190,7 @@ export default function AuditPage() {
                         color: "var(--text-muted)",
                       }}
                     >
-                      No audit logs found
+                      {t("No audit logs found")}
                     </td>
                   </tr>
                 ) : (

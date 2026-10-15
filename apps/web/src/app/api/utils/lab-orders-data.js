@@ -1,6 +1,7 @@
 import sql from "./sql.js";
 import { logAudit } from "./auth-helper.js";
 import { checkLabOrderPlanLinkEnabled } from "./migration.js";
+import { sanitizeLabOrder } from "./money-visibility.js";
 
 export class LabOrderValidationError extends Error {
   constructor(message, statusCode = 400, details = null) {
@@ -16,18 +17,7 @@ export class LabOrderValidationError extends Error {
  * if user lacks financial viewing permissions.
  */
 export function sanitizeLabOrderFinancials(order, userContext) {
-  if (!order) return order;
-  const canViewFinancial =
-    userContext?.role_name === "Administrator" ||
-    userContext?.permissions?.includes("view_financial");
-
-  if (!canViewFinancial) {
-    const sanitized = { ...order };
-    delete sanitized.cost;
-    delete sanitized.patient_fee;
-    return sanitized;
-  }
-  return order;
+  return sanitizeLabOrder(order, userContext);
 }
 
 /**
@@ -54,6 +44,13 @@ export async function createLabOrder(data, userContext, request = null) {
     throw new LabOrderValidationError("Patient, lab name, and item name are required", 400);
   }
 
+  if (data.invoice_id) {
+    throw new LabOrderValidationError(
+      "Cannot assign invoice directly when creating a lab order. Invoicing must occur through the billing module.",
+      400
+    );
+  }
+
   const pid = parseInt(patient_id, 10);
   if (isNaN(pid) || pid <= 0) {
     throw new LabOrderValidationError("Invalid patient ID", 400);
@@ -70,6 +67,8 @@ export async function createLabOrder(data, userContext, request = null) {
     );
   }
 
+  let planDentistId = null;
+
   // If linking to a treatment plan, validate plan and procedure
   if (effPlanId) {
     if (!checkLabOrderPlanLinkEnabled()) {
@@ -80,7 +79,7 @@ export async function createLabOrder(data, userContext, request = null) {
     }
 
     const planRows = await sql`
-      SELECT id, patient_id, status, title
+      SELECT id, patient_id, status, title, dentist_id
       FROM dental_treatment_plans
       WHERE id = ${effPlanId}
       LIMIT 1
@@ -89,6 +88,7 @@ export async function createLabOrder(data, userContext, request = null) {
       throw new LabOrderValidationError("Treatment plan not found", 404);
     }
     const plan = planRows[0];
+    planDentistId = plan.dentist_id || null;
 
     // R3: Order and plan must belong to the same patient
     if (Number(plan.patient_id) !== pid) {
@@ -136,6 +136,11 @@ export async function createLabOrder(data, userContext, request = null) {
     }
   }
 
+  // Doctor attribution: if explicitly provided use it; otherwise inherit from plan dentist; never fall back to admin/receptionist creator
+  const assignedDoctorId = doctor_id
+    ? parseInt(doctor_id, 10)
+    : (effPlanId && planDentistId ? planDentistId : (userContext?.role_name === "Dentist" ? userContext.id : null));
+
   const orderRows = await sql`
     INSERT INTO dental_lab_orders (
       patient_id, doctor_id, lab_name, item_name, status,
@@ -143,7 +148,7 @@ export async function createLabOrder(data, userContext, request = null) {
     )
     VALUES (
       ${pid},
-      ${doctor_id || userContext?.id || null},
+      ${assignedDoctorId},
       ${lab_name.trim()},
       ${item_name.trim()},
       ${status || "sent"},
@@ -243,8 +248,9 @@ export async function linkLabOrderToPlan(
     throw new LabOrderValidationError("Cannot link a cancelled or archived lab order", 400);
   }
 
+
   const planRows = await sql`
-    SELECT id, patient_id, status, title
+    SELECT id, patient_id, status, title, dentist_id
     FROM dental_treatment_plans WHERE id = ${pid} FOR UPDATE
   `;
   if (!planRows.length) {
@@ -314,10 +320,14 @@ export async function linkLabOrderToPlan(
     procName = procRows[0].procedure_name;
   }
 
+  // Supported dentist attribution: credit existing order doctor_id; if unassigned, adopt plan dentist_id
+  const assignedDoctorId = order.doctor_id || plan.dentist_id || null;
+
   const updatedRows = await sql`
     UPDATE dental_lab_orders
     SET treatment_plan_id = ${pid},
         procedure_id = ${procId || null},
+        doctor_id = ${assignedDoctorId},
         updated_at = NOW()
     WHERE id = ${oid}
     RETURNING *
@@ -404,6 +414,7 @@ export async function unlinkLabOrder(
     throw new LabOrderValidationError("Lab order not found", 404);
   }
   const order = orderRows[0];
+ 
 
   // Idempotent: if already unlinked, return unchanged
   if (!order.treatment_plan_id && !order.procedure_id) {
@@ -528,6 +539,44 @@ export async function validateOrderUpdate(orderId, updateData) {
   const existingRows = await sql`SELECT * FROM dental_lab_orders WHERE id = ${oid} LIMIT 1`;
   if (!existingRows.length) throw new LabOrderValidationError("Lab order not found", 404);
   const existing = existingRows[0];
+
+  // Guard invoiced lab orders: block changes to patient_id, patient_fee, cost, or doctor with HTTP 409.
+  // Plan link and unlink are NOT blocked.
+  if (existing.invoice_id) {
+    const inv = await sql`SELECT id, status FROM dental_invoices WHERE id = ${existing.invoice_id} LIMIT 1`;
+    if (inv.length && inv[0].status !== "cancelled") {
+      if (updateData.patient_fee !== undefined && Number(updateData.patient_fee) !== Number(existing.patient_fee)) {
+        throw new LabOrderValidationError(
+          `Cannot modify patient fee on an invoiced lab order (Invoice #${existing.invoice_id}). Cancel or credit the invoice first.`,
+          409
+        );
+      }
+      if (updateData.cost !== undefined && Number(updateData.cost) !== Number(existing.cost)) {
+        throw new LabOrderValidationError(
+          `Cannot modify lab production cost on an invoiced lab order (Invoice #${existing.invoice_id}). Cancel or credit the invoice first.`,
+          409
+        );
+      }
+      if (updateData.patient_id !== undefined && Number(updateData.patient_id) !== Number(existing.patient_id)) {
+        throw new LabOrderValidationError(
+          `Cannot modify patient on an invoiced lab order (Invoice #${existing.invoice_id}). Cancel or credit the invoice first.`,
+          409
+        );
+      }
+      if (updateData.doctor_id !== undefined && Number(updateData.doctor_id) !== Number(existing.doctor_id)) {
+        throw new LabOrderValidationError(
+          `Cannot modify assigned clinician on an invoiced lab order (Invoice #${existing.invoice_id}). Cancel or credit the invoice first.`,
+          409
+        );
+      }
+      if (updateData.status === "cancelled" || updateData.status === "archived") {
+        throw new LabOrderValidationError(
+          `Cannot cancel or archive an invoiced lab order (Invoice #${existing.invoice_id}). Cancel or credit the invoice first.`,
+          409
+        );
+      }
+    }
+  }
 
   // R6 Guard
   if (

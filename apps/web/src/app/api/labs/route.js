@@ -23,7 +23,8 @@ export async function GET(request) {
     if (eligiblePlanId) {
       const eligibleDenied = requirePermission(user, "view_labs");
       if (eligibleDenied) return eligibleDenied;
-      const eligibleOrders = await getEligibleOrdersForPlan(eligiblePlanId, user);
+      const rawEligibleOrders = await getEligibleOrdersForPlan(eligiblePlanId, user);
+      const eligibleOrders = rawEligibleOrders.map((o) => sanitizeLabOrderFinancials(o, user));
       return Response.json({ orders: eligibleOrders, lab_orders: eligibleOrders });
     }
 

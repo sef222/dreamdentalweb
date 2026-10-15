@@ -69,6 +69,9 @@ export function LanguageProvider({ children }) {
   const changeLanguage = (lang) => {
     if (typeof window === "undefined") return;
     localStorage.setItem("dental_language", lang);
+    try {
+      document.cookie = `dental_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {}
     setLanguageState(lang);
     window.dispatchEvent(new Event(LANGUAGE_EVENT));
   };
@@ -87,6 +90,9 @@ export function useLanguage() {
 export function setLanguage(lang) {
   if (typeof window === "undefined") return;
   localStorage.setItem("dental_language", lang);
+  try {
+    document.cookie = `dental_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+  } catch {}
   window.dispatchEvent(new Event(LANGUAGE_EVENT));
   window.dispatchEvent(new Event("storage"));
 }

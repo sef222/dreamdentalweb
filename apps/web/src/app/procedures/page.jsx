@@ -49,6 +49,7 @@ export default function ProceduresPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [pricingRules, setPricingRules] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [pricingForm, setPricingForm] = useState({ pricing_type: "", price: 0, label: "" });
@@ -70,12 +71,21 @@ export default function ProceduresPage() {
 
   const [inventoryItems, setInventoryItems] = useState([]);
 
+  // Debounce search to prevent firing server fetches and re-rendering cards on every keystroke
   useEffect(() => {
-    fetch("/api/inventory", { headers: { Authorization: `Bearer ${sessionStorage.getItem("dental_token")}` } })
-      .then(res => res.json())
-      .then(d => setInventoryItems(d.items || []))
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Lazily fetch inventory items only when the create/edit modal is opened
+  useEffect(() => {
+    if (!showForm || inventoryItems.length > 0) return;
+    cachedFetch("/api/inventory", 5 * 60_000)
+      .then((d) => setInventoryItems(d?.items || []))
       .catch(console.error);
-  }, []);
+  }, [showForm, inventoryItems.length]);
 
   const [showBundleForm, setShowBundleForm] = useState(false);
   const [bundleForm, setBundleForm] = useState({
@@ -94,7 +104,7 @@ export default function ProceduresPage() {
   const loadTemplates = useCallback(async () => {
     setLoading(true);
     try {
-      const url = `/api/procedures?search=${encodeURIComponent(search)}&active_only=true`;
+      const url = `/api/procedures?search=${encodeURIComponent(debouncedSearch)}&active_only=true`;
       const d = await cachedFetch(url, 5 * 60_000);
       if (d) setData(d);
     } catch (e) {
@@ -103,7 +113,7 @@ export default function ProceduresPage() {
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [debouncedSearch]);
 
   const loadBundles = useCallback(async () => {
     setLoading(true);

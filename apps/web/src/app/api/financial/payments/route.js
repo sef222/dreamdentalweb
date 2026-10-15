@@ -4,6 +4,8 @@ import {
   requirePermission,
   logAudit,
 } from "../../utils/auth-helper.js";
+import { apiError, ERROR_CODES } from "../../utils/api-localization.js";
+import { syncCommissionsForInvoices } from "../../commissions/sync/route.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -51,9 +53,11 @@ export async function POST(request) {
     const paymentAmount = parseFloat(amount || 0);
 
     if ((!invoice_id && !reqPatientId) || !paymentAmount || paymentAmount <= 0)
-      return Response.json(
-        { error: "Invoice or patient, and valid amount required" },
-        { status: 400 },
+      return apiError(
+        request,
+        "Invoice or patient, and valid amount required",
+        400,
+        { code: ERROR_CODES.INVALID_INPUT }
       );
 
     let targetInvoice = null;
@@ -68,6 +72,14 @@ export async function POST(request) {
       `;
       if (invRes.length) {
         targetInvoice = invRes[0];
+        if (targetInvoice.status === 'cancelled') {
+          return apiError(
+            request,
+            "Cannot process payment for a cancelled invoice",
+            400,
+            { code: ERROR_CODES.PAYMENT_CANCELLED_INVOICE }
+          );
+        }
         if (!patientId) patientId = targetInvoice.patient_id;
       }
     }
@@ -183,6 +195,7 @@ export async function POST(request) {
             UPDATE dental_invoices
             SET paid_amount = ${newPaid},
                 status = ${newStatus},
+                commissions_processed = false,
                 updated_at = NOW()
             WHERE id = ${alloc.invoiceId}
           `);
@@ -191,6 +204,17 @@ export async function POST(request) {
 
       return operations;
     });
+
+    const allocatedInvoiceIds = [
+      ...new Set(allocations.map((a) => a.invoiceId).filter(Boolean)),
+    ];
+    if (allocatedInvoiceIds.length > 0) {
+      try {
+        await syncCommissionsForInvoices(allocatedInvoiceIds);
+      } catch (syncErr) {
+        console.error("Auto-sync commissions on payment error:", syncErr);
+      }
+    }
 
     const createdPayments = [];
     for (let i = 0; i < transactionResults.length; i++) {

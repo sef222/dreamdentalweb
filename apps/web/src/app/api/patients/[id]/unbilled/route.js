@@ -4,12 +4,8 @@ import { ensureBundleWorkflowSchema } from "../../../utils/procedure-pricing.js"
 
 export async function GET(request, { params }) {
   const user = await getAuthUser(request);
-  // Accept either view_invoices or view_financial permission
-  const hasInvoicePerm = !requirePermission(user, "view_invoices");
-  const hasFinancialPerm = !requirePermission(user, "view_financial");
-  if (!hasInvoicePerm && !hasFinancialPerm) {
-    return Response.json({ error: "Forbidden: insufficient permissions" }, { status: 403 });
-  }
+  const denied = requirePermission(user, "view_financial");
+  if (denied) return denied;
   await ensureBundleWorkflowSchema();
 
   const { id } = params;
@@ -215,6 +211,7 @@ export async function GET(request, { params }) {
       FROM dental_lab_orders
       WHERE patient_id = ${id}
         AND invoice_id IS NULL
+        AND status NOT IN ('cancelled', 'archived')
       ORDER BY created_at DESC
     `;
 

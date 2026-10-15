@@ -34,7 +34,7 @@ const NAV_GROUPS = [
       { href: "/procedures",      label: "Procedures",      icon: Stethoscope,     permission: "view_procedures" },
       { href: "/treatment-plans", label: "Treatment Plans", icon: ClipboardList,   permission: "view_treatment_plans" },
       { href: "/dental-chart",    label: "Dental Chart",    icon: CustomToothIcon, permission: "dental_charting" },
-      { href: "/xray-viewer",     label: "X-ray Viewer",    icon: Camera,          permission: ["xray_viewer", "view_patients"] },
+      { href: "/xray-viewer",     label: "X-ray Viewer",    icon: Camera,          permission: "xray_viewer" },
       { href: "/labs",            label: "Lab Orders",      icon: FlaskConical,    permission: ["view_labs", "view_appointments"] },
     ],
   },

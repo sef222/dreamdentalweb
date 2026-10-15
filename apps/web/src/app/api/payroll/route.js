@@ -1,19 +1,11 @@
 import sql from "../utils/sql.js";
-import { getAuthUser, requirePermission } from "../utils/auth-helper.js";
+import { getAuthUser, requirePermission, logAudit } from "../utils/auth-helper.js";
 import { getClinicTimezone, getMonthRange } from "../utils/time-service.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
-  if (!user) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  const hasAccess = user.role_name === "Administrator" || 
-                    user.permissions.includes("financial_management") || 
-                    user.permissions.includes("view_financial") || 
-                    user.permissions.includes("view_reports");
-  if (!hasAccess) {
-    return Response.json({ error: "Forbidden: insufficient permissions" }, { status: 403 });
-  }
+  const denied = requirePermission(user, ["view_financial", "edit_financial"], request);
+  if (denied) return denied;
 
   const url = new URL(request.url);
   const month = parseInt(url.searchParams.get("month"));
@@ -52,12 +44,14 @@ export async function GET(request) {
     }
 
     const empIds = employees.map(e => e.id);
-    const [allComms, allAttendance] = await Promise.all([
+    const [allComms, allAttendance, allCommDetails] = await Promise.all([
       empIds.length > 0
         ? sql`
             SELECT doctor_id, SUM(commission_amount) as total 
             FROM dental_doctor_commissions 
-            WHERE doctor_id = ANY(${empIds}::int[]) AND created_at >= ${startDate} AND created_at < ${endDate}
+            WHERE doctor_id = ANY(${empIds}::int[]) 
+              AND status NOT IN ('voided', 'cancelled')
+              AND created_at >= ${startDate} AND created_at < ${endDate}
             GROUP BY doctor_id
           `
         : [],
@@ -67,12 +61,95 @@ export async function GET(request) {
             FROM dental_attendance_logs 
             WHERE user_id = ANY(${empIds}::int[]) AND clock_in_time >= ${startDate} AND clock_in_time < ${endDate} AND status = 'COMPLETED'
           `
-        : []
+        : [],
+      empIds.length > 0
+        ? Promise.resolve(
+            sql`
+              SELECT
+                c.id, c.doctor_id, c.invoice_item_id, c.commission_amount, c.commission_rate,
+                c.status, c.voided_at, c.void_reason, c.reversal_of_id, c.created_at, c.updated_at,
+                ii.description as item_description, ii.source_type, ii.source_id,
+                ii.appointment_id, ii.treatment_plan_id, ii.template_id, ii.total as item_total,
+                i.id as invoice_id, i.invoice_number, i.status as invoice_status, i.total as invoice_total,
+                COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0) as invoice_paid_amount,
+                COALESCE((SELECT SUM(lo2.cost) FROM dental_lab_orders lo2 WHERE lo2.invoice_id = i.id), 0) as invoice_lab_costs,
+                lo.id as lab_order_id, lo.item_name as lab_item_name, lo.lab_name,
+                lo.patient_fee as lab_patient_fee, lo.cost as lab_cost
+              FROM dental_doctor_commissions c
+              LEFT JOIN dental_invoice_items ii ON c.invoice_item_id = ii.id
+              LEFT JOIN dental_invoices i ON ii.invoice_id = i.id
+              LEFT JOIN dental_lab_orders lo ON (ii.source_type = 'lab_order' AND ii.source_id = lo.id)
+              WHERE c.doctor_id = ANY(${empIds}::int[])
+                AND c.created_at >= ${startDate} AND c.created_at < ${endDate}
+              ORDER BY c.created_at DESC, c.id DESC
+            `
+          ).catch(() => [])
+        : [],
     ]);
 
     const commsByDoctor = new Map();
     for (const c of allComms) {
       commsByDoctor.set(c.doctor_id, parseFloat(c.total) || 0);
+    }
+
+    const detailsByDoctor = new Map();
+    for (const row of allCommDetails || []) {
+      const isLab = row.source_type === "lab_order" || Boolean(row.lab_order_id);
+      const grossItem = isLab
+        ? parseFloat(row.lab_patient_fee != null ? row.lab_patient_fee : row.item_total || 0)
+        : parseFloat(row.item_total || 0);
+      const labCostDeduction = isLab ? parseFloat(row.lab_cost || 0) : 0;
+      const commissionableBase = Math.max(0, parseFloat((grossItem - labCostDeduction).toFixed(2)));
+      const rate = parseFloat(row.commission_rate || 0);
+      const fullCommission = parseFloat(((commissionableBase * rate) / 100).toFixed(2));
+      const invTotal = parseFloat(row.invoice_total || 0);
+      const rawPaid = parseFloat(row.invoice_paid_amount || 0);
+      const effectivePaid = row.invoice_status === "paid" ? Math.max(invTotal, rawPaid) : rawPaid;
+      const invLabCosts = parseFloat(row.invoice_lab_costs || 0);
+      const cashAfterLab = Math.max(0, parseFloat((effectivePaid - invLabCosts).toFixed(2)));
+      const nonLabPool = Math.max(0, parseFloat((invTotal - invLabCosts).toFixed(2)));
+      const collectionRatio =
+        row.invoice_status === "paid"
+          ? 1
+          : nonLabPool > 0
+            ? Math.min(1, parseFloat((cashAfterLab / nonLabPool).toFixed(4)))
+            : 0;
+      const commAmount = parseFloat(row.commission_amount || 0);
+      const isVoided = row.status === "voided" || row.status === "cancelled";
+      const payableAmount = isVoided ? 0 : commAmount;
+
+      const entry = {
+        id: row.id,
+        doctor_id: row.doctor_id,
+        invoice_item_id: row.invoice_item_id,
+        source_type: row.source_type || (row.lab_order_id ? "lab_order" : row.appointment_id ? "procedure" : row.treatment_plan_id ? "treatment_plan_item" : "custom"),
+        source_id: row.source_id || row.lab_order_id || row.appointment_id || row.treatment_plan_id || row.invoice_item_id || null,
+        description: row.item_description || (row.lab_item_name ? `Lab Work: ${row.lab_item_name}` : "Clinical Procedure"),
+        invoice_id: row.invoice_id || null,
+        invoice_number: row.invoice_number || (row.invoice_id ? `INV-${row.invoice_id}` : null),
+        invoice_status: row.invoice_status || null,
+        invoice_total: invTotal,
+        invoice_paid_amount: effectivePaid,
+        gross_item_amount: grossItem,
+        lab_cost_deduction: labCostDeduction,
+        commissionable_base: commissionableBase,
+        commission_rate: rate,
+        full_commission_amount: fullCommission,
+        waterfall_lab_cost_pool: invLabCosts,
+        waterfall_cash_after_lab: cashAfterLab,
+        waterfall_non_lab_pool: nonLabPool,
+        waterfall_collection_ratio: collectionRatio,
+        commission_amount: commAmount,
+        payable_amount: payableAmount,
+        status: row.status,
+        voided_at: row.voided_at || null,
+        void_reason: row.void_reason || null,
+        reversal_of_id: row.reversal_of_id || null,
+        created_at: row.created_at,
+      };
+      const list = detailsByDoctor.get(row.doctor_id) || [];
+      list.push(entry);
+      detailsByDoctor.set(row.doctor_id, list);
     }
 
     const attendanceByUser = new Map();
@@ -85,11 +162,42 @@ export async function GET(request) {
     const payrolls = [];
 
     for (const emp of employees) {
-      // Always calculate live commissions for this month
+      const breakdown = detailsByDoctor.get(emp.id) || [];
+      const breakdownPayableSum = parseFloat(
+        breakdown.reduce((sum, item) => sum + item.payable_amount, 0).toFixed(2)
+      );
       let totalCommission = 0;
       if (emp.commission_mode && emp.commission_mode !== 'none') {
-        totalCommission = commsByDoctor.get(emp.id) || 0;
+        totalCommission =
+          breakdown.length > 0
+            ? breakdownPayableSum
+            : parseFloat((commsByDoctor.get(emp.id) || 0).toFixed(2));
+      } else if (breakdown.length > 0) {
+        totalCommission = breakdownPayableSum;
       }
+
+      const commissionSummary = {
+        payable_total: totalCommission,
+        accrued_gross: parseFloat(
+          breakdown
+            .filter((it) => it.status !== "voided" && it.status !== "cancelled" && it.status !== "reversed" && it.commission_amount > 0)
+            .reduce((sum, it) => sum + it.commission_amount, 0)
+            .toFixed(2)
+        ),
+        reversals_total: parseFloat(
+          breakdown
+            .filter((it) => it.status === "reversed" || it.commission_amount < 0)
+            .reduce((sum, it) => sum + it.commission_amount, 0)
+            .toFixed(2)
+        ),
+        voided_total: parseFloat(
+          breakdown
+            .filter((it) => it.status === "voided" || it.status === "cancelled")
+            .reduce((sum, it) => sum + Math.abs(it.commission_amount), 0)
+            .toFixed(2)
+        ),
+        entry_count: breakdown.length,
+      };
 
       if (sheetsMap[emp.id]) {
         // We have a saved sheet — use it but overlay live commissions
@@ -103,6 +211,8 @@ export async function GET(request) {
           employee_name: `${emp.first_name} ${emp.last_name}`,
           role_name: emp.role_name,
           commissions: totalCommission,
+          commission_breakdown: breakdown,
+          commission_summary: commissionSummary,
           net_payout: netPayout
         });
         continue;
@@ -147,12 +257,17 @@ export async function GET(request) {
         late_deductions: lateDeductions,
         overtime_bonus: 0,
         commissions: totalCommission,
+        commission_breakdown: breakdown,
+        commission_summary: commissionSummary,
         net_payout: netPayout,
         status: 'draft'
       });
     }
 
-    return Response.json({ payrolls });
+    return Response.json({
+      payrolls,
+      period: { month, year, timezone, start: startDate, end: endDate },
+    });
   } catch (err) {
     console.error(err);
     return Response.json({ error: "Failed to generate payroll" }, { status: 500 });
@@ -161,40 +276,73 @@ export async function GET(request) {
 
 export async function POST(request) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, "edit_financial");
+  const denied = requirePermission(user, "edit_financial", request);
   if (denied) return denied;
 
   try {
     const { user_id, month, year, base_salary, late_deductions, overtime_bonus, net_payout, status } = await request.json();
-    
-    // update default base_salary for the user
-    await sql`UPDATE dental_users SET base_salary = ${base_salary} WHERE id = ${user_id}`;
+    const timezone = await getClinicTimezone();
+    const { start: startDate, end: endDate } = getMonthRange(Number(year), Number(month), timezone);
 
-    // Check if payroll sheet exists
-    const existing = await sql`SELECT id FROM dental_payroll_sheets WHERE user_id = ${user_id} AND month = ${month} AND year = ${year}`;
+    const existing = await sql`SELECT * FROM dental_payroll_sheets WHERE user_id = ${user_id} AND month = ${month} AND year = ${year}`;
 
-    let sheet;
-    if (existing.length) {
-      const res = await sql`
-        UPDATE dental_payroll_sheets 
-        SET base_salary = ${base_salary}, 
-            late_deductions = ${late_deductions}, 
-            overtime_bonus = ${overtime_bonus}, 
-            net_payout = ${net_payout}, 
-            status = ${status},
-            updated_at = NOW()
-        WHERE id = ${existing[0].id}
-        RETURNING *
-      `;
-      sheet = res[0];
-    } else {
-      const res = await sql`
-        INSERT INTO dental_payroll_sheets (user_id, month, year, base_salary, late_deductions, overtime_bonus, net_payout, status)
-        VALUES (${user_id}, ${month}, ${year}, ${base_salary}, ${late_deductions}, ${overtime_bonus}, ${net_payout}, ${status})
-        RETURNING *
-      `;
-      sheet = res[0];
-    }
+    const txResults = await sql.transaction((tx) => {
+      const operations = [
+        tx`UPDATE dental_users SET base_salary = ${base_salary}, updated_at = NOW() WHERE id = ${user_id}`,
+      ];
+
+      if (existing.length) {
+        operations.push(tx`
+          UPDATE dental_payroll_sheets 
+          SET base_salary = ${base_salary}, 
+              late_deductions = ${late_deductions}, 
+              overtime_bonus = ${overtime_bonus}, 
+              net_payout = ${net_payout}, 
+              status = ${status},
+              updated_at = NOW()
+          WHERE id = ${existing[0].id}
+          RETURNING *
+        `);
+      } else {
+        operations.push(tx`
+          INSERT INTO dental_payroll_sheets (user_id, month, year, base_salary, late_deductions, overtime_bonus, net_payout, status)
+          VALUES (${user_id}, ${month}, ${year}, ${base_salary}, ${late_deductions}, ${overtime_bonus}, ${net_payout}, ${status})
+          RETURNING *
+        `);
+      }
+
+      if (status === "paid") {
+        operations.push(tx`
+          UPDATE dental_doctor_commissions
+          SET status = 'paid', updated_at = NOW()
+          WHERE doctor_id = ${user_id}
+            AND status = 'pending'
+            AND created_at >= ${startDate} AND created_at < ${endDate}
+        `);
+      } else if (existing.length && existing[0].status === "paid" && status !== "paid") {
+        operations.push(tx`
+          UPDATE dental_doctor_commissions
+          SET status = 'pending', updated_at = NOW()
+          WHERE doctor_id = ${user_id}
+            AND status = 'paid'
+            AND created_at >= ${startDate} AND created_at < ${endDate}
+        `);
+      }
+
+      return operations;
+    });
+
+    const sheet = txResults[1]?.[0] || null;
+
+    await logAudit(
+      user.id,
+      "SAVE_PAYROLL",
+      "payroll_sheet",
+      sheet?.id || existing[0]?.id || null,
+      existing[0] || null,
+      sheet,
+      request,
+    );
     
     return Response.json({ sheet });
   } catch (err) {

@@ -7,6 +7,7 @@ import {
 import { ensureBundleWorkflowSchema } from "../utils/procedure-pricing.js";
 import { ensureTreatmentPlanSchema, syncAppointmentProceduresToTreatmentPlan, updatePlanEstimatedCost } from "../utils/treatment-plan-schema.js";
 import { linkLabOrderToPlan } from "../utils/lab-orders-data.js";
+import { sanitizeTreatmentPlan } from "../utils/money-visibility.js";
 
 function procedureIdFromValue(value) {
   const raw = String(value || "");
@@ -160,7 +161,8 @@ export async function GET(request) {
     }
   }
 
-  return Response.json({ plans });
+  const sanitizedPlans = plans.map((plan) => sanitizeTreatmentPlan(plan, user));
+  return Response.json({ plans: sanitizedPlans });
 }
 
 export async function POST(request) {

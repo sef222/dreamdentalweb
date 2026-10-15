@@ -1,6 +1,11 @@
 import { UpdateManager } from '@/updater/updateManager';
+import { getAuthUser, requirePermission } from '../../utils/auth-helper.js';
 
 export async function POST(req: Request) {
+  const user = await getAuthUser(req);
+  const denied = requirePermission(user, 'settings_access');
+  if (denied) return denied;
+
   const manager = UpdateManager.getInstance();
   try {
     let wait = false;
@@ -45,6 +50,10 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const user = await getAuthUser(req);
+  const denied = requirePermission(user, 'settings_access');
+  if (denied) return denied;
+
   const manager = UpdateManager.getInstance();
   try {
     const body = await req.json();
@@ -80,7 +89,11 @@ export async function PATCH(req: Request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
+  const user = await getAuthUser(req);
+  const denied = requirePermission(user, 'settings_access');
+  if (denied) return denied;
+
   const manager = UpdateManager.getInstance();
   manager.cancel();
   return Response.json({

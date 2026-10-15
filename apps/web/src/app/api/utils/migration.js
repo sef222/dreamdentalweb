@@ -206,3 +206,85 @@ export async function runLabOrderPlanLinkMigration() {
 
   return migrationPromise;
 }
+
+export let isInventoryReconciliationEnabled = false;
+let inventoryMigrationPromise = null;
+
+export async function runInventoryReconciliationMigration() {
+  if (isInventoryReconciliationEnabled) return true;
+  if (inventoryMigrationPromise) return inventoryMigrationPromise;
+
+  inventoryMigrationPromise = (async () => {
+    try {
+      await sql.transaction([
+        sql`
+          DO $$
+          BEGIN
+            -- 1. Create schema migrations table if not exists
+            CREATE TABLE IF NOT EXISTS dental_schema_migrations (
+              version VARCHAR(100) PRIMARY KEY,
+              applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              description TEXT
+            );
+
+            -- 2. Check if already applied
+            IF EXISTS (
+              SELECT 1 FROM dental_schema_migrations
+              WHERE version = '20261014_inventory_triage_and_overdue_v1'
+            ) THEN
+              RETURN;
+            END IF;
+
+            -- 3. Add inventory_deducted flag to dental_appointments
+            ALTER TABLE dental_appointments
+              ADD COLUMN IF NOT EXISTS inventory_deducted BOOLEAN NOT NULL DEFAULT false;
+
+            -- 4. Add current_stock column to dental_inventory_items
+            ALTER TABLE dental_inventory_items
+              ADD COLUMN IF NOT EXISTS current_stock NUMERIC(12,2);
+            UPDATE dental_inventory_items
+              SET current_stock = quantity
+              WHERE current_stock IS NULL;
+
+            -- 5. Create dental_inventory_movements ledger
+            CREATE TABLE IF NOT EXISTS dental_inventory_movements (
+              id SERIAL PRIMARY KEY,
+              appointment_id INTEGER NOT NULL REFERENCES dental_appointments(id) ON DELETE CASCADE,
+              item_id INTEGER NOT NULL REFERENCES dental_inventory_items(id) ON DELETE CASCADE,
+              movement_type TEXT NOT NULL,
+              quantity NUMERIC(12,2) NOT NULL,
+              reason TEXT,
+              reconciliation_key TEXT UNIQUE,
+              performed_by INTEGER REFERENCES dental_users(id),
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_inventory_movements_appt ON dental_inventory_movements(appointment_id);
+            CREATE INDEX IF NOT EXISTS idx_inventory_movements_item ON dental_inventory_movements(item_id);
+            CREATE INDEX IF NOT EXISTS idx_inventory_movements_type ON dental_inventory_movements(movement_type);
+
+            -- 6. Create view/synonym inventory_movements if not existing
+            IF NOT EXISTS (SELECT 1 FROM pg_tables WHERE tablename = 'inventory_movements')
+               AND NOT EXISTS (SELECT 1 FROM pg_views WHERE viewname = 'inventory_movements') THEN
+              CREATE VIEW inventory_movements AS SELECT * FROM dental_inventory_movements;
+            END IF;
+
+            -- 7. Record migration in registry
+            INSERT INTO dental_schema_migrations (version, description)
+            VALUES ('20261014_inventory_triage_and_overdue_v1', 'Inventory reconciliation movements, inventory_deducted flag, and overdue invoices support')
+            ON CONFLICT (version) DO NOTHING;
+          END $$;
+        `
+      ]);
+
+      isInventoryReconciliationEnabled = true;
+      return true;
+    } catch (err) {
+      console.error("[Migration Warning] Inventory reconciliation migration failed:", err);
+      return false;
+    }
+  })();
+
+  return inventoryMigrationPromise;
+}
+

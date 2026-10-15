@@ -565,7 +565,7 @@ export default function LabsPage() {
                         <td style={{ padding: "14px 16px", fontWeight: 600, color: "var(--text-main)" }}>
                           <TestTube className="h-5 w-5 inline-block" /> {ord.item_name}
                           <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 400 }}>
-                            <bdi dir="ltr">#{ord.id}</bdi> • Created {new Date(ord.created_at).toLocaleDateString()}
+                            <bdi dir="ltr">#{ord.id}</bdi> • {t("Created")} {new Date(ord.created_at).toLocaleDateString(isRTL ? "ar-EG" : "en-US")}
                           </div>
                         </td>
 
@@ -649,17 +649,17 @@ export default function LabsPage() {
                         </td>
 
                         <td style={{ padding: "14px 16px", textAlign: "end", fontWeight: 600, color: "var(--text-main)" }}>
-                          {format(ord.patient_fee || 0)}
+                          {ord.patient_fee != null ? format(ord.patient_fee) : "-"}
                         </td>
 
                         <td style={{ padding: "14px 16px", textAlign: "end", color: "var(--danger)" }}>
-                          {format(ord.cost || 0)}
+                          {ord.cost != null ? format(ord.cost) : "-"}
                         </td>
 
                         <td style={{ padding: "14px 16px", textAlign: "center" }}>
                           {ord.appointment_id ? (
                             <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, backgroundColor: "var(--primary-bg)", color: "var(--primary)", fontWeight: 600 }}>
-                              <Calendar className="h-5 w-5 inline-block" /> {t("Appt")} #{ord.appointment_id} ({new Date(ord.appointment_scheduled_at).toLocaleDateString()})
+                              <Calendar className="h-5 w-5 inline-block" /> {t("Appt")} #{ord.appointment_id} ({new Date(ord.appointment_scheduled_at).toLocaleDateString(isRTL ? "ar-EG" : "en-US")})
                             </span>
                           ) : ord.status === 'received' ? (
                             <span style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, backgroundColor: "#D1FAE5", color: "#047857", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -695,8 +695,15 @@ export default function LabsPage() {
                             </button>
                             <button
                               onClick={() => handleDelete(ord.id)}
-                              style={{ border: "none", background: "none", cursor: "pointer", fontSize: 16 }}
-                              title={t("Delete Lab Order")}
+                              disabled={!!ord.invoice_id}
+                              style={{
+                                border: "none",
+                                background: "none",
+                                cursor: ord.invoice_id ? "not-allowed" : "pointer",
+                                fontSize: 16,
+                                opacity: ord.invoice_id ? 0.35 : 1,
+                              }}
+                              title={ord.invoice_id ? t("Cannot delete an invoiced lab order") : t("Delete Lab Order")}
                             >
                               <Trash2 className="h-5 w-5 inline-block" />
                             </button>
@@ -757,6 +764,27 @@ export default function LabsPage() {
               </div>
 
               <form onSubmit={handleSave} style={{ padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
+                {editingOrder?.invoice_id && (
+                  <div
+                    style={{
+                      padding: "10px 14px",
+                      borderRadius: 8,
+                      backgroundColor: "var(--info-bg, rgba(59, 130, 246, 0.1))",
+                      border: "1px solid var(--info-border, rgba(59, 130, 246, 0.3))",
+                      color: "var(--info-text, #2563eb)",
+                      fontSize: 12,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <Lock className="h-4 w-4 shrink-0" />
+                    <span>
+                      {t("This lab order is invoiced. Financial fields and plan links cannot be modified.")}
+                    </span>
+                  </div>
+                )}
+
                 {/* Patient Search */}
                 <div>
                   <label style={lStyle}>{t("Patient")} *</label>
@@ -770,19 +798,19 @@ export default function LabsPage() {
                     }}
                     style={{
                       ...iStyle,
-                      ...(editingOrder?.treatment_plan_id
+                      ...(editingOrder?.treatment_plan_id || editingOrder?.invoice_id
                         ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed", opacity: 0.8 }
                         : {}),
                     }}
-                    disabled={!!editingOrder?.treatment_plan_id}
+                    disabled={!!editingOrder?.treatment_plan_id || !!editingOrder?.invoice_id}
                     required
                   />
-                  {editingOrder?.treatment_plan_id && (
+                  {editingOrder?.treatment_plan_id && !editingOrder?.invoice_id && (
                     <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "4px 0 0" }}>
                       {t("To change patient on a linked order, unlink the order first.")}
                     </p>
                   )}
-                  {patients.length > 0 && !editingOrder?.treatment_plan_id && (
+                  {patients.length > 0 && !editingOrder?.treatment_plan_id && !editingOrder?.invoice_id && (
                     <div
                       style={{
                         border: "1px solid var(--border-color)",
@@ -818,10 +846,10 @@ export default function LabsPage() {
                   <select
                     value={form.treatment_plan_id}
                     onChange={(e) => handlePlanChange(e.target.value)}
-                    disabled={!form.patient_id || loadingPlans}
+                    disabled={!form.patient_id || loadingPlans || !!editingOrder?.invoice_id}
                     style={{
                       ...iStyle,
-                      ...((!form.patient_id || loadingPlans)
+                      ...((!form.patient_id || loadingPlans || !!editingOrder?.invoice_id)
                         ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" }
                         : {}),
                     }}
@@ -854,10 +882,10 @@ export default function LabsPage() {
                   <select
                     value={form.procedure_id}
                     onChange={(e) => setForm((f) => ({ ...f, procedure_id: e.target.value }))}
-                    disabled={!form.treatment_plan_id || loadingProcedures}
+                    disabled={!form.treatment_plan_id || loadingProcedures || !!editingOrder?.invoice_id}
                     style={{
                       ...iStyle,
-                      ...((!form.treatment_plan_id || loadingProcedures)
+                      ...((!form.treatment_plan_id || loadingProcedures || !!editingOrder?.invoice_id)
                         ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" }
                         : {}),
                     }}
@@ -891,7 +919,11 @@ export default function LabsPage() {
                   <select
                     value={form.doctor_id}
                     onChange={(e) => setForm((f) => ({ ...f, doctor_id: e.target.value }))}
-                    style={iStyle}
+                    disabled={!!editingOrder?.invoice_id}
+                    style={{
+                      ...iStyle,
+                      ...(editingOrder?.invoice_id ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" } : {}),
+                    }}
                   >
                     <option value="">{t("-- Select Dentist --")}</option>
                     {doctors.map((d) => (
@@ -936,7 +968,7 @@ export default function LabsPage() {
                     onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
                     style={iStyle}
                   >
-                    {STATUS_OPTIONS.map((opt) => (
+                    {STATUS_OPTIONS.filter((opt) => !editingOrder?.invoice_id || (opt.value !== "cancelled" && opt.value !== "archived")).map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {t(opt.label)}
                       </option>
@@ -954,7 +986,11 @@ export default function LabsPage() {
                       step="0.01"
                       value={form.patient_fee}
                       onChange={(e) => setForm((f) => ({ ...f, patient_fee: e.target.value }))}
-                      style={iStyle}
+                      disabled={!!editingOrder?.invoice_id}
+                      style={{
+                        ...iStyle,
+                        ...(editingOrder?.invoice_id ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" } : {}),
+                      }}
                     />
                   </div>
                   <div>
@@ -965,7 +1001,11 @@ export default function LabsPage() {
                       step="0.01"
                       value={form.cost}
                       onChange={(e) => setForm((f) => ({ ...f, cost: e.target.value }))}
-                      style={iStyle}
+                      disabled={!!editingOrder?.invoice_id}
+                      style={{
+                        ...iStyle,
+                        ...(editingOrder?.invoice_id ? { backgroundColor: "var(--bg-subtle)", cursor: "not-allowed" } : {}),
+                      }}
                     />
                   </div>
                 </div>

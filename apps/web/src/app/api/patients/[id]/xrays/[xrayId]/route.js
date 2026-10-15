@@ -7,7 +7,7 @@ const DATA_DIR = path.resolve(process.cwd(), "DreamDentalData");
 
 export async function DELETE(request, { params }) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, ["edit_xrays", "edit_patients", "delete_patients"]);
+  const denied = requirePermission(user, "edit_xrays", request);
   if (denied) return denied;
 
   const { id, xrayId } = await params;

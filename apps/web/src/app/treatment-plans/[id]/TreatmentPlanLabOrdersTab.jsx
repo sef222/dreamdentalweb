@@ -471,8 +471,9 @@ export default function TreatmentPlanLabOrdersTab({
                             setUnlinkTargetOrder(lo);
                             setShowUnlinkModal(true);
                           }}
+                          disabled={!!lo.invoice_id}
                           aria-label={t("Unlink lab order #{id} from plan", { id: lo.id })}
-                          title={t("Unlink from plan")}
+                          title={lo.invoice_id ? t("Cannot unlink an invoiced lab order") : t("Unlink from plan")}
                           style={{
                             display: "inline-flex",
                             alignItems: "center",
@@ -481,10 +482,11 @@ export default function TreatmentPlanLabOrdersTab({
                             borderRadius: "var(--radius-sm, 6px)",
                             border: "1px solid var(--border-color)",
                             backgroundColor: "transparent",
-                            color: "var(--danger)",
+                            color: lo.invoice_id ? "var(--text-muted)" : "var(--danger)",
                             fontSize: 12,
                             fontWeight: 500,
-                            cursor: "pointer",
+                            cursor: lo.invoice_id ? "not-allowed" : "pointer",
+                            opacity: lo.invoice_id ? 0.35 : 1,
                             transition: "all 0.15s ease",
                           }}
                         >

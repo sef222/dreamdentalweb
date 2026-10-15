@@ -16,6 +16,7 @@ const STATUS_COLORS = {
   partial: "var(--primary)",
   paid: "var(--success)",
   cancelled: "var(--danger)",
+  overdue: "var(--danger)",
 };
 const STATUS_BG = {
   draft: "var(--bg-surface)",
@@ -23,6 +24,7 @@ const STATUS_BG = {
   partial: "var(--primary-bg)",
   paid: "var(--success-bg)",
   cancelled: "var(--danger-bg)",
+  overdue: "var(--danger-bg)",
 };
 
 export default function FinancialPage() {
@@ -643,6 +645,7 @@ export default function FinancialPage() {
                   { id: "pending", label: "Pending" },
                   { id: "partial", label: "Partial" },
                   { id: "paid", label: "Paid" },
+                  { id: "overdue", label: "Overdue" },
                   { id: "cancelled", label: "Cancelled" },
                 ].map((sTab) => (
                   <button
@@ -780,7 +783,7 @@ export default function FinancialPage() {
                             color: "var(--text-muted)",
                           }}
                         >
-                          Loading...
+                          {t("Loading...")}
                         </td>
                       </tr>
                     ) : displayInvoices.length === 0 ? (

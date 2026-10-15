@@ -1,6 +1,11 @@
 import { UpdateManager } from '@/updater/updateManager';
+import { getAuthUser, requirePermission } from '../../utils/auth-helper.js';
 
 export async function POST(request: Request) {
+  const user = await getAuthUser(request);
+  const denied = requirePermission(user, 'settings_access');
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { version } = body;

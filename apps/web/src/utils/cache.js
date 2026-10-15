@@ -50,12 +50,23 @@ if (syncChannel) {
 
 async function fetchJson(url, options = {}) {
   const token = getToken();
+  let lang = "en";
+  if (typeof window !== "undefined") {
+    try {
+      lang = localStorage.getItem("dental_language") || "en";
+    } catch {}
+  }
   const res = await fetch(url, {
     ...options,
-    headers: { Authorization: 'Bearer ' + token, ...options.headers },
+    headers: {
+      Authorization: "Bearer " + token,
+      "Accept-Language": lang,
+      "X-Language": lang,
+      ...options.headers,
+    },
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed fetch');
+  if (!res.ok) throw new Error(data.error || "Failed fetch");
   return data;
 }
 

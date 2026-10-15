@@ -27,11 +27,18 @@ console.log(`\n3. Files containing hardcoded UI text or untranslated messages: $
 
 let totalHardcoded = 0;
 let totalToasts = 0;
+let totalApiErrors = 0;
 
 for (const res of fileResults) {
   totalHardcoded += res.hardcodedText.length;
   totalToasts += res.untranslatedToasts.length;
+  totalApiErrors += res.untranslatedApiErrors.length;
   console.log(`\n📄 ${res.file}:`);
+  if (res.untranslatedApiErrors.length > 0) {
+    console.log(`   [API Errors (${res.untranslatedApiErrors.length})]:`);
+    res.untranslatedApiErrors.slice(0, 5).forEach((a) => console.log(`     L${a.line}: "${a.text}"`));
+    if (res.untranslatedApiErrors.length > 5) console.log(`     ... and ${res.untranslatedApiErrors.length - 5} more`);
+  }
   if (res.untranslatedToasts.length > 0) {
     console.log(`   [Toasts (${res.untranslatedToasts.length})]:`);
     res.untranslatedToasts.slice(0, 5).forEach((t) => console.log(`     L${t.line}: toast("${t.text}")`));
@@ -45,8 +52,9 @@ for (const res of fileResults) {
 }
 
 console.log(`\n========================================`);
-console.log(`Total untranslated toasts: ${totalToasts}`);
-console.log(`Total hardcoded UI nodes:  ${totalHardcoded}`);
-console.log(`Missing locale keys:       ${missingKeys.length}`);
-console.log(`Placeholder mismatches:    ${mismatches.length}`);
+console.log(`Total untranslated API errors: ${totalApiErrors}`);
+console.log(`Total untranslated toasts:     ${totalToasts}`);
+console.log(`Total hardcoded UI nodes:      ${totalHardcoded}`);
+console.log(`Missing locale keys:           ${missingKeys.length}`);
+console.log(`Placeholder mismatches:        ${mismatches.length}`);
 console.log(`========================================`);

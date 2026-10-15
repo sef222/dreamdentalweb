@@ -4,6 +4,7 @@ import {
   requirePermission,
   logAudit,
 } from "../utils/auth-helper.js";
+import { sanitizeInventoryItem } from "../utils/money-visibility.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -60,7 +61,7 @@ export async function GET(request) {
     await sql`SELECT COUNT(*) FROM dental_inventory_items WHERE is_active = true`;
 
   return Response.json({
-    items,
+    items: items.map((it) => sanitizeInventoryItem(it, user)),
     categories,
     low_stock_count: parseInt(lowStockCount[0].count),
     expiring_count: parseInt(expiringCount[0].count),
@@ -96,18 +97,22 @@ export async function POST(request) {
     if (!name)
       return Response.json({ error: "Item name required" }, { status: 400 });
 
-    const item = await sql`
-      INSERT INTO dental_inventory_items (name, sku, category_id, description, quantity, unit, min_quantity, max_quantity, unit_cost, selling_price, expiry_date, location, cabinet_label, supplier_name, supplier_contact, barcode)
-      VALUES (${name}, ${sku || null}, ${category_id || null}, ${description || null}, ${quantity || 0}, ${unit || "unit"}, ${min_quantity || 0}, ${max_quantity || null}, ${unit_cost || 0}, ${selling_price || 0}, ${expiry_date || null}, ${location || null}, ${cabinet_label || null}, ${supplier_name || null}, ${supplier_contact || null}, ${barcode || null})
-      RETURNING *
-    `;
-
-    if (quantity && parseFloat(quantity) > 0) {
-      await sql`
-        INSERT INTO dental_inventory_transactions (item_id, transaction_type, quantity, quantity_before, quantity_after, notes, performed_by)
-        VALUES (${item[0].id}, 'initial_stock', ${quantity}, 0, ${quantity}, 'Initial stock entry', ${user.id})
+    const txResults = await sql.transaction(async (tx) => {
+      const inserted = await tx`
+        INSERT INTO dental_inventory_items (name, sku, category_id, description, quantity, current_stock, unit, min_quantity, max_quantity, unit_cost, selling_price, expiry_date, location, cabinet_label, supplier_name, supplier_contact, barcode)
+        VALUES (${name}, ${sku || null}, ${category_id || null}, ${description || null}, ${quantity || 0}, ${quantity || 0}, ${unit || "unit"}, ${min_quantity || 0}, ${max_quantity || null}, ${unit_cost || 0}, ${selling_price || 0}, ${expiry_date || null}, ${location || null}, ${cabinet_label || null}, ${supplier_name || null}, ${supplier_contact || null}, ${barcode || null})
+        RETURNING *
       `;
-    }
+
+      if (quantity && parseFloat(quantity) > 0 && inserted[0]?.id) {
+        await tx`
+          INSERT INTO dental_inventory_transactions (item_id, transaction_type, quantity, quantity_before, quantity_after, notes, performed_by)
+          VALUES (${inserted[0].id}, 'initial_stock', ${quantity}, 0, ${quantity}, 'Initial stock entry', ${user.id})
+        `;
+      }
+      return inserted;
+    });
+    const item = Array.isArray(txResults) ? txResults : [];
 
     await logAudit(
       user.id,

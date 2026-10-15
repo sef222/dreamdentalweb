@@ -10,6 +10,8 @@ import {
   updatePlanEstimatedCost,
 } from "../../utils/treatment-plan-schema.js";
 import { checkLabOrderPlanLinkEnabled } from "../../utils/migration.js";
+import { apiError, ERROR_CODES } from "../../utils/api-localization.js";
+import { sanitizeLabOrder } from "../../utils/money-visibility.js";
 
 async function getIdFromParamsOrUrl(request, context, body) {
   if (context?.params?.id) return context.params.id;
@@ -284,11 +286,25 @@ export async function GET(request, context) {
 
   const completed_appointments_count = appointments.filter((a) => a.status === "completed").length;
 
+  const sanitizedLabOrders = labOrders.map((lo) => sanitizeLabOrder(lo, user));
+  plan.lab_orders = sanitizedLabOrders;
+
+  const sanitizedItems = items.map((item) => {
+    const itSan = { ...item };
+    if (Array.isArray(itSan.lab_orders)) {
+      itSan.lab_orders = itSan.lab_orders.map((lo) => sanitizeLabOrder(lo, user));
+    }
+    if (itSan.lab_order) {
+      itSan.lab_order = sanitizeLabOrder(itSan.lab_order, user);
+    }
+    return itSan;
+  });
+
   return Response.json({
     plan,
-    items,
+    items: sanitizedItems,
     appointments,
-    lab_orders: labOrders,
+    lab_orders: sanitizedLabOrders,
     lab_orders_visible: canViewLabs,
     lab_link_enabled: checkLabOrderPlanLinkEnabled(),
     invoices,
@@ -463,7 +479,39 @@ export async function PUT(request, context) {
     if (existingItem.length) {
       const prev = existingItem[0];
 
-      // Audit and detach linked lab orders
+      if (prev.is_invoiced) {
+        return apiError(
+          request,
+          "Cannot delete an invoiced procedure. Please void or cancel the associated invoice first.",
+          400,
+          { code: ERROR_CODES.INVOICED_ORDER_MUTATION_PROHIBITED }
+        );
+      }
+
+      // Check for linked invoiced lab orders
+      const invoicedLinkedLabs = await sql`
+        SELECT lo.id, lo.item_name, lo.invoice_id, i.invoice_number
+        FROM dental_lab_orders lo
+        LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
+        WHERE lo.procedure_id = ${item_id} AND lo.invoice_id IS NOT NULL AND (i.status IS NULL OR i.status != 'cancelled')
+      `;
+      if (invoicedLinkedLabs.length > 0) {
+        return apiError(
+          request,
+          'Cannot delete procedure linked to invoiced lab order #{id} ("{item_name}"). Void or cancel Invoice #{invoice_number} first.',
+          400,
+          {
+            code: ERROR_CODES.INVOICED_ORDER_MUTATION_PROHIBITED,
+            params: {
+              id: invoicedLinkedLabs[0].id,
+              item_name: invoicedLinkedLabs[0].item_name,
+              invoice_number: invoicedLinkedLabs[0].invoice_number || invoicedLinkedLabs[0].invoice_id,
+            },
+          }
+        );
+      }
+
+      // Audit and detach linked unbilled lab orders
       const linkedOrders = await sql`
         SELECT id, item_name, lab_name FROM dental_lab_orders WHERE procedure_id = ${item_id}
       `;
@@ -630,9 +678,36 @@ export async function DELETE(request, context) {
     LIMIT 1
   `;
   if (invoiced.length > 0) {
-    return Response.json({
-      error: "Cannot delete treatment plan with invoiced procedures. Please void or cancel the associated invoices first.",
-    }, { status: 400 });
+    return apiError(
+      request,
+      "Cannot delete treatment plan with invoiced procedures. Please void or cancel the associated invoices first.",
+      400,
+      { code: ERROR_CODES.INVOICED_ORDER_MUTATION_PROHIBITED }
+    );
+  }
+
+  // Guard against deleting a plan that has invoiced lab orders
+  const invoicedLabs = await sql`
+    SELECT lo.id, lo.item_name, lo.invoice_id, i.invoice_number
+    FROM dental_lab_orders lo
+    LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
+    WHERE lo.treatment_plan_id = ${id} AND lo.invoice_id IS NOT NULL AND (i.status IS NULL OR i.status != 'cancelled')
+    LIMIT 1
+  `;
+  if (invoicedLabs.length > 0) {
+    return apiError(
+      request,
+      'Cannot delete treatment plan with invoiced lab order #{id} ("{item_name}"). Void or cancel Invoice #{invoice_number} first.',
+      400,
+      {
+        code: ERROR_CODES.INVOICED_ORDER_MUTATION_PROHIBITED,
+        params: {
+          id: invoicedLabs[0].id,
+          item_name: invoicedLabs[0].item_name,
+          invoice_number: invoicedLabs[0].invoice_number || invoicedLabs[0].invoice_id,
+        },
+      }
+    );
   }
 
   const url = new URL(request.url);

@@ -5,6 +5,15 @@ import {
   logAudit,
 } from "../../utils/auth-helper.js";
 import { calculateBundlePricing } from "../../utils/procedure-pricing.js";
+import { apiError, ERROR_CODES } from "../../utils/api-localization.js";
+import { processOverdueInvoices } from "../../utils/overdue-invoices.js";
+import { getClinicTimezone, getTimeContext } from "../../utils/time-service.js";
+
+export let lastOverdueCheck = 0;
+export const OVERDUE_THROTTLE_MS = 10 * 60 * 1000; // 10 minutes
+export function resetOverdueCheckThrottle() {
+  lastOverdueCheck = 0;
+}
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -19,6 +28,21 @@ export async function GET(request) {
     const page = parseInt(url.searchParams.get("page") || "1");
     const limit = parseInt(url.searchParams.get("limit") || "50");
     const offset = (page - 1) * limit;
+
+    // Strictly read-only overdue inspection (dryRun: true) on GET — no database writes on GET!
+    const now = Date.now();
+    let overdueCandidateIds = new Set();
+    if (status === "overdue" || now - lastOverdueCheck > OVERDUE_THROTTLE_MS) {
+      try {
+        const overdueRes = await processOverdueInvoices({ limit: 200, dryRun: true });
+        if (overdueRes && Array.isArray(overdueRes.invoices)) {
+          overdueCandidateIds = new Set(overdueRes.invoices.map((inv) => Number(inv.id)));
+        }
+        lastOverdueCheck = now;
+      } catch (err) {
+        console.error("Read-only overdue invoice inspection error:", err);
+      }
+    }
 
     let query = `
       SELECT i.*,
@@ -43,8 +67,15 @@ export async function GET(request) {
       values.push(patient_id);
     }
     if (status) {
-      query += ` AND i.status = $${idx++}`;
-      values.push(status);
+      if (status === "partial" || status === "partially_paid") {
+        query += ` AND i.status IN ('partial', 'partially_paid')`;
+      } else if (status === "overdue") {
+        query += ` AND (i.status = $${idx++} OR (i.status IN ('pending', 'partial', 'partially_paid') AND i.due_date IS NOT NULL AND i.due_date < CURRENT_DATE))`;
+        values.push(status);
+      } else {
+        query += ` AND i.status = $${idx++}`;
+        values.push(status);
+      }
     }
     if (search) {
       query += ` AND (i.invoice_number ILIKE $${idx} OR p.first_name || ' ' || p.last_name ILIKE $${idx} OR p.file_number ILIKE $${idx} OR CAST(i.id AS TEXT) ILIKE $${idx})`;
@@ -54,7 +85,13 @@ export async function GET(request) {
     query += ` ORDER BY i.created_at DESC LIMIT $${idx++} OFFSET $${idx++}`;
     values.push(limit, offset);
 
-    const invoices = await sql(query, values);
+    const rawInvoices = await sql(query, values);
+    const invoices = (rawInvoices || []).map((inv) => {
+      if (overdueCandidateIds.has(Number(inv.id)) && (inv.status === "pending" || inv.status === "partial" || inv.status === "partially_paid")) {
+        return { ...inv, status: "overdue" };
+      }
+      return inv;
+    });
     const stats = await sql`
       SELECT
         COUNT(*) as total_count,
@@ -67,7 +104,7 @@ export async function GET(request) {
     return Response.json({ invoices, stats: stats[0] });
   } catch (e) {
     console.error("GET invoices error:", e);
-    return Response.json({ error: e.message || "Failed to load invoices" }, { status: 500 });
+    return apiError(request, e.message || "Failed to load invoices", 500);
   }
 }
 
@@ -247,18 +284,132 @@ export async function POST(request) {
     const taxRate = effectiveTaxRate;
     const bundleDiscountAmount = calculation.totals.bundleDiscount || 0;
 
-    const nextInvoice = await sql`
-      SELECT nextval(pg_get_serial_sequence('dental_invoices', 'id')) AS id
-    `;
-    const invoiceId = parseInt(nextInvoice[0].id, 10);
-    const invNum = `INV-${String(invoiceId).padStart(6, "0")}`;
+    if (total > 0 && calculatedItems.length === 0) {
+      return apiError(
+        request,
+        "Cannot create an invoice with total greater than zero and no line items",
+        400,
+        { code: ERROR_CODES.INVOICE_ZERO_LINE_ITEMS }
+      );
+    }
 
     const appointmentIds = new Set();
-    const itemsToInsert = [];
     const procedureIdsToUpdate = [];
     const treatmentPlanItemIdsToUpdate = [];
     const labOrderIdsToUpdate = [];
 
+    for (const item of calculatedItems) {
+      if (item.source_type === "procedure" && item.source_id) {
+        procedureIdsToUpdate.push(item.source_id);
+      } else if (item.source_type === "appointment" && item.appointment_id) {
+        appointmentIds.add(item.appointment_id);
+      } else if ((item.source_type === "treatment_plan_item" || item.source_type === "treatment_plan") && item.source_id) {
+        treatmentPlanItemIdsToUpdate.push(item.source_id);
+      } else if ((item.source_type === "lab_order" || item.lab_order_id) && (item.lab_order_id || item.source_id)) {
+        labOrderIdsToUpdate.push(item.lab_order_id || item.source_id);
+      }
+    }
+
+    if (appointment_id) appointmentIds.add(appointment_id);
+
+    // Validate that any invoiced treatment plan item has a completed linked appointment
+    if (treatmentPlanItemIdsToUpdate.length > 0) {
+      const incompleteTpItems = await sql`
+        SELECT tpi.id, tpi.procedure_name, a.status as appt_status
+        FROM dental_treatment_plan_items tpi
+        LEFT JOIN dental_appointments a ON tpi.appointment_id = a.id
+        WHERE tpi.id = ANY(${treatmentPlanItemIdsToUpdate}::int[])
+          AND (tpi.appointment_id IS NULL OR a.status != 'completed')
+      `;
+      if (incompleteTpItems.length > 0) {
+        return apiError(
+          request,
+          'Cannot invoice treatment plan procedure "{procedure_name}". Only items with a completed appointment can be invoiced.',
+          400,
+          {
+            code: ERROR_CODES.INVALID_INPUT,
+            params: { procedure_name: incompleteTpItems[0].procedure_name },
+          }
+        );
+      }
+    }
+
+    // If procedures have appointments, include them
+    if (procedureIdsToUpdate.length > 0) {
+      const procAppts = await sql`
+        SELECT DISTINCT appointment_id FROM dental_appointment_procedures
+        WHERE id = ANY(${procedureIdsToUpdate}::int[]) AND appointment_id IS NOT NULL
+      `;
+      for (const row of procAppts) {
+        if (row.appointment_id) appointmentIds.add(row.appointment_id);
+      }
+    }
+
+    // Validate that any invoiced lab order belongs to the patient, is not cancelled/archived, and is not already invoiced
+    if (labOrderIdsToUpdate.length > 0) {
+      const dbLabOrders = await sql`
+        SELECT lo.id, lo.patient_id, lo.status, lo.invoice_id, lo.item_name,
+               i.invoice_number as linked_invoice_number, i.status as linked_invoice_status
+        FROM dental_lab_orders lo
+        LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
+        WHERE lo.id = ANY(${labOrderIdsToUpdate}::int[])
+        FOR UPDATE
+      `;
+      const labMap = new Map(dbLabOrders.map((lo) => [Number(lo.id), lo]));
+      for (const rawId of labOrderIdsToUpdate) {
+        const lid = Number(rawId);
+        const lo = labMap.get(lid);
+        if (!lo) {
+          return apiError(
+            request,
+            "Lab order #{id} not found",
+            404,
+            { code: ERROR_CODES.NOT_FOUND, params: { id: lid } }
+          );
+        }
+        if (Number(lo.patient_id) !== Number(patient_id)) {
+          return apiError(
+            request,
+            'Lab order #{id} ("{item_name}") belongs to a different patient',
+            400,
+            { code: ERROR_CODES.INVALID_INPUT, params: { id: lid, item_name: lo.item_name } }
+          );
+        }
+        if (lo.status === "cancelled" || lo.status === "archived") {
+          return apiError(
+            request,
+            'Cannot invoice {status} lab order #{id} ("{item_name}")',
+            400,
+            { code: ERROR_CODES.INVALID_INPUT, params: { status: lo.status, id: lid, item_name: lo.item_name } }
+          );
+        }
+        if (lo.invoice_id && lo.linked_invoice_status !== "cancelled") {
+          return apiError(
+            request,
+            'Cannot invoice lab order #{id} ("{item_name}"). It is already invoiced under Invoice #{invoice_number}.',
+            409,
+            {
+              code: ERROR_CODES.ALREADY_INVOICED,
+              params: {
+                id: lid,
+                item_name: lo.item_name,
+                invoice_number: lo.linked_invoice_number || lo.invoice_id,
+              },
+              already_invoiced: true,
+              invoice_id: lo.invoice_id,
+            }
+          );
+        }
+      }
+    }
+
+    const nextInvoice = await sql`
+      SELECT nextval(pg_get_serial_sequence('dental_invoices', 'id')) AS id
+    `;
+    const invoiceId = parseInt(nextInvoice?.[0]?.id || 1, 10);
+    const invNum = `INV-${String(invoiceId).padStart(6, "0")}`;
+
+    const itemsToInsert = [];
     for (const item of calculatedItems) {
       const quantity = parseFloat(item.quantity || 1);
       const itemTotal = quantity * parseFloat(item.discounted_unit_price ?? item.unit_price ?? 0);
@@ -285,48 +436,6 @@ export async function POST(request) {
         item.pricing_rule_id || null,
         item.pricing_rule_name || null
       ]);
-
-      if (item.source_type === "procedure" && item.source_id) {
-        procedureIdsToUpdate.push(item.source_id);
-      } else if (item.source_type === "appointment" && item.appointment_id) {
-        appointmentIds.add(item.appointment_id);
-      } else if ((item.source_type === "treatment_plan_item" || item.source_type === "treatment_plan") && item.source_id) {
-        treatmentPlanItemIdsToUpdate.push(item.source_id);
-      } else if ((item.source_type === "lab_order" || item.lab_order_id) && (item.lab_order_id || item.source_id)) {
-        labOrderIdsToUpdate.push(item.lab_order_id || item.source_id);
-      }
-    }
-
-    if (appointment_id) appointmentIds.add(appointment_id);
-
-    // Validate that any invoiced treatment plan item has a completed linked appointment
-    if (treatmentPlanItemIdsToUpdate.length > 0) {
-      const incompleteTpItems = await sql`
-        SELECT tpi.id, tpi.procedure_name, a.status as appt_status
-        FROM dental_treatment_plan_items tpi
-        LEFT JOIN dental_appointments a ON tpi.appointment_id = a.id
-        WHERE tpi.id = ANY(${treatmentPlanItemIdsToUpdate}::int[])
-          AND (tpi.appointment_id IS NULL OR a.status != 'completed')
-      `;
-      if (incompleteTpItems.length > 0) {
-        return Response.json(
-          {
-            error: `Cannot invoice treatment plan procedure "${incompleteTpItems[0].procedure_name}". Only items with a completed appointment can be invoiced.`,
-          },
-          { status: 400 },
-        );
-      }
-    }
-
-    // If procedures have appointments, include them
-    if (procedureIdsToUpdate.length > 0) {
-      const procAppts = await sql`
-        SELECT DISTINCT appointment_id FROM dental_appointment_procedures
-        WHERE id = ANY(${procedureIdsToUpdate}::int[]) AND appointment_id IS NOT NULL
-      `;
-      for (const row of procAppts) {
-        if (row.appointment_id) appointmentIds.add(row.appointment_id);
-      }
     }
 
     const bundleDiscountTypeVal = bundleDiscountTypes.join(",") || body.bundle_discount_type || null;
@@ -414,6 +523,7 @@ export async function POST(request) {
               status = CASE WHEN status = 'received' THEN 'delivered' ELSE status END,
               updated_at = NOW()
           WHERE id = ANY(${labOrderIdsToUpdate}::int[])
+            AND (invoice_id IS NULL OR invoice_id IN (SELECT id FROM dental_invoices WHERE status = 'cancelled'))
         `);
       }
 
@@ -480,14 +590,14 @@ export async function PUT(request) {
     const { id, status, action } = body;
 
     if (!id) {
-      return Response.json({ error: "Invoice ID required" }, { status: 400 });
+      return apiError(request, "Invoice ID required", 400, { code: ERROR_CODES.INVALID_INPUT });
     }
 
     const existingRows = await sql`
       SELECT * FROM dental_invoices WHERE id = ${id} LIMIT 1
     `;
     if (!existingRows.length) {
-      return Response.json({ error: "Invoice not found" }, { status: 404 });
+      return apiError(request, "Invoice not found", 404, { code: ERROR_CODES.NOT_FOUND });
     }
     const existing = existingRows[0];
 
@@ -509,9 +619,43 @@ export async function PUT(request) {
         );
       }
 
+      // Find linked commissions to void or reverse non-destructively
+      const linkedCommissions = await sql`
+        SELECT c.*
+        FROM dental_doctor_commissions c
+        JOIN dental_invoice_items ii ON c.invoice_item_id = ii.id
+        WHERE ii.invoice_id = ${id}
+          AND c.status NOT IN ('voided', 'cancelled', 'reversed')
+      `;
+
+      const docIds = [...new Set(linkedCommissions.map((c) => c.doctor_id))];
+      const paidSheets = docIds.length > 0 ? await sql`
+        SELECT user_id, month, year, status
+        FROM dental_payroll_sheets
+        WHERE user_id = ANY(${docIds}::int[]) AND status IN ('approved', 'paid')
+      ` : [];
+      const paidSheetsSet = new Set(
+        paidSheets.map((s) => `${s.user_id}-${s.month}-${s.year}`)
+      );
+
+      let clinicTimezone = "Asia/Riyadh";
+      try {
+        clinicTimezone = await getClinicTimezone();
+      } catch {}
+
+      const commIds = linkedCommissions.map((c) => Number(c.id)).filter(Boolean);
+      const existingReversals = commIds.length > 0 ? await sql`
+        SELECT reversal_of_id
+        FROM dental_doctor_commissions
+        WHERE reversal_of_id = ANY(${commIds}::int[])
+      `.catch(() => []) : [];
+      const alreadyReversedIds = new Set(
+        (existingReversals || []).map((r) => Number(r.reversal_of_id))
+      );
+
       // Execute cancellation and reset all linked items atomically
       const txResults = await sql.transaction((tx) => {
-        return [
+        const operations = [
           // 1. Update invoice status to cancelled
           tx`
             UPDATE dental_invoices
@@ -554,6 +698,40 @@ export async function PUT(request) {
             WHERE invoice_id = ${id}
           `,
         ];
+
+        // 6. Non-destructive commission voiding / negative reversal
+        for (const comm of linkedCommissions) {
+          const commDate = comm.created_at ? new Date(comm.created_at) : new Date();
+          const localDateStr = getTimeContext(commDate, clinicTimezone)?.localDate || commDate.toISOString().slice(0, 10);
+          const [yearStr, monthStr] = localDateStr.split("-");
+          const commYear = parseInt(yearStr, 10) || commDate.getUTCFullYear();
+          const commMonth = parseInt(monthStr, 10) || (commDate.getUTCMonth() + 1);
+          const isPaidInPayroll =
+            comm.status === "paid" ||
+            paidSheetsSet.has(`${comm.doctor_id}-${commMonth}-${commYear}`);
+
+          if (isPaidInPayroll) {
+            if (!alreadyReversedIds.has(Number(comm.id))) {
+              operations.push(tx`
+                INSERT INTO dental_doctor_commissions (
+                  doctor_id, invoice_item_id, commission_amount, commission_rate, status, reversal_of_id, void_reason, created_at, updated_at
+                )
+                VALUES (
+                  ${comm.doctor_id}, ${comm.invoice_item_id}, ${-Math.abs(parseFloat(comm.commission_amount))},
+                  ${comm.commission_rate}, 'reversed', ${comm.id}, 'Reversal: invoice cancelled after payroll payout', NOW(), NOW()
+                )
+              `);
+            }
+          } else {
+            operations.push(tx`
+              UPDATE dental_doctor_commissions
+              SET status = 'voided', voided_at = NOW(), void_reason = 'Invoice cancelled', updated_at = NOW()
+              WHERE id = ${comm.id}
+            `);
+          }
+        }
+
+        return operations;
       });
 
       const updatedInvoice = txResults[0][0];

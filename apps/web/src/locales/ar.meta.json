@@ -7450,6 +7450,1945 @@
       "translatedAt": "2026-10-09T17:52:25.114Z",
       "method": "google-cloud-v3",
       "glossaryUsed": null
+    },
+    "Link Existing Order": {
+      "sourceHash": "474d57025c3801a7af316801d5c96bda5a4714188a5f8237ea74c22b7d56ffdf",
+      "sourceText": "Link Existing Order",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order linking is disabled.": {
+      "sourceHash": "9cc1f8d873a91ca2bea393f9708f1967b51c34c07e868e50f3ab2153e6a4b6fc",
+      "sourceText": "Lab order linking is disabled.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Unlink": {
+      "sourceHash": "b90108da0bd2b120cc5ed1ba1eb5859a0364c78e56819a427abd176aaff2af5b",
+      "sourceText": "Unlink",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Unlink from plan": {
+      "sourceHash": "744458abc885384895a975d111130709e1579b5b1feaefc1d2178193cf4842ab",
+      "sourceText": "Unlink from plan",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Unlink Lab Order": {
+      "sourceHash": "78c3bc1339ab85abefda2c5f86b2f7b4d3a72759d93bb775d2a90f0f0941e1bc",
+      "sourceText": "Unlink Lab Order",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Remove this lab order from the treatment plan.": {
+      "sourceHash": "bb446bcfdb451ed55ec0e5d568cf319b4244527213c40c9c935d07c11a0067eb",
+      "sourceText": "Remove this lab order from the treatment plan.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Are you sure you want to unlink lab order {orderName} (#{orderId}) from this treatment plan? The lab order will become standalone and will not be deleted.": {
+      "sourceHash": "2b3e44ce2c9c84e0241b52b705915c6b8112fdb9ef785ef2c3c2f059fd75ef1b",
+      "sourceText": "Are you sure you want to unlink lab order {orderName} (#{orderId}) from this treatment plan? The lab order will become standalone and will not be deleted.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Unlink Order": {
+      "sourceHash": "1f836357cc8e231d9a7eaf6e28c5674d5dd96fb64e05cc7607e26898a21e51bc",
+      "sourceText": "Unlink Order",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Create a lab order linked directly to this treatment plan.": {
+      "sourceHash": "73bcea332381ea85d38a0f00fc5d4f4260f41dcc0e78e4a5e18768241e7a3fb6",
+      "sourceText": "Create a lab order linked directly to this treatment plan.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Linked Procedure (Optional)": {
+      "sourceHash": "84509830c37ec4e0ccdc3aa4ecbe9dda227955e73a73f8649f69d0d2c62271e7",
+      "sourceText": "Linked Procedure (Optional)",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No specific procedure (Plan-level)": {
+      "sourceHash": "1613bd9c431fc60d57b50ab7d6943e54b284259ebbc24a0bff23171702a7037b",
+      "sourceText": "No specific procedure (Plan-level)",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Order / Restoration Item": {
+      "sourceHash": "78a0275ef233c9c98744ccee34da36d66aab87b7d676ade3638c81cdba8b9244",
+      "sourceText": "Order / Restoration Item",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "e.g. Porcelain Crown, Zirconia Bridge": {
+      "sourceHash": "fc197f16e9eba34d835ea033a15b58e6ec462da68a22ffc596f7adb61d0a7c78",
+      "sourceText": "e.g. Porcelain Crown, Zirconia Bridge",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Dental Lab Name": {
+      "sourceHash": "6a6c8810805842c45745c68456d8902558ecf181ec1dad2796f93ddae15ec84d",
+      "sourceText": "Dental Lab Name",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Received in Clinic": {
+      "sourceHash": "b6b4bc5b85d0a5567a3ba2b9fbca2f0ea02e9b197ce41a41d17e31840692acfd",
+      "sourceText": "Received in Clinic",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Delivered to Patient": {
+      "sourceHash": "f4eef9535e67c43dce86c5269bbf8a4657bf0fddc36eab2718b4c45e2ebf59a4",
+      "sourceText": "Delivered to Patient",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Sent Date": {
+      "sourceHash": "db88517080a409cdd6f799e48c7e7b58c0eeff3bcdf600f06e1a75173707aeb4",
+      "sourceText": "Sent Date",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Expected Return Date": {
+      "sourceHash": "716ed805729d3662b881be6b3eccbf403eeac3f68521f93f349b919fee35350f",
+      "sourceText": "Expected Return Date",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Notes / Instructions": {
+      "sourceHash": "0d4f4388f32b9f8621d097db0664e3f4e72a6edff555c7f9caa69a64348c4fc3",
+      "sourceText": "Notes / Instructions",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Additional instructions for the dental lab...": {
+      "sourceHash": "4795a429af193b2837e0445fbb3ea2ce83fb3cf942b975aab01618a54efdf31e",
+      "sourceText": "Additional instructions for the dental lab...",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Create Lab Order": {
+      "sourceHash": "f63e562a67d92cf585027c2782e19a62acb9d69fc67e668ebbd0b3fa67a34c67",
+      "sourceText": "Create Lab Order",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Link Existing Lab Order": {
+      "sourceHash": "bb05decb18a3e596ae0ba91ff676ca767a883077d969931c0f97100631870ccf",
+      "sourceText": "Link Existing Lab Order",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Select a lab order for this patient to link to this treatment plan.": {
+      "sourceHash": "0ccfd0eeccfdfafe772217d5f905667c9aa7113cb268c5effd3e6edf899eca1f",
+      "sourceText": "Select a lab order for this patient to link to this treatment plan.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No eligible lab orders found for this patient.": {
+      "sourceHash": "830055dcd7dc7b8f74fdceaadf3868047657eb342b768cb76c903a34d74570b6",
+      "sourceText": "No eligible lab orders found for this patient.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Currently linked to Plan #{planId}: {planTitle}": {
+      "sourceHash": "8654d6a2f2e9df5739b41dce826d4b6b9676b2c4449cf1fd57aaf0721ff62219",
+      "sourceText": "Currently linked to Plan #{planId}: {planTitle}",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Standalone Order": {
+      "sourceHash": "ccf2f7fab7b714c36ca9e0dce4e5e89ea9ed551dfe4aefb87773cb197337d091",
+      "sourceText": "Standalone Order",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "This treatment plan is completed. Linking or moving a lab order requires explicit confirmation.": {
+      "sourceHash": "45882bb59714d17e0e447bc2c51cf3bb656bb7fc7f401a9597bc2eafc2b55c4b",
+      "sourceText": "This treatment plan is completed. Linking or moving a lab order requires explicit confirmation.",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Confirm linking to completed plan": {
+      "sourceHash": "619f05cd388fca4578a8aafc8f3621439b4b540d86854045d551026337e1644f",
+      "sourceText": "Confirm linking to completed plan",
+      "translatedAt": "2026-10-14T13:43:00.883Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Link Order": {
+      "sourceHash": "6840fcbae75b6f0b3e313ad5c2f6c567391f0f925288c997f13979200697c7e2",
+      "sourceText": "Link Order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Move Order Here": {
+      "sourceHash": "9f3ca978b2b3f9ee4a45b326005b95e069eabb1f71892a1db9d9b1c6cf5d45a1",
+      "sourceText": "Move Order Here",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Move to this plan": {
+      "sourceHash": "18005d2aa4eecc74c65e035d07044e1f417650750f5aceabef9c19d3a7be7e31",
+      "sourceText": "Move to this plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Order #{id} is currently linked to another plan ({planTitle}). Do you want to move it to this treatment plan?": {
+      "sourceHash": "f7d92da9ce037dd92843f1a75e3374f91a4952496722a80b96bb933c2df8bf0c",
+      "sourceText": "Order #{id} is currently linked to another plan ({planTitle}). Do you want to move it to this treatment plan?",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order unlinked successfully": {
+      "sourceHash": "f3e9b985024c371eab5647c59817144ea511b19580f261af5f73996fca894654",
+      "sourceText": "Lab order unlinked successfully",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order created and linked successfully": {
+      "sourceHash": "39fa9e8e3c57cce33318dbeace53c3dee09eedbdf04c36855225c897b7237325",
+      "sourceText": "Lab order created and linked successfully",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order linked successfully": {
+      "sourceHash": "fe6c793c6d5d5d783f0ad96f31aac2986094e19d053aefc91e29d478c232bad6",
+      "sourceText": "Lab order linked successfully",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order moved successfully": {
+      "sourceHash": "956f9dbcfc1c322372e736aea9769b6e6fcd2dc2009cc5c41d83e4015e3b2c16",
+      "sourceText": "Lab order moved successfully",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to unlink lab order": {
+      "sourceHash": "fa1fc406d732544f44065fe66d79a7cb941b79eb17a9338d45d17e85fe4b8457",
+      "sourceText": "Failed to unlink lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to create lab order": {
+      "sourceHash": "d9f7ea8e914c952a623d918b2a161dcac07a391f81ff7340380b5518ae5b63b9",
+      "sourceText": "Failed to create lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to link lab order": {
+      "sourceHash": "e14e7ff1c1def14d16596ccb2c73fd4b21b2f0fafa7e7022b5bf367066965f29",
+      "sourceText": "Failed to link lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to move lab order": {
+      "sourceHash": "0defe5cb7beb772f0da329c6004a982f99e0542f836b7a779f44fa2c01cd6ae5",
+      "sourceText": "Failed to move lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to load eligible lab orders": {
+      "sourceHash": "f60c0df3cfb1dc2bff404b994f592b24de225cc97076ec6078ff29cb74c46401",
+      "sourceText": "Failed to load eligible lab orders",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Unlink lab order #{id} from plan": {
+      "sourceHash": "484a1243190f675f9fe6cb417b42094e9603cfcc1235057145c16562af1a1ba5",
+      "sourceText": "Unlink lab order #{id} from plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Treatment Plan (Optional)": {
+      "sourceHash": "b46db62c14ca2220b1ff5c9bc608fa63d4aa727f017eac82ea0d39ecef7a6e67",
+      "sourceText": "Treatment Plan (Optional)",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Select a patient first": {
+      "sourceHash": "638ef3be685dd4742547326a505eaf97eaef7cacd13f2a3bc75eaa9a641aba78",
+      "sourceText": "Select a patient first",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Select a treatment plan first": {
+      "sourceHash": "15c91e0d9869211297867c69d1c8e2bf92a2eda109ef2aeec17a4c64d5b4910d",
+      "sourceText": "Select a treatment plan first",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "-- Standalone Lab Order (No Plan) --": {
+      "sourceHash": "d55e53c096ed1344f60942bd20979a5cdb3ad31face5ae08bfdda07766e9524c",
+      "sourceText": "-- Standalone Lab Order (No Plan) --",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "-- No specific procedure (Plan-level) --": {
+      "sourceHash": "5d06d34500292d6dc2cae7b06877de77d02e90b2508009d85f431707955ab8ca",
+      "sourceText": "-- No specific procedure (Plan-level) --",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No treatment plans for this patient (Standalone)": {
+      "sourceHash": "1c554f7dac89210a9edd93e18dd5cddbfef307cee548638ae7a91248d2fd7c6c",
+      "sourceText": "No treatment plans for this patient (Standalone)",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No procedures in this plan (Plan-level)": {
+      "sourceHash": "94a48c215feed1f4f6351c4958b17687fef24be4ce293db3a1588cf130a844ff",
+      "sourceText": "No procedures in this plan (Plan-level)",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "To change patient on a linked order, unlink the order first.": {
+      "sourceHash": "cf1fc6cd5b81fe7bfe418e95fc10c9af474d731fab90362c611b9479e565d151",
+      "sourceText": "To change patient on a linked order, unlink the order first.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Plan-level": {
+      "sourceHash": "aad384e042dc2fbb1c9c07a51c03eddd67dc748ad417250fb7f4afc56282ebb9",
+      "sourceText": "Plan-level",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Standalone": {
+      "sourceHash": "c697bed3453e1b35c19af7ab68c36ae3b28c4ff8f3d04e4599347777fd0ff28a",
+      "sourceText": "Standalone",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "All Link States": {
+      "sourceHash": "0e9449d897bf34e4705573cb4f7b11ecdcf2b2a2dbb68d5b9d5b56a096684479",
+      "sourceText": "All Link States",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Linked to Plan": {
+      "sourceHash": "b241675cbaa1817809d241ba9598073ce9618b5a98e3270584cba7cb3aaa8359",
+      "sourceText": "Linked to Plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Standalone Only": {
+      "sourceHash": "94798949679dc440f8e5706b13b64b50915703a5cf61a0b3bfd61ebbaf29b962",
+      "sourceText": "Standalone Only",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete an invoiced lab order": {
+      "sourceHash": "6658d7c9214e59713a40ab00e3e9e6fdf56732e74d192ebaaa826e7d96002322",
+      "sourceText": "Cannot delete an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot unlink an invoiced lab order": {
+      "sourceHash": "069bc37b1d7dfefb3e4bbf8a798303d57b1cd37446eb874240d28ddea5ca4a2e",
+      "sourceText": "Cannot unlink an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "This lab order is invoiced. Financial fields and plan links cannot be modified.": {
+      "sourceHash": "7e156290a9026549397ab3ad5dfba1ce2565356ecb6e90b2be16ee022c8a0197",
+      "sourceText": "This lab order is invoiced. Financial fields and plan links cannot be modified.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to save lab order": {
+      "sourceHash": "d9647719b9ad7289f948fdf1c03ffc34358ab6245ab497b464a0336c6513d2e6",
+      "sourceText": "Failed to save lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order is already linked to another treatment plan.": {
+      "sourceHash": "49186ee4cee057d61d4ac0ac9c855cf6423c290238568c1e65d7e6f28b776ea5",
+      "sourceText": "Lab order is already linked to another treatment plan.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order updated successfully.": {
+      "sourceHash": "46d588b11d1aec91c0a82df09597628f1481ca754741635196725e112c3e6d2b",
+      "sourceText": "Lab order updated successfully.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Plan": {
+      "sourceHash": "fa8ed0bdabdd6bcb1c0746f1d3e15212f7f3439d74339fbaaf16c60c0a80fb8e",
+      "sourceText": "Plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Please fill in patient, lab name, and item name.": {
+      "sourceHash": "4a59b0bb4c060fda6d154d6de5024989c5e2d2e22cdb4f74a97a129246ecfd4d",
+      "sourceText": "Please fill in patient, lab name, and item name.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Select Lab Order": {
+      "sourceHash": "0cde5b3c8f053fcda1dd61445ba71deed6e54b15aa9849029c930eced010cae9",
+      "sourceText": "Select Lab Order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Treatment Plan": {
+      "sourceHash": "1857c05f1e432c6540c7613a6243e8437a063fa5faacece320487b9ec1b49ad9",
+      "sourceText": "Treatment Plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Supply Triage & Cancellation": {
+      "sourceHash": "4ab6f0c6e6f596cc17959972d04a85332f7d30156b7b87fc3fd3fd7dd90f84d8",
+      "sourceText": "Supply Triage & Cancellation",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Keep all deductions (Mark all as waste)": {
+      "sourceHash": "fcf74d109b969fe92af15501d0ad89da96fe726b22750bd736628ba2c9d123a3",
+      "sourceText": "Keep all deductions (Mark all as waste)",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Remove all deductions (Return all to stock)": {
+      "sourceHash": "aae5562b973844551bc400a281c1cb8056c53b25ca48e59c7185e6255a08c45c",
+      "sourceText": "Remove all deductions (Return all to stock)",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Custom item selection": {
+      "sourceHash": "e3b87fd0aa9af99cb7fcf36a003749f82c5165ea3d552d60e9e9d7a47a28e822",
+      "sourceText": "Custom item selection",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Allocated Supplies:": {
+      "sourceHash": "2153a8209dd428f17b2a4f5b2f8f82a764fe10e6fba028e6086d51f908f6138b",
+      "sourceText": "Allocated Supplies:",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Select Reconciliation Policy:": {
+      "sourceHash": "e4c404598ee99abeef718d7241dc36086af5abb6b14f65c5dc17790c3ec21435",
+      "sourceText": "Select Reconciliation Policy:",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Clinical Reason / Audit Note (Optional):": {
+      "sourceHash": "66e79417df2958b631454a297a9926ee3aac1450318497b0c8efe6bc998cd9c7",
+      "sourceText": "Clinical Reason / Audit Note (Optional):",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Confirm & Cancel Appointment": {
+      "sourceHash": "bd4b0e1189e66c8f0b1a1cd693787ab9128dbbdbf038fff14e580207844e6404",
+      "sourceText": "Confirm & Cancel Appointment",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Keep Appointment": {
+      "sourceHash": "30976d45d7dcf0be38494f147eaf571fab5208f7925d71d429b6155a29134ab0",
+      "sourceText": "Keep Appointment",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cancelling...": {
+      "sourceHash": "7b26131098bb18b289ece1bb10b18d1c97a1c79c4cf0feb3fed272febd54bd84",
+      "sourceText": "Cancelling...",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Loading pre-allocated clinical supplies...": {
+      "sourceHash": "e85fc17d78010060b406497a5ae731abdbb5915fd765c19bb4484d9bf5a05f5c",
+      "sourceText": "Loading pre-allocated clinical supplies...",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Operatory tray was prepped/exposed. Keeps inventory decremented and records clinical waste.": {
+      "sourceHash": "f7be03d908fb70cdbde5519abc17e0c1e7460e5c5d6d1e5be35dc06a16edb28e",
+      "sourceText": "Operatory tray was prepped/exposed. Keeps inventory decremented and records clinical waste.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Clerical mistake or early cancellation where supplies never left sterile storage. Re-increments stock.": {
+      "sourceHash": "e85664f046f9201c994c72accfd91dffbc53ecd2e1be17e0cc502fa5ee4d5483",
+      "sourceText": "Clerical mistake or early cancellation where supplies never left sterile storage. Re-increments stock.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Granular line-item triage where staff chooses per-item whether to mark as waste or return to stock.": {
+      "sourceHash": "341681a6ac1cf27c5fe9e3d52891f2882c79c21a2dacfe4cf005d34aee071a61",
+      "sourceText": "Granular line-item triage where staff chooses per-item whether to mark as waste or return to stock.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Overdue": {
+      "sourceHash": "d660945bc299132062a8e487e69bba66ca9088298103b8a63daa71b910305627",
+      "sourceText": "Overdue",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "All Invoices": {
+      "sourceHash": "ff6cf9a9b747e99efad7ec9cd924e178d60a98fdec7cca5b20d86f499b57e7b0",
+      "sourceText": "All Invoices",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Waste": {
+      "sourceHash": "f734f9b7f3706f490a0b3add28d5cd4048411a3813201ed5a15cc6db9423da7d",
+      "sourceText": "Waste",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Return": {
+      "sourceHash": "6b0143d03864993fdf6922b8be1c69b93b24babb9989edd7533f9eeb680148e0",
+      "sourceText": "Return",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to reconcile supplies": {
+      "sourceHash": "e60116301aa634bfe4bd56b59b6a8dac1d58af36b7ad83e3b9378aa6cf9f43f3",
+      "sourceText": "Failed to reconcile supplies",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Action": {
+      "sourceHash": "64cff1319d2fd2cbb7a1e84ccecf22c1cc07b24435cdb522f8c0aa525d6002a6",
+      "sourceText": "Action",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Default": {
+      "sourceHash": "21b111cbfe6e8fca2d181c43f53ad548b22e38aca955b9824706a504b0a07a2d",
+      "sourceText": "Default",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Item": {
+      "sourceHash": "652bcc3a478428893cc505ae19f847b49be52f861bedc64bb192ceed409fa733",
+      "sourceText": "Item",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "e.g., Anesthetic discarded, unused instruments sterilized": {
+      "sourceHash": "2dbd1b7a67d6ae052a29f7552d3b5d566c44a805f2a0d5febed8bd53dd8116cc",
+      "sourceText": "e.g., Anesthetic discarded, unused instruments sterilized",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "e.g., Operatory tray prepped and exposed": {
+      "sourceHash": "2bcbe69b301f637cb7054df93cac92e9a72bfd618042f87beefbb24d2ffab83d",
+      "sourceText": "e.g., Operatory tray prepped and exposed",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "e.g., Patient called early, materials stayed in sterile supply": {
+      "sourceHash": "b4330aa69ee620316bec9d402cb2c807034b0683abeb53de20a6405b94c30478",
+      "sourceText": "e.g., Patient called early, materials stayed in sterile supply",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to load appointment supplies": {
+      "sourceHash": "f3638bac3c9c926627a8a3537561c1fc1612613db6c071478cba0b4f6a0aa7bf",
+      "sourceText": "Failed to load appointment supplies",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot create an invoice with total greater than zero and no line items": {
+      "sourceHash": "0e2acecf9cd3f589cf9865334223327c0a15b41f791113a8ce6e0a7714b60f8b",
+      "sourceText": "Cannot create an invoice with total greater than zero and no line items",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot invoice treatment plan procedure \"{procedure_name}\". Only items with a completed appointment can be invoiced.": {
+      "sourceHash": "cea744b4461db1b1ab06dcd3859895f4e42d5eff9c4657b239c39f93e661b6bb",
+      "sourceText": "Cannot invoice treatment plan procedure \"{procedure_name}\". Only items with a completed appointment can be invoiced.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order #{id} not found": {
+      "sourceHash": "1d396a7538123435a2af381bb2037aa611f2ee9c51679282805594cef7766df9",
+      "sourceText": "Lab order #{id} not found",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order #{id} (\"{item_name}\") belongs to a different patient": {
+      "sourceHash": "741f1306f3994462dfc8ddc4c27463588fc298537e9842bd3da857f8b76f723c",
+      "sourceText": "Lab order #{id} (\"{item_name}\") belongs to a different patient",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot invoice {status} lab order #{id} (\"{item_name}\")": {
+      "sourceHash": "6636172cbadd41cc34bd2e9bed13ed9694954a821df510fad3eda845a7e28fe0",
+      "sourceText": "Cannot invoice {status} lab order #{id} (\"{item_name}\")",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot invoice lab order #{id} (\"{item_name}\"). It is already invoiced under Invoice #{invoice_number}.": {
+      "sourceHash": "fca9af8807309eade36f64eec8540a42285884f74c3febd2ee70e250cecc82ba",
+      "sourceText": "Cannot invoice lab order #{id} (\"{item_name}\"). It is already invoiced under Invoice #{invoice_number}.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete an invoiced lab order (Invoice #{invoice_id}). Please void or credit the invoice first.": {
+      "sourceHash": "189dcaaf14e2906c00c568ccf88a62e2627346ff07619945a8363b68f8bc598a",
+      "sourceText": "Cannot delete an invoiced lab order (Invoice #{invoice_id}). Please void or credit the invoice first.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete procedure linked to invoiced lab order #{id} (\"{item_name}\"). Void or cancel Invoice #{invoice_number} first.": {
+      "sourceHash": "4610b252b2300accb84217f5f61383468dea8d3ecb7e6d9972dccb1c28cd3012",
+      "sourceText": "Cannot delete procedure linked to invoiced lab order #{id} (\"{item_name}\"). Void or cancel Invoice #{invoice_number} first.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete treatment plan. Procedure \"{procedure_name}\" is already billed on an active invoice.": {
+      "sourceHash": "e52938a26d7ab34e36a2934f5a24ade2918a58dedf8939dc6ac8f922c9f06a54",
+      "sourceText": "Cannot delete treatment plan. Procedure \"{procedure_name}\" is already billed on an active invoice.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete treatment plan with invoiced lab order #{id} (\"{item_name}\"). Void or cancel Invoice #{invoice_number} first.": {
+      "sourceHash": "e391b7b8a954b38c1d46603d2e25479f5adb5f11312af7e2045b8da3e37fcec1",
+      "sourceText": "Cannot delete treatment plan with invoiced lab order #{id} (\"{item_name}\"). Void or cancel Invoice #{invoice_number} first.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot attach lab order #{id}: order belongs to a different patient.": {
+      "sourceHash": "9f05f1b59bfc4a9767f2baee6f095fad4d608cdca2752092cd91df3214ecfea0",
+      "sourceText": "Cannot attach lab order #{id}: order belongs to a different patient.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot reassign invoiced lab order #{id} (Invoice #{invoice_id}) to a different appointment.": {
+      "sourceHash": "139916dbcd98064496c1a78858b150ec2b76cf15f690f48c655f29c8b66f59e4",
+      "sourceText": "Cannot reassign invoiced lab order #{id} (Invoice #{invoice_id}) to a different appointment.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Chair \"{chair_name}\" is already booked for patient {patient_name} at this time.": {
+      "sourceHash": "66a9d7c9265f2348f7bdc91d575a05fb62d4e88665829220347b9e9004f4363d",
+      "sourceText": "Chair \"{chair_name}\" is already booked for patient {patient_name} at this time.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Dentist \"{dentist_name}\" already has an appointment with {patient_name} at this time.": {
+      "sourceHash": "c866ca7b0f06dd93034f4a5d842db8c30c4118e183eb520de9cead8460697eff",
+      "sourceText": "Dentist \"{dentist_name}\" already has an appointment with {patient_name} at this time.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot process payment on cancelled invoice": {
+      "sourceHash": "f31f6bff79a04a2671680f895ba6be727530a34f2579ede17c0710deac29ba74",
+      "sourceText": "Cannot process payment on cancelled invoice",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Payment amount must be greater than zero": {
+      "sourceHash": "b69b51d56b432addd5890ac67fa279a5e65d0b28f8c3d86774e5ff8865692bd1",
+      "sourceText": "Payment amount must be greater than zero",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Payment amount exceeds invoice balance due": {
+      "sourceHash": "0b58817ed15d0ab3bff2a40eea734925058343fd1d016bc1c5655aec58895f48",
+      "sourceText": "Payment amount exceeds invoice balance due",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid invoice ID or payment amount": {
+      "sourceHash": "c257c979b1b5371d1006dcc27b3d1c2dd867e99e5b939001dd2db92a2b223237",
+      "sourceText": "Invalid invoice ID or payment amount",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Only pending, partial, or overdue invoices can be cancelled": {
+      "sourceHash": "c2c18fe68554225da1989cc38d114765a56f4a71c5df68a3dfdccf105e211eb0",
+      "sourceText": "Only pending, partial, or overdue invoices can be cancelled",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Missing or invalid cancellation reason": {
+      "sourceHash": "82059100860cd1cbece33b56e57ae1da9f84ea68678bcc564422d91f4041797c",
+      "sourceText": "Missing or invalid cancellation reason",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Unauthorized": {
+      "sourceHash": "d089c8a9fc28e4e50223eb38c9409e362521be9380a37341304fbac7a4cd9e5f",
+      "sourceText": "Unauthorized",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Forbidden: insufficient permissions": {
+      "sourceHash": "8cdb3a5f4c50e6b4a4982b8e6cca1e3630246851fb5a7b665c68bd1d26c862be",
+      "sourceText": "Forbidden: insufficient permissions",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid appointment ID": {
+      "sourceHash": "2f2402d714c994201b3e4426ebad3909682d84a7004ce0a21c375d710b59d424",
+      "sourceText": "Invalid appointment ID",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Appointment not found": {
+      "sourceHash": "8a93ddf1f19841808be2dace1010874ca2dcc7d356f58a0cd86eadefaada26cd",
+      "sourceText": "Appointment not found",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid strategy: must be 'waste', 'return_stock', or 'custom'": {
+      "sourceHash": "0344794cb3a28a85bd2f5e8016045587f1faeef81c3bef31ddfd9b7b801351b2",
+      "sourceText": "Invalid strategy: must be 'waste', 'return_stock', or 'custom'",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Missing required items array for custom triage strategy": {
+      "sourceHash": "736b5a32e23398941f1e27c94fbac62cb0f8aefac0a7045b0821033daeec95c5",
+      "sourceText": "Missing required items array for custom triage strategy",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Treatment plan belongs to a different patient (plan patient #{plan_patient_id} vs order patient #{patient_id})": {
+      "sourceHash": "72e05e0c0af165d06970f52ac36a0f692ddb2f60891a3e064f347fa08e0f5ab6",
+      "sourceText": "Treatment plan belongs to a different patient (plan patient #{plan_patient_id} vs order patient #{patient_id})",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Procedure belongs to a different treatment plan (procedure plan #{proc_plan_id} vs order plan #{plan_id})": {
+      "sourceHash": "525423435c1223fc3e74a9b226c51ce171f6faaccec4199072cec8ed5088e91f",
+      "sourceText": "Procedure belongs to a different treatment plan (procedure plan #{proc_plan_id} vs order plan #{plan_id})",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot create an invoiced lab order directly": {
+      "sourceHash": "c90793dae72abd63f429cd7571350ddd574c21754a8414c44d6724de4cca1223",
+      "sourceText": "Cannot create an invoiced lab order directly",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order is already linked to this treatment plan and procedure": {
+      "sourceHash": "01fb8af7769661ccca199d28cdd8a433c16e68f5c05af0fc469fb7fb572ee61b",
+      "sourceText": "Lab order is already linked to this treatment plan and procedure",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order is already linked to plan #{plan_id}. Set allow_move: true to reassign.": {
+      "sourceHash": "183d3c0b91635b0eced281c55566f17e6c43307a9345290b32fff9a8c2c951ea",
+      "sourceText": "Lab order is already linked to plan #{plan_id}. Set allow_move: true to reassign.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot change patient on a linked lab order. Unlink the order first.": {
+      "sourceHash": "1caf69d70364bb3340aee190f267a20a83d90213dae97dd58407a997663e8be0",
+      "sourceText": "Cannot change patient on a linked lab order. Unlink the order first.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot link a cancelled or archived lab order to a treatment plan": {
+      "sourceHash": "87c3d793457eec845223e817174910ef98958a8da1d7a894491dcca1a93b11e8",
+      "sourceText": "Cannot link a cancelled or archived lab order to a treatment plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot link lab order to a completed treatment plan without confirmation": {
+      "sourceHash": "4adf838558f10ea38517c73a3ce017f44c2348b4c7ff56301d3fa21c92436d68",
+      "sourceText": "Cannot link lab order to a completed treatment plan without confirmation",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot modify patient on an invoiced lab order": {
+      "sourceHash": "bd39834e21815209714f147772a42cf2a355c37a6de0df1a7dbc3dee6266facf",
+      "sourceText": "Cannot modify patient on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot modify assigned clinician on an invoiced lab order": {
+      "sourceHash": "9291f6fd9db5fb542f2a0de9194c0930e51af3afa6330b9520d3d7818d2f9994",
+      "sourceText": "Cannot modify assigned clinician on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot reassign treatment plan on an invoiced lab order": {
+      "sourceHash": "6a75bc527d122562997c612dc29aeec0da678231f7d9ccc2737161c4f325ffc9",
+      "sourceText": "Cannot reassign treatment plan on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot reassign procedure on an invoiced lab order": {
+      "sourceHash": "f6ae8c7fb04c40e8553b34c30004bc558cac958c2a508743ccdfaccc972e1f63",
+      "sourceText": "Cannot reassign procedure on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot reassign appointment on an invoiced lab order": {
+      "sourceHash": "27e57febc76f10965c07f2f9a44bde7c3a2b34536a18722327cbc18ea8ba75d2",
+      "sourceText": "Cannot reassign appointment on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot cancel or archive an invoiced lab order. Void or cancel the associated invoice first.": {
+      "sourceHash": "2cc18fb04e0d17fc1bcf8becf0fef20f43f5c6e8e616188a118ee90d46a5c304",
+      "sourceText": "Cannot cancel or archive an invoiced lab order. Void or cancel the associated invoice first.",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot directly modify invoice_id on an invoiced lab order": {
+      "sourceHash": "04b5044a0b6352548f7ccbb46a30c497fa3f225c6e0141ffc1faba0eae1f3693",
+      "sourceText": "Cannot directly modify invoice_id on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot modify patient fee on an invoiced lab order": {
+      "sourceHash": "401ed382c5b0879bbdaa1f2c072d35305010a247c0b82102ce636d06869d7aae",
+      "sourceText": "Cannot modify patient fee on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot modify lab cost on an invoiced lab order": {
+      "sourceHash": "6a169448fd973e473021f46b5de3a7cdb0be987e3f648c9b422349786ab2993f",
+      "sourceText": "Cannot modify lab cost on an invoiced lab order",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot move an invoiced lab order to a different treatment plan": {
+      "sourceHash": "9494ee35731eecd72171a9439b850863dc163aeab2218127ae39ff83e704b1f4",
+      "sourceText": "Cannot move an invoiced lab order to a different treatment plan",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Commission not found": {
+      "sourceHash": "3be3d7253164b4fbcd7c18e0aab75f6fbd258d0bcbc5d045b1416c55b11a6648",
+      "sourceText": "Commission not found",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Commission is already disbursed and cannot be edited": {
+      "sourceHash": "28b994f11f6f2d284efee8e66f4f383ce43634d06115527fc15d269e59186781",
+      "sourceText": "Commission is already disbursed and cannot be edited",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot cancel an already disbursed commission": {
+      "sourceHash": "2f5110ff6d26285735eb62bb198bc205418571bc38136eeeca0a7cb211f0ab82",
+      "sourceText": "Cannot cancel an already disbursed commission",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Commission sync failed": {
+      "sourceHash": "905edb67f3a7f51b1e13fdee89514e03689567c85cf0a3c08b1b4635dbb85bbb",
+      "sourceText": "Commission sync failed",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to process overdue invoices": {
+      "sourceHash": "46e4b2d99c35285162420d9b4fdbf5bd7be1ccca8ac075e578e7cb80f5750f2d",
+      "sourceText": "Failed to process overdue invoices",
+      "translatedAt": "2026-10-14T13:43:00.884Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete an invoiced procedure. Please void or cancel the associated invoice first.": {
+      "sourceHash": "9d0634da26fb06917fb3bc9d467aaa02f311c4c8f867aec0010de0729cb87f54",
+      "sourceText": "Cannot delete an invoiced procedure. Please void or cancel the associated invoice first.",
+      "translatedAt": "2026-10-14T13:54:36.796Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot delete treatment plan with invoiced procedures. Please void or cancel the associated invoices first.": {
+      "sourceHash": "1cc7809c493404f4cb46c4c1da9140e5971378e750f4392f753614093108e5fe",
+      "sourceText": "Cannot delete treatment plan with invoiced procedures. Please void or cancel the associated invoices first.",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to reconcile appointment inventory": {
+      "sourceHash": "ebb31299c06a035bda9b2854a9615e866bb6cb47b2b34ac169468e33a043950c",
+      "sourceText": "Failed to reconcile appointment inventory",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Appointment inventory reconciled successfully": {
+      "sourceHash": "4c9d1a1b46c9fe0e20e1172606d75b307c937a32740eb67d5fc336d6296e8696",
+      "sourceText": "Appointment inventory reconciled successfully",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to fetch appointment supplies": {
+      "sourceHash": "f3833a11b92e3165f03e51b3f910a2e007bf8540fcafd6645f77a0164396f573",
+      "sourceText": "Failed to fetch appointment supplies",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to inspect overdue invoices": {
+      "sourceHash": "6e81c149954f841e31a6e7752a41bb1a6df1800ed50fb4071ae2cf2560825be0",
+      "sourceText": "Failed to inspect overdue invoices",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid plan ID": {
+      "sourceHash": "bf9f5432bb563a8ad9bcb7e2fe90accf2ada015fc13c3df8a352df9e81236f67",
+      "sourceText": "Invalid plan ID",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Treatment plan not found": {
+      "sourceHash": "dd65d1495ebacd5f811fb8634e44aba03213df97da1c92603c2275948fd097e5",
+      "sourceText": "Treatment plan not found",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Plan not found": {
+      "sourceHash": "21eec8bf4273eb75a5248bd5605b88355c9a8dbff61255562fc2247cbbda9516",
+      "sourceText": "Plan not found",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Procedure name required": {
+      "sourceHash": "86c0a708ce94fd9073f6548a2bc885b0c433f1d85a469c7bb98247d755f32c1f",
+      "sourceText": "Procedure name required",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "item_id required": {
+      "sourceHash": "590f18f731e48f438dce0822c9f1a1cae0b567f4917dff8e9ed9679e56085501",
+      "sourceText": "item_id required",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Procedure not found": {
+      "sourceHash": "552388e8a9870579cbe45e6762acfafe54494603bb42ab92b93469c3a9ef9120",
+      "sourceText": "Procedure not found",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Note text required": {
+      "sourceHash": "b7903d96f005798bf8c2bc1ee75eaaa2972306b4b94584849e626cd3170dcc5a",
+      "sourceText": "Note text required",
+      "translatedAt": "2026-10-14T13:54:36.797Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to load invoices": {
+      "sourceHash": "0b0cb3f7480115a45e51ee56603e0d753ab0b24883d208e96b5d3a0f7adbcdbf",
+      "sourceText": "Failed to load invoices",
+      "translatedAt": "2026-10-14T21:43:55.258Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invoice ID required": {
+      "sourceHash": "5c48cf738e93849fe4faf777ab4499a3f8dd4ae095887ef3602f8c791ddc5034",
+      "sourceText": "Invoice ID required",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invoice not found": {
+      "sourceHash": "11410319f0b3bd44bf303c7a428287e2defcc03cc6b9b5f0bc74f149d6c2b796",
+      "sourceText": "Invoice not found",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invoice or patient, and valid amount required": {
+      "sourceHash": "eb6fef8e55c69cb2c2229aca4ab1f3cb0b5c07a9ae929a12c600c4946930d2c8",
+      "sourceText": "Invoice or patient, and valid amount required",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot process payment for a cancelled invoice": {
+      "sourceHash": "37fdf9b1c682c2baf10b7dc227fecada9ac8c2f05cb94eca6da2c8e8baf447d7",
+      "sourceText": "Cannot process payment for a cancelled invoice",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid lab order ID": {
+      "sourceHash": "c9cef27b5ad9406bf15a8e8bf181bc63e8f41283ecb68547dc90b75f0428c054",
+      "sourceText": "Invalid lab order ID",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order not found": {
+      "sourceHash": "d27211c7e90e7b91c1fbfe565c11cdc738f8ef3cb4ef01423b214a718f561fa4",
+      "sourceText": "Lab order not found",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Patient, lab name, and item name are required": {
+      "sourceHash": "d28b07017a2ae905d43c8e36b909f96b0a2765380d3dbaf361de0fc37758ef8c",
+      "sourceText": "Patient, lab name, and item name are required",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot assign invoice directly when creating a lab order. Invoicing must occur through the billing module.": {
+      "sourceHash": "e072f048b61c9e65b5b1665f79ef13e503669cea2bff7b58131f790a845a3cb3",
+      "sourceText": "Cannot assign invoice directly when creating a lab order. Invoicing must occur through the billing module.",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid patient ID": {
+      "sourceHash": "8f4f2e248866678ea404cc0cd7c7f8948b5ddf9fa9a6cefec3e1ced2fd49cc78",
+      "sourceText": "Invalid patient ID",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot link lab order to a procedure without a treatment plan": {
+      "sourceHash": "56af0906bc7eeb67d4b0bf3f5cbd1e8a57f91baafa7dac565480e50ca5cad85e",
+      "sourceText": "Cannot link lab order to a procedure without a treatment plan",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab order treatment plan linking is currently unavailable. Database migration is pending or failed.": {
+      "sourceHash": "ecc4999e0117d2e6f0a1ebbcbc94ad9ae454a33c30a6d34c2ac61dde7869712d",
+      "sourceText": "Lab order treatment plan linking is currently unavailable. Database migration is pending or failed.",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot link lab order to a cancelled treatment plan": {
+      "sourceHash": "05c8c00772105aef6e703a0e6b33ab624b236c49eac7f7835463af54155a79f0",
+      "sourceText": "Cannot link lab order to a cancelled treatment plan",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot create a linked lab order with cancelled or archived status": {
+      "sourceHash": "f809206ffedb48a8adc1a65764ebd96afcfbb21597e3a4ea8a2fd72d8f2440be",
+      "sourceText": "Cannot create a linked lab order with cancelled or archived status",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Treatment plan is already completed. Explicit confirmation required to link additional lab orders.": {
+      "sourceHash": "1f8779db7d6fb5148275f7ca4df07a1337bc4db389a1ea32d8fe9c2cbd4dfecf",
+      "sourceText": "Treatment plan is already completed. Explicit confirmation required to link additional lab orders.",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid treatment plan ID": {
+      "sourceHash": "13c8a4da302aed3e3220efac3ce47b54ae84b964ff5f8228c449bb635a0df2d3",
+      "sourceText": "Invalid treatment plan ID",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invalid procedure ID": {
+      "sourceHash": "c2bd90cf75b9ff2b540569046174b32c652d29445e235323d5f5c9285dc87a06",
+      "sourceText": "Invalid procedure ID",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot link a cancelled or archived lab order": {
+      "sourceHash": "957a8afa8dc02d9efa1ab9d2ad4e7f589fdc439798a33ff57a231b86eebd9380",
+      "sourceText": "Cannot link a cancelled or archived lab order",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Cannot set procedure on a lab order without a treatment plan": {
+      "sourceHash": "3d18d3678ef56639d25e6a51604815c12a8e4493219f7d0d7efc9d0bf096b5a7",
+      "sourceText": "Cannot set procedure on a lab order without a treatment plan",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Treatment plan updated successfully": {
+      "sourceHash": "568a5036847bb75421406238b1bf91aadf806337589c0ce83a15d03ea560d931",
+      "sourceText": "Treatment plan updated successfully",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to update plan": {
+      "sourceHash": "eabb5c136be45533694fd9dd1fe269ef7ac585378a930509dbf030bd319ac048",
+      "sourceText": "Failed to update plan",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to change status": {
+      "sourceHash": "a6abf5b0d72a69f97fb5eeeabfdd3742a9840562d4e7f491abeb11c1bd967da0",
+      "sourceText": "Failed to change status",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Procedure updated": {
+      "sourceHash": "0456daa0ddfa11d1fbf181b5d02a2b66db6867b9b59f3b16261826bbc9d738b0",
+      "sourceText": "Procedure updated",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Procedure added to plan": {
+      "sourceHash": "54b80a13185d93913a34cac8cd7580707373d0722e635f9c011fa0e6bf1eceba",
+      "sourceText": "Procedure added to plan",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to save procedure": {
+      "sourceHash": "4a3d25e285b992dabf4f2c5cb01a7403035b84819322e80c6f16e237373ba132",
+      "sourceText": "Failed to save procedure",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to update procedure status": {
+      "sourceHash": "08a579a30573616d39ebbc9ef14d68bfa2f15ebc663c5b5ae583316b5613d7e4",
+      "sourceText": "Failed to update procedure status",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Procedure removed": {
+      "sourceHash": "5edccf2c01aeda6d1f6144fb56d20548279fa6a17b03cc9ea3b12dcf1fc89f83",
+      "sourceText": "Procedure removed",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to delete procedure": {
+      "sourceHash": "65ab32d40be766cd9b26fece5dc47239089ce81458fdd5d552d1a6eb70074543",
+      "sourceText": "Failed to delete procedure",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Discount updated": {
+      "sourceHash": "486b1d9c8b3225cd8f518d4551dd7b0ad177e6eb6cf830f5d72db549b1d2416c",
+      "sourceText": "Discount updated",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to update discount": {
+      "sourceHash": "dcf0dac2e8aa32ff72f982025dad5b9be579cc709e02fb0a2b41850744bdd651",
+      "sourceText": "Failed to update discount",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Note added": {
+      "sourceHash": "a7886ebc4ffd61a549503a1ea3bcd8933a705c42eb074e768932342e17e0914a",
+      "sourceText": "Note added",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to add note": {
+      "sourceHash": "dfde4403711a069daf3aa227650896b5e56d616fb92ea4d2e8d17e63093fb470",
+      "sourceText": "Failed to add note",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "General notes updated successfully": {
+      "sourceHash": "0ee09c7ceb74a1d888395a4172895c0fcca98138eae92d831ad3abe4de343b49",
+      "sourceText": "General notes updated successfully",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to update general notes": {
+      "sourceHash": "84d8f016619ec0e360850065117c40f849b290c654eaf1afd63fddc4c5b86d48",
+      "sourceText": "Failed to update general notes",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invoice created successfully": {
+      "sourceHash": "430d567642ad7ba61e431e5065b5b9e67567bf23b565f0daa93b8d237b840dd1",
+      "sourceText": "Invoice created successfully",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to create invoice": {
+      "sourceHash": "d42416707bf5bb22c0a5f6b88662ef2fdf3a5791518691f0baf1da33777f1cd9",
+      "sourceText": "Failed to create invoice",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Loading Dream Dental...": {
+      "sourceHash": "46bbc374b38d8d73a8204d5f11406e1d2c5145f6852903b0bf80167c71f8af23",
+      "sourceText": "Loading Dream Dental...",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No audit logs found": {
+      "sourceHash": "20dcc815ea7219bd0541f32ed44492324e2a769535cdd6be5dbb2210337e57b5",
+      "sourceText": "No audit logs found",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Sun": {
+      "sourceHash": "db18f17fe532007616d0d0fcc303281c35aafc940b13e6af55e63f8fed304718",
+      "sourceText": "Sun",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Mon": {
+      "sourceHash": "f40d7f51f69edfaffa29c42910fbc6af6a822f1279162d486b4a7e11c3e0ae9b",
+      "sourceText": "Mon",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Tue": {
+      "sourceHash": "d1eb39b09bf52b68d1c4cb75b98211855dcff0bb908c62c7b969b04ef9ce81f0",
+      "sourceText": "Tue",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Wed": {
+      "sourceHash": "58339f45df960408051cce029b5b76f049c70c0cb1059b97ff3d4d6ed7a68644",
+      "sourceText": "Wed",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Thu": {
+      "sourceHash": "7da11212ed340ea7976a39891c56c6f1e791a175a4bad537ba1cf21f5c83f6fd",
+      "sourceText": "Thu",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Fri": {
+      "sourceHash": "66dab40cea1dea5c070c83f775b1ebc2b612b1b9cca1c62ad38815c4ff47b25d",
+      "sourceText": "Fri",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Sat": {
+      "sourceHash": "fdeb71b569e0034d827041c354d2a609ee60b2d3ab71eb0e390faa70c10e36e1",
+      "sourceText": "Sat",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "SUN": {
+      "sourceHash": "d44fa953853bae3a2ab71f5d5236ede3b67f31aeff84aa56235be191d78f7eb5",
+      "sourceText": "SUN",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "MON": {
+      "sourceHash": "2b76b5a38ce556db480eb4e18cddb9a97fdaed871f59e347acd22fdad46a598c",
+      "sourceText": "MON",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "TUE": {
+      "sourceHash": "be0898683160c494a6f04b4e8ea41b78f496629241629d4f3eaeeda85b7caa6a",
+      "sourceText": "TUE",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "WED": {
+      "sourceHash": "10ccb2e1c6fd204b3ff79ea4ec4e1eb68328bea08c44c2fd42df59110b7d5f60",
+      "sourceText": "WED",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "THU": {
+      "sourceHash": "74d1052f85c343e729c8cd480092148f585e19cc5f7cfc08ef3e4340e45afb40",
+      "sourceText": "THU",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "FRI": {
+      "sourceHash": "d992f7d647ec3c31b567c65815122c7f9a9b840769c355018fee17b322bf25b1",
+      "sourceText": "FRI",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "SAT": {
+      "sourceHash": "f541ab1317c950702502c5b935a42ba95e5fd5072fb4dd286f95bb2d342451ea",
+      "sourceText": "SAT",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Timestamp": {
+      "sourceHash": "115a2cc92c1097ac4ebeb49698f5e22635a24ee1ef89722616f862ea43c5baba",
+      "sourceText": "Timestamp",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "User": {
+      "sourceHash": "b512d97e7cbf97c273e4db073bbb547aa65a84589227f8f3d9e4a72b9372a24d",
+      "sourceText": "User",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Entity": {
+      "sourceHash": "2ed3bb60c9af04774f0ea421f81bd64e65083c969a43360c5887b6e17d050794",
+      "sourceText": "Entity",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "IP Address": {
+      "sourceHash": "3c3de0c91c5fd542af4f81c7806e68162de2e8773883c8d4a7182450b8203c56",
+      "sourceText": "IP Address",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "All Orders": {
+      "sourceHash": "ea32975230c5ff58f85dd928a7eaebe6cd2d2258eb16e39df14aa2b2dc101b2f",
+      "sourceText": "All Orders",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "All Plans": {
+      "sourceHash": "af83285f71860ae268febc1ef079a3c771373cc3e93006e4bf4bdfd773ca5819",
+      "sourceText": "All Plans",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Sent / In Progress": {
+      "sourceHash": "5c34bf46c890365b73cbd051cb2001aaae6f77944a1d446e3de2d9725fa4e1a9",
+      "sourceText": "Sent / In Progress",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Received at Clinic": {
+      "sourceHash": "54f4efeae8a754cf09ec0a3ef60e08c96c48426614d54a03b5c3ad95cbafd627",
+      "sourceText": "Received at Clinic",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Delivered & Billed": {
+      "sourceHash": "f33011c3267fa0b0fa0d5056ed2486523dcbcbca07285141ce4668629ef96343",
+      "sourceText": "Delivered & Billed",
+      "translatedAt": "2026-10-14T22:14:34.277Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Plan status changed to {status}": {
+      "sourceHash": "9a38559764217898a04afdb320a6e5b87bcc5fd88cc8c627f209cebf066cb9fb",
+      "sourceText": "Plan status changed to {status}",
+      "translatedAt": "2026-10-14T22:15:48.290Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Bridge": {
+      "sourceHash": "3892e10346fd2012e7e1374e7177966b76bfca41f56539b4a5b69cd0f1cf6201",
+      "sourceText": "Bridge",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Crown": {
+      "sourceHash": "29968c38d1fa7324ee99acea95f3a664c9c910b80bc5f7c637bd29ce5cf2e21d",
+      "sourceText": "Crown",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Buccal / Facial": {
+      "sourceHash": "97dfff066960c3d96d3aa2497258af3bebdd6b6991cc640a5f1171542bee6d3d",
+      "sourceText": "Buccal / Facial",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Caries / Cavity": {
+      "sourceHash": "df8aeeaf4858120cb514cd48d0c65597fb16fe232bdcc5c749f7349ed9cc2cbb",
+      "sourceText": "Caries / Cavity",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Deciduous / Primary": {
+      "sourceHash": "ed015c07dd43d286bf334045866d01540ff80ddc4969477ba1a101b2dea9f535",
+      "sourceText": "Deciduous / Primary",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Distal": {
+      "sourceHash": "4f8a3b5f45d63b62c6f583a0f3bcf765c371028d46f9c20c2db9903dd8ad6731",
+      "sourceText": "Distal",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Mesial": {
+      "sourceHash": "7bb032b510d962c66bfa58bab55a442c237ebbb231adcfba98b1a0be96a844a4",
+      "sourceText": "Mesial",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Extraction Planned": {
+      "sourceHash": "18c4b231c62f459d235718519a78e127fad6568bf6d8fa12f65bf12d6455bf18",
+      "sourceText": "Extraction Planned",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Filled / Restoration": {
+      "sourceHash": "ef2f3e1bc1e22ae508d08e2122059593d64b93ebd6b69b6f93c6efd806e1867a",
+      "sourceText": "Filled / Restoration",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Fracture": {
+      "sourceHash": "091625f82e82e05476baf2ee436a8ac4cd9cdab9eac4b3cefb567a88fac067d0",
+      "sourceText": "Fracture",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Healthy": {
+      "sourceHash": "7f1e323b6272c6209a590fe8684bc64142a226cc9f73783bc027befede0ea0ee",
+      "sourceText": "Healthy",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lingual / Palatal": {
+      "sourceHash": "b8a7e3010f34fbf21789484c285c17c439f87cabd83c791abfe68ad3ed76a62d",
+      "sourceText": "Lingual / Palatal",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Missing": {
+      "sourceHash": "6be36ca49ee85210c5d1ad9c377d90a9859c66d889110a2a5b0dccd390d12e20",
+      "sourceText": "Missing",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Occlusal / Incisal": {
+      "sourceHash": "59aad68b4310a53ad042eed02c0b326860cd9f4530baa13b0ffea04d97bdd75e",
+      "sourceText": "Occlusal / Incisal",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Partial": {
+      "sourceHash": "a4d50fb85403654840e078e3ffe72dffe37df3ae280c6d98f39a41d346c88a14",
+      "sourceText": "Partial",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "VIP": {
+      "sourceHash": "986e2890737d7abe583e75e30c3d93b1a209289aee87e4a8a46af45394e4095f",
+      "sourceText": "VIP",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Watch / Monitor": {
+      "sourceHash": "43018d410ba3d6fa2a2a02243b32f6441ab08fc40a33c651c51f878bd1289f8d",
+      "sourceText": "Watch / Monitor",
+      "translatedAt": "2026-10-14T22:18:52.447Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "ay gap": {
+      "sourceHash": "1ef349df57406a1128630d82b32e821fd96d191dd823ebcc3abc03b59d169b79",
+      "sourceText": "ay gap",
+      "translatedAt": "2026-10-15T21:30:03.128Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Employee Commission Split": {
+      "sourceHash": "e86bd22420c919f4926cc1c14353f7959f21f192d11c4c5085bf2d77458df58e",
+      "sourceText": "Employee Commission Split",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Traceable commission accruals, waterfall allocations, voids, and reversals for the selected payroll period.": {
+      "sourceHash": "7a364f367a2eadccbd4c6127a322c6f704bdc5e1c6435e5e7fcec7f1edb38a5f",
+      "sourceText": "Traceable commission accruals, waterfall allocations, voids, and reversals for the selected payroll period.",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Total Payable Commissions": {
+      "sourceHash": "2a516e298d42028f270f6ddba6540155c3aa0614180209c89e8916bdfa14639a",
+      "sourceText": "Total Payable Commissions",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Entries": {
+      "sourceHash": "7cb76b4af12abb80d576251aa088332aa69ef709dc04c00499ce973fa5f4255f",
+      "sourceText": "Entries",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Gross Accrued": {
+      "sourceHash": "dc63a87ac09d31b5c5a2eedf86928d098aa24304731894a98a33e74d8d9abcd4",
+      "sourceText": "Gross Accrued",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Reversals": {
+      "sourceHash": "a7c77a047f98cad5a1d95d8e03fe58b8efa9ad8dc2b2c72b73dc9a6e9058544b",
+      "sourceText": "Reversals",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Voided (Excluded)": {
+      "sourceHash": "184a3283d5f8dc39bda057ee5be2f5d8d705ba1b1cddc887a47674f8d9c922e3",
+      "sourceText": "Voided (Excluded)",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Payable Commission": {
+      "sourceHash": "0036e78842ce2f6b78b541be599c0566af3505b5bce8469d7c6a5fc16dfc503e",
+      "sourceText": "Payable Commission",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Period Share": {
+      "sourceHash": "a123a57c5d35ba5fe88ebe972c7fe5491330353f9324027dd235260bd5d45910",
+      "sourceText": "Period Share",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Details": {
+      "sourceHash": "45989de49fb7f66dfe17a8fc26f3a02c7abcd74f7e8e6cf9f39fa0e3775780df",
+      "sourceText": "Details",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Hide Breakdown": {
+      "sourceHash": "82a9673f586c46c7755154c25d64e9f2294cc9d099baea178ddad49ad912c538",
+      "sourceText": "Hide Breakdown",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "View Breakdown": {
+      "sourceHash": "a4834a147b1b22cb5996e28f3eb915aac19b79687fcdef90a518be25b088d4bb",
+      "sourceText": "View Breakdown",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Breakdown": {
+      "sourceHash": "3ffe201a20342a4c5f1eaa13c43325221a2d52f9703bedabd926c5912f33f32b",
+      "sourceText": "Breakdown",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Commission Breakdown": {
+      "sourceHash": "a00e29b1f169bab29ce4b471a8c9dcc8cf0ef29391e333cc8c278564834dce2b",
+      "sourceText": "Commission Breakdown",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Reconciled Payable Total": {
+      "sourceHash": "f2a85e444d3bb68ec4ad7dda07a5891a95bb8900721f1f5a4e09fe2aea73c249",
+      "sourceText": "Reconciled Payable Total",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No commission entries recorded for this period.": {
+      "sourceHash": "8787daa50d9e700b4fd154f2944551de544d05314898fbd75c7a52767a3350ec",
+      "sourceText": "No commission entries recorded for this period.",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Source": {
+      "sourceHash": "0e570ca6fabe24f94e52c1833f3ffd25567022beb826fa16891f3322051bc221",
+      "sourceText": "Source",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invoice / Payment Context": {
+      "sourceHash": "6c79c6c29d8083d9c02c3bc74790bd6a639b2792c237935c0c5be93215d12e03",
+      "sourceText": "Invoice / Payment Context",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Gross Item": {
+      "sourceHash": "447b385bc46b61967b17c0f30b157268d59070a2bc69a0b9af78a2e356564c21",
+      "sourceText": "Gross Item",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lab Cost Deduction": {
+      "sourceHash": "0450e5fbf74a32fddf511422fcdb4df3868301d42799615c01f143c6ccd0cf54",
+      "sourceText": "Lab Cost Deduction",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Commissionable Base": {
+      "sourceHash": "d715cf3df95fac0baa44193a8afbe0236f7408079d16c77db1c0d06063f151c1",
+      "sourceText": "Commissionable Base",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Applied Rate": {
+      "sourceHash": "5e71b2cae93db924b6cb9a9a6534abb8040ffaff2484d7b181cde1985d7877e9",
+      "sourceText": "Applied Rate",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Waterfall Allocation": {
+      "sourceHash": "6391d236b6b1755e90c280fe86bd616397a3b8b98993176e22016ebe45149eff",
+      "sourceText": "Waterfall Allocation",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Commission Amount": {
+      "sourceHash": "218d867fa2cda7973954412d4f0b1c183e3829abc5ebea7c67d6aa83f9b95edc",
+      "sourceText": "Commission Amount",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Reversal of": {
+      "sourceHash": "00e2ea83d9060b0d8a08e4ef3eaf81d40694470f435e036e92787d0f87663738",
+      "sourceText": "Reversal of",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Reversal: invoice cancelled after payroll payout": {
+      "sourceHash": "9e85ba5cd24e7519d9aa8bb9f478e6a9703c71c6e3aedec9a66cb801bcdaad3c",
+      "sourceText": "Reversal: invoice cancelled after payroll payout",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Invoice cancelled": {
+      "sourceHash": "ec44a53fa70e91172fe680b611a3fb765c618198e20087a4e8633b55cb900127",
+      "sourceText": "Invoice cancelled",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Successfully synced {count} new commission(s)!": {
+      "sourceHash": "b14d9a54bc2d0154d6dbf48875b38010527134ed8f71fc7700012365e1faa901",
+      "sourceText": "Successfully synced {count} new commission(s)!",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to sync commissions": {
+      "sourceHash": "390279fe26943a95100c6ef7b2eb6be489416b97c621c615119b45f003a4f7f2",
+      "sourceText": "Failed to sync commissions",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "procedure": {
+      "sourceHash": "0487c249731a7d9064b8671a7e745fffe250a700a04c9a1ecc8450cb8185e57e",
+      "sourceText": "procedure",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "treatment_plan_item": {
+      "sourceHash": "9e36bf749f76014caa16604a7bb3c9a364bd8216947c96d32b055b6b4ba818d3",
+      "sourceText": "treatment_plan_item",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "treatment_plan": {
+      "sourceHash": "564febae79df88dcc292c9a90496d5b119ef09843866a0fb9a807a2f6d9699c9",
+      "sourceText": "treatment_plan",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "lab_order": {
+      "sourceHash": "8d1ad2af1e39ec9083ea7451c33a7eb2c35caf28b5990ece8aa3495df96a4132",
+      "sourceText": "lab_order",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "custom": {
+      "sourceHash": "6cdfd271da635d491e37a2b4a1044b306e6e9e039aeadee95bb355efadf8cb33",
+      "sourceText": "custom",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "pending": {
+      "sourceHash": "62a2fed3d6e08c44835fce71f02210b1ddabfb066e39edf1e6c261988f824dd3",
+      "sourceText": "pending",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "paid": {
+      "sourceHash": "268ad70eb5bc4737a2ae28162cbca30118cc94520e49ef1ac5f72c85d3f2caa9",
+      "sourceText": "paid",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "partial": {
+      "sourceHash": "9834a14ab9bcaa0f6a8da71073617eac8f004e596a3fa11d807b84631b825d9d",
+      "sourceText": "partial",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "partially_paid": {
+      "sourceHash": "c3a104eec1003a08ecb02410b66a2cae84c8350ad387137d4d83ef4e4cc1fde4",
+      "sourceText": "partially_paid",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "overdue": {
+      "sourceHash": "7038dedb22f1eafb467ac263ceaf9dc55327f339c1dcae858b0bd9675aa71fd5",
+      "sourceText": "overdue",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "voided": {
+      "sourceHash": "df6a068ab74af34949387b4ebffe6bf4522fa77748496844f7a49d8dd03e9bbb",
+      "sourceText": "voided",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "reversed": {
+      "sourceHash": "bc64f64fb479ef52a788d8692101e7002584bbbe005b17c900e4171860f5ab39",
+      "sourceText": "reversed",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "cancelled": {
+      "sourceHash": "8b47045eb7b8ca42aa967f33ee1d014ba89f8d1ac207426b482d34b5c0d90935",
+      "sourceText": "cancelled",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "draft": {
+      "sourceHash": "7743ce348d9284d677a185f33295b92266cc435a5b5f775029b300066d26693a",
+      "sourceText": "draft",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "approved": {
+      "sourceHash": "2687f86ed6784b8a5fca36e6c468e12aa44dc3c7e8137e3160d1a95079bdcd02",
+      "sourceText": "approved",
+      "translatedAt": "2026-10-15T21:30:03.130Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
     }
   },
   "lastSync": "2026-10-09T17:52:25.114Z"

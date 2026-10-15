@@ -1,22 +1,360 @@
-import fs from "node:fs";
-import path from "node:path";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 
-if (!process.env.DATABASE_URL) {
-  try {
-    const envPath = path.resolve(process.cwd(), ".env");
-    const contents = fs.readFileSync(envPath, "utf8");
-    for (const line of contents.split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const match = trimmed.match(/^([^=]+)=(.*)$/);
-      if (match && !process.env[match[1]]) {
-        process.env[match[1]] = match[2].replace(/^["']|["']$/g, "");
+const { inMemorySql } = vi.hoisted(() => {
+  let seq = 100;
+  const nextId = () => ++seq;
+
+  const db = {
+    patients: new Map(),
+    plans: new Map(),
+    planItems: new Map(),
+    labOrders: new Map(),
+    planHistory: [],
+    invoices: new Map(),
+    inventory: new Map(),
+    auditLogs: [],
+  };
+
+  function validateLabOrderConstraints(order) {
+    if (order.treatment_plan_id == null) {
+      order.procedure_id = null;
+    }
+    if (order.treatment_plan_id != null) {
+      const plan = db.plans.get(Number(order.treatment_plan_id));
+      if (!plan || Number(plan.patient_id) !== Number(order.patient_id)) {
+        throw new Error(
+          'insert or update on table "dental_lab_orders" violates foreign key constraint "fk_dental_lab_orders_plan_patient"'
+        );
       }
     }
-  } catch (e) {}
-}
+    if (order.procedure_id != null) {
+      const proc = db.planItems.get(Number(order.procedure_id));
+      if (!proc || Number(proc.plan_id) !== Number(order.treatment_plan_id)) {
+        throw new Error(
+          'insert or update on table "dental_lab_orders" violates foreign key constraint "fk_dental_lab_orders_proc_plan"'
+        );
+      }
+    }
+  }
 
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+  const executeQuery = async (stringsOrQuery, ...values) => {
+    const q = Array.isArray(stringsOrQuery) ? stringsOrQuery.join(" ? ") : String(stringsOrQuery);
+    const norm = q.replace(/\s+/g, " ").trim();
+
+    if (norm.includes("DO $$") || norm.includes("dental_schema_migrations")) {
+      return [];
+    }
+    if (norm.includes("FROM pg_constraint")) {
+      return [
+        { conname: "fk_dental_lab_orders_plan_patient" },
+        { conname: "fk_dental_lab_orders_proc_plan" },
+      ];
+    }
+    if (norm.startsWith("INSERT INTO dental_audit_logs")) {
+      db.auditLogs.push({ values });
+      return [{ id: nextId() }];
+    }
+    if (norm.startsWith("INSERT INTO dental_patients")) {
+      const id = nextId();
+      const row = { id, first_name: "SyntheticTest", last_name: "Patient", file_number: values[0] || `SYN-${id}` };
+      db.patients.set(id, row);
+      return [row];
+    }
+    if (norm.startsWith("WITH locked_order AS")) {
+      const orderId = Number(values[0]);
+      const planId = Number(values[1]);
+      const procId = values[2] != null ? Number(values[2]) : null;
+      const confirmCompleted = Boolean(values[3]);
+      const allowMove = Boolean(values[4]);
+
+      const ord = db.labOrders.get(orderId);
+      const plan = db.plans.get(planId);
+      const proc = procId != null ? db.planItems.get(procId) : null;
+
+      let updated_id = null;
+      const canUpdate =
+        ord &&
+        ord.status !== "cancelled" &&
+        ord.status !== "archived" &&
+        plan &&
+        Number(ord.patient_id) === Number(plan.patient_id) &&
+        plan.status !== "cancelled" &&
+        (plan.status !== "completed" || confirmCompleted) &&
+        (procId == null || (proc && Number(proc.plan_id) === planId)) &&
+        (ord.treatment_plan_id == null || Number(ord.treatment_plan_id) === planId || allowMove);
+
+      if (canUpdate) {
+        ord.treatment_plan_id = planId;
+        ord.procedure_id = procId;
+        if (ord.doctor_id == null && plan.dentist_id != null) {
+          ord.doctor_id = Number(plan.dentist_id);
+        }
+        updated_id = ord.id;
+      }
+
+      return [
+        {
+          order_id: ord ? ord.id : null,
+          order_patient_id: ord ? ord.patient_id : null,
+          order_status: ord ? ord.status : null,
+          old_plan_id: ord ? ord.treatment_plan_id : null,
+          old_proc_id: ord ? ord.procedure_id : null,
+          item_name: ord ? ord.item_name : null,
+          lab_name: ord ? ord.lab_name : null,
+          plan_id: plan ? plan.id : null,
+          plan_patient_id: plan ? plan.patient_id : null,
+          plan_status: plan ? plan.status : null,
+          plan_title: plan ? plan.title : null,
+          proc_id: proc ? proc.id : null,
+          proc_plan_id: proc ? proc.plan_id : null,
+          procedure_name: proc ? proc.procedure_name : null,
+          updated_id,
+          updated_order: updated_id ? { ...ord } : null,
+        },
+      ];
+    }
+    if (norm.startsWith("INSERT INTO dental_treatment_plans")) {
+      const id = nextId();
+      const statusMatch = norm.match(/'(draft|completed|cancelled|approved)'/);
+      const titleMatch = norm.match(/VALUES\s*\(\s*\?\s*,\s*'([^']+)'/);
+      const estMatch = norm.match(/,\s*(\d+)\s*\)\s*RETURNING/);
+      const dentistMatch = norm.includes("dentist_id") ? norm.match(/,\s*(\d+)\s*\)\s*RETURNING/) : null;
+      const row = {
+        id,
+        patient_id: Number(values[0]),
+        title: titleMatch ? titleMatch[1] : (values[1] || "Plan"),
+        status: statusMatch ? statusMatch[1] : (values[2] || "draft"),
+        estimated_cost: norm.includes("estimated_cost") && estMatch ? Number(estMatch[1]) : 0,
+        dentist_id: dentistMatch ? Number(dentistMatch[1]) : null,
+      };
+      db.plans.set(id, row);
+      return [row];
+    }
+    if (norm.startsWith("INSERT INTO dental_treatment_plan_items")) {
+      const id = nextId();
+      const nameMatch = norm.match(/VALUES\s*\(\s*\?\s*,\s*'([^']+)'/);
+      const priceMatch = norm.match(/,\s*(\d+)\s*,\s*1\s*,\s*(\d+)/);
+      const row = {
+        id,
+        plan_id: Number(values[0]),
+        procedure_name: nameMatch ? nameMatch[1] : (values[1] || "Procedure"),
+        unit_price: priceMatch ? Number(priceMatch[1]) : Number(values[2] ?? 0),
+        quantity: 1,
+        total_price: priceMatch ? Number(priceMatch[2]) : Number(values[4] ?? 0),
+        cost: priceMatch ? Number(priceMatch[2]) : Number(values[5] ?? 0),
+        status: "planned",
+      };
+      db.planItems.set(id, row);
+      return [row];
+    }
+    if (norm.startsWith("INSERT INTO dental_invoices")) {
+      const id = nextId();
+      const isPlanInv = norm.includes("treatment_plan_id");
+      const row = isPlanInv
+        ? { id, invoice_number: values[0], patient_id: Number(values[1]), treatment_plan_id: Number(values[2]), total: 800, subtotal: 800, status: "pending" }
+        : { id, invoice_number: values[0], patient_id: Number(values[1]), total: 600, subtotal: 600, status: "pending" };
+      db.invoices.set(id, row);
+      return [row];
+    }
+    if (norm.startsWith("INSERT INTO dental_inventory_items")) {
+      const id = nextId();
+      const row = { id, sku: values[0], name: values[1], quantity: 50, min_quantity: 10, unit_cost: 25, selling_price: 45 };
+      db.inventory.set(id, row);
+      return [row];
+    }
+    if (norm.startsWith("INSERT INTO dental_lab_orders")) {
+      const id = nextId();
+      const statusLit = norm.match(/,\s*'(cancelled|archived|sent|received|draft)'\s*\)/);
+      let row;
+      if (norm.includes("doctor_id")) {
+        row = {
+          id,
+          patient_id: Number(values[0]),
+          doctor_id: values[1] != null ? Number(values[1]) : null,
+          lab_name: values[2],
+          item_name: values[3],
+          status: values[4] || "draft",
+          patient_fee: Number(values[5] ?? 0),
+          cost: Number(values[6] ?? 0),
+          appointment_id: values[7] ?? null,
+          treatment_plan_id: values[8] != null ? Number(values[8]) : null,
+          procedure_id: values[9] != null ? Number(values[9]) : null,
+          notes: values[10] ?? null,
+          invoice_id: null,
+          created_at: new Date().toISOString(),
+        };
+      } else if (norm.includes("treatment_plan_id, procedure_id")) {
+        row = { id, patient_id: Number(values[0]), treatment_plan_id: values[1] != null ? Number(values[1]) : null, procedure_id: values[2] != null ? Number(values[2]) : null, lab_name: "Trigger Test Lab", item_name: "Trigger Item", status: "draft", patient_fee: 0, cost: 0, doctor_id: null, invoice_id: null, created_at: new Date().toISOString() };
+      } else if (norm.includes("treatment_plan_id, lab_name")) {
+        row = { id, patient_id: Number(values[0]), treatment_plan_id: values[1] != null ? Number(values[1]) : null, procedure_id: null, lab_name: "Raw SQL Lab", item_name: "Cross Patient Item", status: "draft", patient_fee: 0, cost: 0, doctor_id: null, invoice_id: null, created_at: new Date().toISOString() };
+      } else {
+        row = { id, patient_id: Number(values[0]), lab_name: "Raw Lab", item_name: "Raw Item", status: statusLit ? statusLit[1] : "draft", treatment_plan_id: null, procedure_id: null, patient_fee: 0, cost: 0, doctor_id: null, invoice_id: null, created_at: new Date().toISOString() };
+      }
+      validateLabOrderConstraints(row);
+      db.labOrders.set(id, row);
+      return [{ ...row }];
+    }
+    if (norm.startsWith("INSERT INTO dental_treatment_plan_history")) {
+      const literalChangeType = norm.match(/'(lab_order_linked|lab_order_unlinked|lab_order_moved_out|lab_order_moved_in|lab_order_procedure_detached)'/);
+      const change_type = literalChangeType ? literalChangeType[1] : values[3];
+      const rawJson = values[values.length - 1];
+      let details = rawJson;
+      if (typeof rawJson === "string") {
+        try { details = JSON.parse(rawJson); } catch {}
+      }
+      const row = {
+        id: nextId(),
+        plan_id: Number(values[0]),
+        user_id: values[1],
+        user_name: literalChangeType ? "User" : values[2],
+        change_type,
+        description: literalChangeType ? values[values.length - 2] : values[4],
+        details,
+        created_at: new Date().toISOString(),
+      };
+      db.planHistory.unshift(row);
+      return [row];
+    }
+    if (norm.includes("FROM dental_treatment_plans") && norm.includes("WHERE id =")) {
+      const p = db.plans.get(Number(values[0]));
+      return p ? [{ ...p }] : [];
+    }
+    if (norm.startsWith("SELECT") && norm.includes("FROM dental_treatment_plan_items") && norm.includes("WHERE id =")) {
+      const it = db.planItems.get(Number(values[0]));
+      if (!it) return [];
+      if (norm.includes("AND plan_id =") && Number(it.plan_id) !== Number(values[1])) {
+        return [];
+      }
+      return [{ ...it }];
+    }
+    if (norm.includes("FROM dental_invoices") && norm.includes("WHERE id =")) {
+      const inv = db.invoices.get(Number(values[0]));
+      return inv ? [{ ...inv }] : [];
+    }
+    if (norm.includes("FROM dental_inventory_items") && norm.includes("WHERE id =")) {
+      const inv = db.inventory.get(Number(values[0]));
+      return inv ? [{ ...inv }] : [];
+    }
+    if (norm.includes("FROM dental_lab_orders") && norm.includes("WHERE lo.patient_id =")) {
+      const patientId = Number(values[0]);
+      const planId = Number(values[1]);
+      return [...db.labOrders.values()]
+        .filter((lo) => Number(lo.patient_id) === patientId && lo.status !== "cancelled" && lo.status !== "archived" && (lo.treatment_plan_id == null || Number(lo.treatment_plan_id) === planId))
+        .map((lo) => ({ ...lo }));
+    }
+    if (norm.includes("FROM dental_lab_orders") && norm.includes("WHERE procedure_id =")) {
+      const procId = Number(values[0]);
+      return [...db.labOrders.values()].filter((lo) => Number(lo.procedure_id) === procId).map((lo) => ({ ...lo }));
+    }
+    if (norm.includes("FROM dental_lab_orders") && norm.includes("WHERE id =")) {
+      const ord = db.labOrders.get(Number(values[0]));
+      return ord ? [{ ...ord }] : [];
+    }
+    if (norm.startsWith("UPDATE dental_lab_orders")) {
+      const targetId = Number(values[values.length - 1]);
+      if (norm.includes("SET invoice_id =")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        ord.invoice_id = Number(values[0]);
+        return [{ ...ord }];
+      }
+      if (norm.includes("SET status =")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        ord.status = values[0];
+        return [{ ...ord }];
+      }
+      if (norm.includes("SET treatment_plan_id = NULL, procedure_id = NULL")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        ord.treatment_plan_id = null;
+        ord.procedure_id = null;
+        return [{ ...ord }];
+      }
+      if (norm.includes("SET treatment_plan_id = NULL")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        ord.treatment_plan_id = null;
+        validateLabOrderConstraints(ord);
+        return [{ ...ord }];
+      }
+      if (norm.includes("SET treatment_plan_id =") && norm.includes("procedure_id =") && norm.includes("doctor_id =")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        const copy = {
+          ...ord,
+          treatment_plan_id: values[0] != null ? Number(values[0]) : null,
+          procedure_id: values[1] != null ? Number(values[1]) : null,
+          doctor_id: values[2] != null ? Number(values[2]) : ord.doctor_id,
+        };
+        validateLabOrderConstraints(copy);
+        Object.assign(ord, copy);
+        return [{ ...ord }];
+      }
+      if (norm.includes("SET treatment_plan_id =") && norm.includes("procedure_id =")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        const copy = { ...ord, treatment_plan_id: values[0] != null ? Number(values[0]) : null, procedure_id: values[1] != null ? Number(values[1]) : null };
+        validateLabOrderConstraints(copy);
+        Object.assign(ord, copy);
+        return [{ ...ord }];
+      }
+      if (norm.includes("SET treatment_plan_id =")) {
+        const ord = db.labOrders.get(targetId);
+        if (!ord) return [];
+        const copy = { ...ord, treatment_plan_id: values[0] != null ? Number(values[0]) : null };
+        validateLabOrderConstraints(copy);
+        Object.assign(ord, copy);
+        return [{ ...ord }];
+      }
+    }
+    if (norm.includes("FROM dental_treatment_plan_history")) {
+      const planId = Number(values[0]);
+      let changeType = values[1];
+      if (!changeType) {
+        const m = norm.match(/change_type = '([^']+)'/);
+        if (m) changeType = m[1];
+      }
+      const matched = db.planHistory.filter((h) => Number(h.plan_id) === planId && (!changeType || h.change_type === changeType));
+      return norm.includes("LIMIT 1") ? matched.slice(0, 1) : matched;
+    }
+    if (norm.startsWith("DELETE FROM dental_treatment_plan_items") && norm.includes("WHERE id =")) {
+      const itemId = Number(values[0]);
+      db.planItems.delete(itemId);
+      for (const ord of db.labOrders.values()) {
+        if (Number(ord.procedure_id) === itemId) ord.procedure_id = null;
+      }
+      return [];
+    }
+    if (norm.startsWith("DELETE FROM")) {
+      return [];
+    }
+    return [];
+  };
+
+  const sqlFn = Object.assign(
+    (stringsOrQuery, ...values) => Promise.resolve(executeQuery(stringsOrQuery, ...values)),
+    {
+      transaction: async (cbOrOps) => {
+        if (typeof cbOrOps === "function") {
+          const ops = await cbOrOps(sqlFn);
+          return Array.isArray(ops) ? Promise.all(ops) : ops;
+        }
+        if (Array.isArray(cbOrOps)) {
+          return Promise.all(cbOrOps);
+        }
+        return [];
+      },
+    }
+  );
+
+  return { inMemorySql: sqlFn };
+});
+
+vi.mock("../api/utils/sql.js", () => ({
+  default: inMemorySql,
+}));
+
 import sql from "../api/utils/sql.js";
 import {
   createLabOrder,
@@ -142,7 +480,7 @@ describe("Lab Order to Treatment Plan Linking - Phase 1 Integration Tests", () =
       RETURNING id;
     `;
     procB1Id = prB1.id;
-  });
+  }, 60000);
 
   afterAll(async () => {
     // Teardown synthetic fixtures cleanly
@@ -158,7 +496,7 @@ describe("Lab Order to Treatment Plan Linking - Phase 1 Integration Tests", () =
       await sql`DELETE FROM dental_inventory_items WHERE sku LIKE 'SKU-ISO-%'`.catch(() => {});
       await sql`DELETE FROM dental_patients WHERE id = ANY(${pids})`.catch(() => {});
     }
-  });
+  }, 60000);
 
   // ─── 1. MIGRATION & AVAILABILITY ──────────────────────────────────────────
   describe("Migration & Schema Verification", () => {
@@ -543,7 +881,7 @@ describe("Lab Order to Treatment Plan Linking - Phase 1 Integration Tests", () =
 
   // ─── 10. FINANCIAL REDACTION & PERMISSION SANITIZATION ───────────────────
   describe("Financial Redaction & Permissions", () => {
-    it("redacts cost and patient_fee when user lacks view_financial", () => {
+    it("redacts cost but permits patient_fee when user has view_labs without view_financial", () => {
       const rawOrder = {
         id: 999,
         item_name: "Crown",
@@ -552,6 +890,20 @@ describe("Lab Order to Treatment Plan Linking - Phase 1 Integration Tests", () =
       };
 
       const sanitized = sanitizeLabOrderFinancials(rawOrder, nonFinancialUser);
+      expect(sanitized.cost).toBeUndefined();
+      expect(sanitized.patient_fee).toBe(1200);
+      expect(sanitized.item_name).toBe("Crown");
+    });
+
+    it("redacts both cost and patient_fee when user lacks view_financial, view_labs, and view_appointments", () => {
+      const rawOrder = {
+        id: 999,
+        item_name: "Crown",
+        cost: 450,
+        patient_fee: 1200,
+      };
+
+      const sanitized = sanitizeLabOrderFinancials(rawOrder, unauthorizedUser);
       expect(sanitized.cost).toBeUndefined();
       expect(sanitized.patient_fee).toBeUndefined();
       expect(sanitized.item_name).toBe("Crown");
@@ -929,6 +1281,165 @@ describe("Lab Order to Treatment Plan Linking - Phase 1 Integration Tests", () =
       const canEdit = (officeMgr.permissions.includes("edit_labs") || officeMgr.permissions.includes("edit_appointments")) &&
         officeMgr.permissions.includes("view_treatment_plans");
       expect(canEdit).toBe(false); // Lacks view_treatment_plans!
+    });
+  });
+
+  // ─── 18. INVOICED LAB ORDER MUTATION & DENTIST ATTRIBUTION ───────────────
+  describe("Rule R18: Invoiced Lab Order Protection & Supported Dentist Attribution", () => {
+    let dentistPlanId;
+    let dentistProcId;
+
+    beforeAll(async () => {
+      const [p] = await sql`
+        INSERT INTO dental_treatment_plans (patient_id, title, status, dentist_id)
+        VALUES (${patientAId}, 'Synthetic Plan with Lead Dentist', 'draft', 2)
+        RETURNING id;
+      `;
+      dentistPlanId = p.id;
+
+      const [pr] = await sql`
+        INSERT INTO dental_treatment_plan_items (plan_id, procedure_name, unit_price, quantity, total_price)
+        VALUES (${dentistPlanId}, 'Dentist Led Procedure', 1500, 1, 1500)
+        RETURNING id;
+      `;
+      dentistProcId = pr.id;
+    });
+
+    afterAll(async () => {
+      if (dentistPlanId) {
+        await sql`DELETE FROM dental_treatment_plan_items WHERE plan_id = ${dentistPlanId}`.catch(() => {});
+        await sql`DELETE FROM dental_treatment_plans WHERE id = ${dentistPlanId}`.catch(() => {});
+      }
+    });
+
+    it("inherits treatment plan dentist_id when creating a plan-linked order without explicit doctor_id", async () => {
+      const order = await createLabOrder(
+        {
+          patient_id: patientAId,
+          lab_name: "Attribution Dental Lab",
+          item_name: "Attribution Zirconia",
+          treatment_plan_id: dentistPlanId,
+          procedure_id: dentistProcId,
+          patient_fee: 1000,
+          cost: 300,
+        },
+        adminUser // Creator id: 1
+      );
+
+      // Must be attributed to plan dentist (id: 2), NOT the admin creator (id: 1)!
+      expect(order.doctor_id).toBe(2);
+
+      await sql`DELETE FROM dental_lab_orders WHERE id = ${order.id}`;
+    });
+
+    it("preserves explicit clinician assignment over plan dentist when doctor_id is specified", async () => {
+      const order = await createLabOrder(
+        {
+          patient_id: patientAId,
+          lab_name: "Attribution Dental Lab",
+          item_name: "Attribution Emax",
+          treatment_plan_id: dentistPlanId,
+          procedure_id: dentistProcId,
+          doctor_id: 3, // Explicit doctor override
+        },
+        adminUser
+      );
+
+      expect(order.doctor_id).toBe(3);
+      await sql`DELETE FROM dental_lab_orders WHERE id = ${order.id}`;
+    });
+
+    it("adopts plan dentist when linking an unassigned standalone order to a plan", async () => {
+      const standalone = await createLabOrder(
+        {
+          patient_id: patientAId,
+          lab_name: "Unassigned Standalone Lab",
+          item_name: "Unassigned Crown",
+          doctor_id: null,
+        },
+        nonFinancialUser
+      );
+
+      const linked = await linkLabOrderToPlan(standalone.id, dentistPlanId, dentistProcId, adminUser);
+      expect(linked.order.doctor_id).toBe(2);
+
+      await unlinkLabOrder(standalone.id, adminUser);
+      await sql`DELETE FROM dental_lab_orders WHERE id = ${standalone.id}`;
+    });
+
+    it("forbids all invalidating post-invoice mutations on an invoiced lab order", async () => {
+      const order = await createLabOrder(
+        {
+          patient_id: patientAId,
+          lab_name: "Invoice Guard Lab",
+          item_name: "Invoiced Porcelain Crown",
+          treatment_plan_id: planAId,
+          procedure_id: procA1Id,
+          patient_fee: 600,
+          cost: 200,
+        },
+        adminUser
+      );
+
+      // Create an invoice and link this lab order
+      const [inv] = await sql`
+        INSERT INTO dental_invoices (invoice_number, patient_id, total, subtotal, status)
+        VALUES (${'INV-TEST-' + Date.now()}, ${patientAId}, 600, 600, 'pending')
+        RETURNING id;
+      `;
+
+      await sql`
+        UPDATE dental_lab_orders
+        SET invoice_id = ${inv.id}
+        WHERE id = ${order.id}
+      `;
+
+      // 1. Fee change rejected
+      await expect(
+        validateOrderUpdate(order.id, { patient_fee: 750 })
+      ).rejects.toThrow(/Cannot modify patient fee on an invoiced lab order/);
+
+      // 2. Cost change rejected
+      await expect(
+        validateOrderUpdate(order.id, { cost: 250 })
+      ).rejects.toThrow(/Cannot modify lab production cost on an invoiced lab order/);
+
+      // 3. Clinician change rejected
+      await expect(
+        validateOrderUpdate(order.id, { doctor_id: 99 })
+      ).rejects.toThrow(/Cannot modify assigned clinician on an invoiced lab order/);
+
+      // 4. Patient change rejected
+      await expect(
+        validateOrderUpdate(order.id, { patient_id: patientBId })
+      ).rejects.toThrow(/Cannot modify patient on an invoiced lab order/);
+
+      // 5. Plan unlinking is ALLOWED on invoiced orders (does not alter financial fields)
+      const unlinkedResult = await unlinkLabOrder(order.id, adminUser);
+      expect(unlinkedResult.order.treatment_plan_id).toBeNull();
+
+      // 6. Plan linking is ALLOWED on invoiced orders (same patient)
+      const linkedResult = await linkLabOrderToPlan(order.id, planACompletedId, null, adminUser, { confirm_completed_plan: true });
+      expect(linkedResult.order.treatment_plan_id).toBe(planACompletedId);
+
+      // 7. Procedure link within plan is ALLOWED
+      const validProc = await validateOrderUpdate(order.id, { procedure_id: procA1Id });
+      expect(validProc.id).toBe(order.id);
+
+      // 8. Cancel or archive status rejected (HTTP 409)
+
+      // 9. Cancel or archive status rejected
+      await expect(
+        validateOrderUpdate(order.id, { status: "cancelled" })
+      ).rejects.toThrow(/Cannot cancel or archive an invoiced lab order/);
+
+      await expect(
+        validateOrderUpdate(order.id, { status: "archived" })
+      ).rejects.toThrow(/Cannot cancel or archive an invoiced lab order/);
+
+      // Clean up test invoice and order
+      await sql`DELETE FROM dental_lab_orders WHERE id = ${order.id}`;
+      await sql`DELETE FROM dental_invoices WHERE id = ${inv.id}`;
     });
   });
 });

@@ -23,7 +23,7 @@ export async function GET(request, { params }) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const denied = requirePermission(user, ["xray_viewer", "view_patients"]);
+  const denied = requirePermission(user, "xray_viewer", request);
   if (denied) return denied;
 
   const { id } = await params;

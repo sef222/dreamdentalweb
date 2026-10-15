@@ -12,6 +12,9 @@ import {
   sanitizeLabOrderFinancials,
   LabOrderValidationError,
 } from "../../utils/lab-orders-data.js";
+import { apiError, ERROR_CODES } from "../../utils/api-localization.js";
+
+import { sanitizeLabOrder } from "../../utils/money-visibility.js";
 
 export async function GET(request, { params }) {
   const user = await getAuthUser(request);
@@ -46,14 +49,7 @@ export async function GET(request, { params }) {
     return Response.json({ error: "Lab order not found" }, { status: 404 });
   }
 
-  const canViewFinancial = user.role_name === "Administrator" || user.permissions.includes("view_financial");
-  const orderData = { ...orders[0] };
-  if (!canViewFinancial) {
-    delete orderData.cost;
-    delete orderData.patient_fee;
-  }
-
-  return Response.json({ order: orderData });
+  return Response.json({ order: sanitizeLabOrder(orders[0], user) });
 }
 
 export async function handleUpdate(request, { params }) {
@@ -169,10 +165,14 @@ export async function handleUpdate(request, { params }) {
     return Response.json({ order: sanitizeLabOrderFinancials(updated[0], user) });
   } catch (e) {
     if (e instanceof LabOrderValidationError) {
-      return Response.json({ error: e.message, ...(e.details || {}) }, { status: e.statusCode });
+      return apiError(request, e.message, e.statusCode, {
+        code: e.code || ERROR_CODES.INVALID_INPUT,
+        params: e.params || {},
+        ...(e.details || {}),
+      });
     }
     console.error("Update lab order error:", e);
-    return Response.json({ error: e.message || "Failed to update lab order" }, { status: 500 });
+    return apiError(request, e.message || "Failed to update lab order", 500);
   }
 }
 
@@ -181,18 +181,34 @@ export const PATCH = handleUpdate;
 
 export async function DELETE(request, { params }) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, ["edit_labs", "edit_appointments"]);
+  const denied = requirePermission(user, ["edit_labs", "edit_appointments"], request);
   if (denied) return denied;
 
   const rawParams = await params;
   const id = parseInt(rawParams.id, 10);
   if (isNaN(id) || id <= 0) {
-    return Response.json({ error: "Invalid lab order ID" }, { status: 400 });
+    return apiError(request, "Invalid lab order ID", 400, { code: ERROR_CODES.INVALID_INPUT });
   }
 
   const old = await sql`SELECT * FROM dental_lab_orders WHERE id = ${id}`;
   if (!old.length) {
-    return Response.json({ error: "Lab order not found" }, { status: 404 });
+    return apiError(request, "Lab order not found", 404, { code: ERROR_CODES.NOT_FOUND });
+  }
+
+  // Guard: cannot delete an invoiced lab order
+  if (old[0].invoice_id) {
+    const inv = await sql`SELECT id, status FROM dental_invoices WHERE id = ${old[0].invoice_id} LIMIT 1`;
+    if (inv.length && inv[0].status !== "cancelled") {
+      return apiError(
+        request,
+        "Cannot delete an invoiced lab order (Invoice #{invoice_id}). Please void or credit the invoice first.",
+        409,
+        {
+          code: ERROR_CODES.INVOICED_ORDER_MUTATION_PROHIBITED,
+          params: { invoice_id: old[0].invoice_id },
+        }
+      );
+    }
   }
 
   await sql`DELETE FROM dental_lab_orders WHERE id = ${id}`;

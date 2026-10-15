@@ -182,7 +182,8 @@ CREATE TABLE IF NOT EXISTS dental_appointments (
 );
 
 ALTER TABLE dental_appointments
-  ADD COLUMN IF NOT EXISTS is_invoiced BOOLEAN NOT NULL DEFAULT false;
+  ADD COLUMN IF NOT EXISTS is_invoiced BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS inventory_deducted BOOLEAN NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS dental_patient_timeline (
   id SERIAL PRIMARY KEY,
@@ -414,6 +415,21 @@ CREATE TABLE IF NOT EXISTS dental_inventory_transactions (
   quantity_before NUMERIC(12,2) NOT NULL,
   quantity_after NUMERIC(12,2) NOT NULL,
   notes TEXT,
+  performed_by INTEGER REFERENCES dental_users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE dental_inventory_items
+  ADD COLUMN IF NOT EXISTS current_stock NUMERIC(12,2);
+
+CREATE TABLE IF NOT EXISTS dental_inventory_movements (
+  id SERIAL PRIMARY KEY,
+  appointment_id INTEGER NOT NULL REFERENCES dental_appointments(id) ON DELETE CASCADE,
+  item_id INTEGER NOT NULL REFERENCES dental_inventory_items(id) ON DELETE CASCADE,
+  movement_type TEXT NOT NULL,
+  quantity NUMERIC(12,2) NOT NULL,
+  reason TEXT,
+  reconciliation_key TEXT UNIQUE,
   performed_by INTEGER REFERENCES dental_users(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -792,9 +808,31 @@ CREATE TABLE IF NOT EXISTS dental_doctor_commissions (
   commission_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
   commission_rate NUMERIC(5,2) NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'pending',
+  voided_at TIMESTAMPTZ,
+  void_reason TEXT,
+  reversal_of_id INTEGER REFERENCES dental_doctor_commissions(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE dental_doctor_commissions
+  ADD COLUMN IF NOT EXISTS voided_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS void_reason TEXT,
+  ADD COLUMN IF NOT EXISTS reversal_of_id INTEGER REFERENCES dental_doctor_commissions(id) ON DELETE SET NULL;
+
+CREATE INDEX IF NOT EXISTS idx_dental_doctor_commissions_doctor_created
+  ON dental_doctor_commissions (doctor_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_dental_doctor_commissions_item_status
+  ON dental_doctor_commissions (invoice_item_id, status);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_dental_doctor_commissions_reversal_of
+  ON dental_doctor_commissions (reversal_of_id)
+  WHERE reversal_of_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_dental_doctor_commissions_pending_item
+  ON dental_doctor_commissions (invoice_item_id)
+  WHERE status = 'pending';
 
 CREATE TABLE IF NOT EXISTS dental_lab_orders (
   id SERIAL PRIMARY KEY,

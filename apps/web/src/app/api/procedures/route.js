@@ -11,9 +11,6 @@ export async function GET(request) {
   const search = url.searchParams.get("search");
   const active_only = url.searchParams.get("active_only");
 
-  // Fetch categories first
-  const categories = await sql`SELECT * FROM dental_procedure_categories ORDER BY id ASC`;
-
   // Dynamic parameterized query
   let query = `
     SELECT t.*, c.name as category_name
@@ -38,7 +35,12 @@ export async function GET(request) {
   }
 
   query += ` ORDER BY t.name ASC`;
-  const templates = await sql(query, values);
+
+  // Fetch categories and templates in parallel to eliminate sequential roundtrips
+  const [categories, templates] = await Promise.all([
+    sql`SELECT * FROM dental_procedure_categories ORDER BY id ASC`,
+    sql(query, values),
+  ]);
 
   // Fetch materials for these templates
   if (templates.length > 0) {

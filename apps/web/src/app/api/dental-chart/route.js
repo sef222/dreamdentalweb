@@ -373,21 +373,23 @@ export async function PUT(request) {
     const oldRows = await sql`SELECT * FROM dental_tooth_states WHERE id = ${state_id}`;
     if (oldRows.length > 0) {
       const oldState = oldRows[0];
-      const updated = await sql`
-        UPDATE dental_tooth_states
-        SET state_type = ${stateType},
-            surfaces = ${surfaces},
-            notes = ${notes},
-            updated_by = ${user.id},
-            updated_at = NOW()
-        WHERE id = ${state_id}
-        RETURNING *
-      `;
-
-      await sql`
-        INSERT INTO dental_tooth_state_history (state_id, tooth_id, chart_id, patient_id, tooth_number, action, previous_state, new_state, changed_by, change_reason)
-        VALUES (${state_id}, ${oldState.tooth_id}, ${oldState.chart_id}, ${oldState.patient_id}, ${oldState.tooth_number}, 'UPDATE', ${JSON.stringify(oldState)}, ${JSON.stringify(updated[0])}, ${user.id}, 'Updated via API')
-      `;
+      const txResults = await sql.transaction((tx) => [
+        tx`
+          UPDATE dental_tooth_states
+          SET state_type = ${stateType},
+              surfaces = ${surfaces},
+              notes = ${notes},
+              updated_by = ${user.id},
+              updated_at = NOW()
+          WHERE id = ${state_id}
+          RETURNING *
+        `,
+        tx`
+          INSERT INTO dental_tooth_state_history (state_id, tooth_id, chart_id, patient_id, tooth_number, action, previous_state, new_state, changed_by, change_reason)
+          VALUES (${state_id}, ${oldState.tooth_id}, ${oldState.chart_id}, ${oldState.patient_id}, ${oldState.tooth_number}, 'UPDATE', ${JSON.stringify(oldState)}, ${JSON.stringify({ ...oldState, state_type: stateType, surfaces, notes })}, ${user.id}, 'Updated via API')
+        `,
+      ]);
+      const updated = txResults[0] || [];
 
       await logAudit(
         user.id,
@@ -427,16 +429,17 @@ export async function DELETE(request) {
     const oldRows = await sql`SELECT * FROM dental_tooth_states WHERE id = ${state_id}`;
     if (oldRows.length > 0) {
       const oldState = oldRows[0];
-      await sql`
-        UPDATE dental_tooth_states
-        SET is_active = false, updated_by = ${user.id}, updated_at = NOW()
-        WHERE id = ${state_id}
-      `;
-
-      await sql`
-        INSERT INTO dental_tooth_state_history (state_id, tooth_id, chart_id, patient_id, tooth_number, action, previous_state, new_state, changed_by, change_reason)
-        VALUES (${state_id}, ${oldState.tooth_id}, ${oldState.chart_id}, ${oldState.patient_id}, ${oldState.tooth_number}, 'DELETE', ${JSON.stringify(oldState)}, NULL, ${user.id}, 'Deleted via API')
-      `;
+      await sql.transaction((tx) => [
+        tx`
+          UPDATE dental_tooth_states
+          SET is_active = false, updated_by = ${user.id}, updated_at = NOW()
+          WHERE id = ${state_id}
+        `,
+        tx`
+          INSERT INTO dental_tooth_state_history (state_id, tooth_id, chart_id, patient_id, tooth_number, action, previous_state, new_state, changed_by, change_reason)
+          VALUES (${state_id}, ${oldState.tooth_id}, ${oldState.chart_id}, ${oldState.patient_id}, ${oldState.tooth_number}, 'DELETE', ${JSON.stringify(oldState)}, NULL, ${user.id}, 'Deleted via API')
+        `,
+      ]);
 
       await logAudit(
         user.id,

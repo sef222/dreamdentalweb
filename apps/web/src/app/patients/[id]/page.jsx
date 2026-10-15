@@ -312,19 +312,29 @@ export default function PatientPage({ params }) {
               <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-secondary)", marginBottom: 2 }}>{t("Financial Summary")}</div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                 <span style={{ color: "var(--text-secondary)" }}>{t("Total Billed")}</span>
-                <span style={{ fontWeight: 600, color: "var(--text-main)" }}>{parseFloat(patient.total_billed || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span style={{ fontWeight: 600, color: "var(--text-main)" }}>
+                  {patient.total_billed != null
+                    ? parseFloat(patient.total_billed).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    : "-"}
+                </span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                 <span style={{ color: "var(--text-secondary)" }}>{t("Total Paid")}</span>
-                <span style={{ fontWeight: 600, color: "var(--success)" }}>{parseFloat(patient.total_paid || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span style={{ fontWeight: 600, color: "var(--success)" }}>
+                  {patient.total_paid != null
+                    ? parseFloat(patient.total_paid).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    : "-"}
+                </span>
               </div>
               <div style={{ height: 1, backgroundColor: "var(--border-color)", margin: "2px 0" }} />
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}>
                 <span style={{ fontWeight: 600, color: "var(--text-main)" }}>{t("Outstanding")}</span>
-                <span style={{ fontWeight: 700, color: parseFloat(patient.total_outstanding || 0) > 0 ? "var(--danger)" : "var(--success)" }}>
-                  {parseFloat(patient.total_outstanding || 0) > 0
-                    ? parseFloat(patient.total_outstanding).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-                    : <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("Settled")}</span>}
+                <span style={{ fontWeight: 700, color: patient.total_outstanding != null ? (parseFloat(patient.total_outstanding) > 0 ? "var(--danger)" : "var(--success)") : "var(--text-secondary)" }}>
+                  {patient.total_outstanding != null ? (
+                    parseFloat(patient.total_outstanding) > 0
+                      ? parseFloat(patient.total_outstanding).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                      : <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("Settled")}</span>
+                  ) : "-"}
                 </span>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import sql from "../utils/sql.js";
 import { getAuthUser, requirePermission } from "../utils/auth-helper.js";
 import { getClinicTimezone, getTodayDate, getDayRange } from "../utils/time-service.js";
+import { sanitizeInventoryItem } from "../utils/money-visibility.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -33,8 +34,7 @@ export async function GET(request) {
     const canViewFinancial =
       user?.role_name === "Administrator" ||
       userPerms.includes("view_financial") ||
-      userPerms.includes("edit_financial") ||
-      userPerms.includes("financial_management");
+      userPerms.includes("edit_financial");
 
     const [
       patients,
@@ -60,13 +60,13 @@ export async function GET(request) {
         ? sql`SELECT COALESCE(SUM(amount), 0) as total FROM dental_payments WHERE created_at >= NOW() - INTERVAL '30 days'`
         : Promise.resolve([{ total: 0 }]),
       canViewFinancial
-        ? sql`SELECT DATE_TRUNC('month', created_at) as month, SUM(amount) as revenue FROM dental_payments WHERE created_at >= NOW() - INTERVAL '6 months' GROUP BY 1 ORDER BY 1`
+        ? sql`SELECT DATE_TRUNC('month', created_at AT TIME ZONE ${timezone}) as month, SUM(amount) as revenue FROM dental_payments WHERE created_at >= NOW() - INTERVAL '6 months' GROUP BY 1 ORDER BY 1`
         : Promise.resolve([]),
       canViewFinancial
         ? sql`SELECT COALESCE(SUM(amount), 0) as total FROM dental_payments WHERE created_at >= ${todayRange.start} AND created_at <= ${todayRange.end}`
         : Promise.resolve([{ total: 0 }]),
       canViewFinancial
-        ? sql`SELECT TO_CHAR(DATE(created_at), 'Dy') as name, SUM(amount) as revenue FROM dental_payments WHERE created_at >= NOW() - INTERVAL '7 days' GROUP BY DATE(created_at) ORDER BY DATE(created_at) ASC`
+        ? sql`SELECT TO_CHAR(DATE(created_at AT TIME ZONE ${timezone}), 'Dy') as name, SUM(amount) as revenue FROM dental_payments WHERE created_at >= NOW() - INTERVAL '7 days' GROUP BY DATE(created_at AT TIME ZONE ${timezone}) ORDER BY DATE(created_at AT TIME ZONE ${timezone}) ASC`
         : Promise.resolve([]),
       sql`SELECT COALESCE(treatment_type, 'General') as name, COUNT(*) as value FROM dental_appointments WHERE scheduled_at >= NOW() - INTERVAL '60 days' OR created_at >= NOW() - INTERVAL '60 days' GROUP BY treatment_type ORDER BY value DESC LIMIT 5`,
       canViewFinancial
@@ -106,14 +106,14 @@ export async function GET(request) {
 
   if (type === "revenue") {
     const revenue = await sql(
-      `SELECT DATE_TRUNC('day', py.created_at) as date, SUM(py.amount) as amount, COUNT(*) as payment_count, py.method
-       FROM dental_payments py WHERE DATE(py.created_at) BETWEEN $1 AND $2
+      `SELECT DATE_TRUNC('day', py.created_at AT TIME ZONE $3) as date, SUM(py.amount) as amount, COUNT(*) as payment_count, py.method
+       FROM dental_payments py WHERE DATE(py.created_at AT TIME ZONE $3) BETWEEN $1::date AND $2::date
        GROUP BY 1, py.method ORDER BY 1`,
-      [start, end],
+      [start, end, timezone],
     );
     const byMethod = await sql(
-      `SELECT method, SUM(amount) as total FROM dental_payments WHERE DATE(created_at) BETWEEN $1 AND $2 GROUP BY method`,
-      [start, end],
+      `SELECT method, SUM(amount) as total FROM dental_payments WHERE DATE(created_at AT TIME ZONE $3) BETWEEN $1::date AND $2::date GROUP BY method`,
+      [start, end, timezone],
     );
     const outstanding =
       await sql`SELECT COALESCE(SUM(GREATEST(0, total - COALESCE(paid_amount, 0))), 0) as outstanding FROM dental_invoices WHERE status NOT IN ('paid', 'cancelled')`;
@@ -123,8 +123,8 @@ export async function GET(request) {
          COALESCE(SUM(cost), 0)::float as total_costs,
          COALESCE(SUM(patient_fee - cost), 0)::float as total_margin,
          COUNT(*)::int as order_count
-       FROM dental_lab_orders WHERE DATE(created_at) BETWEEN $1 AND $2`,
-      [start, end],
+       FROM dental_lab_orders WHERE DATE(created_at AT TIME ZONE $3) BETWEEN $1::date AND $2::date`,
+      [start, end, timezone],
     ).catch(() => [{ total_patient_fees: 0, total_costs: 0, total_margin: 0, order_count: 0 }]);
     return Response.json({
       revenue,
@@ -136,18 +136,18 @@ export async function GET(request) {
 
   if (type === "appointments") {
     const byStatus = await sql(
-      `SELECT status, COUNT(*)::int as count FROM dental_appointments WHERE DATE(scheduled_at) BETWEEN $1 AND $2 GROUP BY status`,
-      [start, end],
+      `SELECT status, COUNT(*)::int as count FROM dental_appointments WHERE DATE(scheduled_at AT TIME ZONE $3) BETWEEN $1::date AND $2::date GROUP BY status`,
+      [start, end, timezone],
     );
     const byDentist = await sql(
       `SELECT u.first_name || ' ' || u.last_name as dentist, COUNT(*)::int as total, COUNT(*) FILTER (WHERE a.status = 'completed')::int as completed
        FROM dental_appointments a JOIN dental_users u ON a.dentist_id = u.id
-       WHERE DATE(a.scheduled_at) BETWEEN $1 AND $2 GROUP BY u.id, u.first_name, u.last_name`,
-      [start, end],
+       WHERE DATE(a.scheduled_at AT TIME ZONE $3) BETWEEN $1::date AND $2::date GROUP BY u.id, u.first_name, u.last_name`,
+      [start, end, timezone],
     );
     const byDay = await sql(
-      `SELECT TO_CHAR(scheduled_at, 'YYYY-MM-DD') as date, COUNT(*)::int as count FROM dental_appointments WHERE DATE(scheduled_at) BETWEEN $1 AND $2 GROUP BY 1 ORDER BY 1`,
-      [start, end],
+      `SELECT TO_CHAR(scheduled_at AT TIME ZONE $3, 'YYYY-MM-DD') as date, COUNT(*)::int as count FROM dental_appointments WHERE DATE(scheduled_at AT TIME ZONE $3) BETWEEN $1::date AND $2::date GROUP BY 1 ORDER BY 1`,
+      [start, end, timezone],
     );
     return Response.json({
       by_status: byStatus,
@@ -163,7 +163,7 @@ export async function GET(request) {
       FROM dental_inventory_items i LEFT JOIN dental_inventory_categories c ON i.category_id = c.id
       WHERE i.is_active = true ORDER BY i.quantity ASC
     `;
-    return Response.json({ items });
+    return Response.json({ items: items.map((it) => sanitizeInventoryItem(it, user)) });
   }
 
   return Response.json({ error: "Unknown report type" }, { status: 400 });

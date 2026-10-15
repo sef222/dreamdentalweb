@@ -1,9 +1,9 @@
 import sql from "../../utils/sql.js";
-import { getAuthUser, requirePermission } from "../../utils/auth-helper.js";
+import { getAuthUser, requirePermission, logAudit } from "../../utils/auth-helper.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, "dental_charting");
+  const denied = requirePermission(user, "dental_charting", request);
   if (denied) return denied;
 
   const definitions = await sql`
@@ -17,9 +17,8 @@ export async function GET(request) {
 
 export async function POST(request) {
   const user = await getAuthUser(request);
-  if (!user || user.role_name !== "Administrator") {
-    return Response.json({ error: "Only administrators can configure tooth states" }, { status: 403 });
-  }
+  const denied = requirePermission(user, ["settings_access", "user_management"], request);
+  if (denied) return denied;
 
   const body = await request.json();
   const { key, label, category, color, supports_surfaces, visual_marker, sort_order, is_active } = body;
@@ -42,6 +41,16 @@ export async function POST(request) {
       updated_at = NOW()
     RETURNING *
   `;
+
+  await logAudit(
+    user.id,
+    "UPSERT_TOOTH_DEFINITION",
+    "tooth_state_definition",
+    inserted[0]?.id || null,
+    null,
+    inserted[0],
+    request,
+  );
 
   return Response.json({ definition: inserted[0] });
 }

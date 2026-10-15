@@ -24,26 +24,29 @@ async function applyUserPermissions(userId, permissionIds) {
   const user = users[0];
   let roleId = user.role_id;
 
-  if (!user.is_custom || !String(user.role_name || "").startsWith("Custom - ")) {
-    const roleName = `Custom - ${user.first_name} ${user.last_name} (#${user.id})`;
-    const role = await sql`
-      INSERT INTO dental_roles (name, description, is_custom)
-      VALUES (${roleName}, ${"Custom permissions for " + user.first_name + " " + user.last_name}, true)
-      ON CONFLICT (name) DO UPDATE SET updated_at = NOW()
-      RETURNING id
-    `;
-    roleId = role[0].id;
-    await sql`UPDATE dental_users SET role_id = ${roleId}, updated_at = NOW() WHERE id = ${userId}`;
-  }
+  await sql.transaction(async (tx) => {
+    if (!user.is_custom || !String(user.role_name || "").startsWith("Custom - ")) {
+      const roleName = `Custom - ${user.first_name} ${user.last_name} (#${user.id})`;
+      const role = await tx`
+        INSERT INTO dental_roles (name, description, is_custom)
+        VALUES (${roleName}, ${"Custom permissions for " + user.first_name + " " + user.last_name}, true)
+        ON CONFLICT (name) DO UPDATE SET updated_at = NOW()
+        RETURNING id
+      `;
+      roleId = role[0].id;
+      await tx`UPDATE dental_users SET role_id = ${roleId}, updated_at = NOW() WHERE id = ${userId}`;
+    }
 
-  await sql`DELETE FROM dental_role_permissions WHERE role_id = ${roleId}`;
-  for (const permissionId of cleanPermissionIds) {
-    await sql`
-      INSERT INTO dental_role_permissions (role_id, permission_id)
-      VALUES (${roleId}, ${permissionId})
-      ON CONFLICT DO NOTHING
-    `;
-  }
+    await tx`DELETE FROM dental_role_permissions WHERE role_id = ${roleId}`;
+    if (cleanPermissionIds.length > 0) {
+      const valuesStr = cleanPermissionIds.map((_, i) => `($${i * 2 + 1}, $${i * 2 + 2})`).join(", ");
+      const flatValues = cleanPermissionIds.flatMap((permissionId) => [roleId, permissionId]);
+      await tx(
+        `INSERT INTO dental_role_permissions (role_id, permission_id) VALUES ${valuesStr} ON CONFLICT DO NOTHING`,
+        flatValues
+      );
+    }
+  });
 
   return null;
 }

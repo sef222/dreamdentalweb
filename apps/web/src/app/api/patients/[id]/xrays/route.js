@@ -21,7 +21,7 @@ const ALLOWED_MIME_TYPES = new Set([
 
 export async function GET(request, { params }) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, ["xray_viewer", "view_patients"]);
+  const denied = requirePermission(user, "xray_viewer", request);
   if (denied) return denied;
 
   const rawParams = await params;
@@ -46,7 +46,7 @@ export async function GET(request, { params }) {
 
 export async function POST(request, { params }) {
   const user = await getAuthUser(request);
-  const denied = requirePermission(user, ["edit_xrays", "edit_patients"]);
+  const denied = requirePermission(user, "edit_xrays", request);
   if (denied) return denied;
 
   const rawParams = await params;

@@ -10,7 +10,7 @@ export async function GET(request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const denied = requirePermission(user, ["xray_viewer", "view_patients"]);
+  const denied = requirePermission(user, "xray_viewer", request);
   if (denied) {
     return new Response("Forbidden: insufficient permissions", { status: 403 });
   }
