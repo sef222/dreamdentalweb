@@ -3,7 +3,7 @@ import { getAuthUser, requirePermission, logAudit } from "../../utils/auth-helpe
 
 let activeSyncPromise = null;
 
-export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
+export async function syncCommissionsForInvoices(targetInvoiceIds = null, options = {}) {
   if (activeSyncPromise) {
     try {
       await activeSyncPromise;
@@ -11,22 +11,54 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
   }
 
   const runSync = async () => {
-    // Find all invoices that are paid or partially paid and haven't completed full processing
-    const unpaidInvoices = Array.isArray(targetInvoiceIds) && targetInvoiceIds.length > 0
-      ? await sql`
-          SELECT id, status, appointment_id, created_by, total
-          FROM dental_invoices 
-          WHERE id = ANY(${targetInvoiceIds.map(Number)}::int[])
-            AND (status = 'paid' OR status = 'partial' OR status = 'partially_paid')
-            AND (commissions_processed = false OR commissions_processed IS NULL)
-        `
-      : await sql`
-          SELECT id, status, appointment_id, created_by, total
-          FROM dental_invoices 
-          WHERE (status = 'paid' OR status = 'partial' OR status = 'partially_paid') AND (
-            commissions_processed = false OR commissions_processed IS NULL
+    // Find all invoices that are paid, partial, or have recorded payments and need commission processing
+    let unpaidInvoices;
+    if (Array.isArray(targetInvoiceIds) && targetInvoiceIds.length > 0) {
+      unpaidInvoices = await sql`
+        SELECT id, status, appointment_id, treatment_plan_id, created_by, total, created_at
+        FROM dental_invoices 
+        WHERE id = ANY(${targetInvoiceIds.map(Number)}::int[])
+          AND (status = 'paid' OR status = 'partial' OR status = 'partially_paid' OR (paid_amount > 0 AND status != 'cancelled'))
+      `;
+    } else if (options.month && options.year) {
+      unpaidInvoices = await sql`
+        SELECT id, status, appointment_id, treatment_plan_id, created_by, total, created_at
+        FROM dental_invoices 
+        WHERE (status = 'paid' OR status = 'partial' OR status = 'partially_paid' OR (paid_amount > 0 AND status != 'cancelled'))
+          AND (
+            commissions_processed = false 
+            OR commissions_processed IS NULL
+            OR id IN (
+              SELECT ii.invoice_id 
+              FROM dental_invoice_items ii
+              LEFT JOIN dental_doctor_commissions c ON c.invoice_item_id = ii.id AND c.status NOT IN ('voided', 'cancelled')
+              WHERE c.id IS NULL
+            )
+            OR id IN (
+              SELECT invoice_id FROM dental_payments 
+              WHERE invoice_id IS NOT NULL 
+                AND EXTRACT(MONTH FROM created_at) = ${options.month} 
+                AND EXTRACT(YEAR FROM created_at) = ${options.year}
+            )
           )
-        `;
+      `;
+    } else {
+      unpaidInvoices = await sql`
+        SELECT id, status, appointment_id, treatment_plan_id, created_by, total, created_at
+        FROM dental_invoices 
+        WHERE (status = 'paid' OR status = 'partial' OR status = 'partially_paid' OR (paid_amount > 0 AND status != 'cancelled'))
+          AND (
+            commissions_processed = false 
+            OR commissions_processed IS NULL
+            OR id IN (
+              SELECT ii.invoice_id 
+              FROM dental_invoice_items ii
+              LEFT JOIN dental_doctor_commissions c ON c.invoice_item_id = ii.id AND c.status NOT IN ('voided', 'cancelled')
+              WHERE c.id IS NULL
+            )
+          )
+      `;
+    }
 
     let generatedCount = 0;
     const doctorCache = new Map();
@@ -60,7 +92,7 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
         WHERE invoice_id = ${invoice_id}
       `;
       const recordedPaid = parseFloat(payRows[0]?.paid_amount || 0);
-      const latestPaymentAt = payRows[0]?.latest_payment_at || null;
+      const latestPaymentAt = payRows[0]?.latest_payment_at || inv.created_at || new Date();
       const invoiceTotal = parseFloat(inv.total || 0);
       const totalPaid = inv.status === "paid" ? Math.max(invoiceTotal, recordedPaid) : recordedPaid;
 
@@ -132,13 +164,8 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
           if (netBase <= 0) continue;
           commissionableBase = netBase;
         } else {
-          // 1. Try to find doctor from item's appointment
-          if (item.appointment_id && appointmentDoctors[item.appointment_id]) {
-            doctorId = appointmentDoctors[item.appointment_id];
-          }
-
-          // 2. Try procedure link if source_type is procedure
-          if (!doctorId && item.source_type === "procedure" && item.source_id) {
+          // 1. Try procedure link if source_type is procedure
+          if (item.source_type === "procedure" && item.source_id) {
             const procRows = await sql`
               SELECT ap.appointment_id, ap.template_id, a.dentist_id
               FROM dental_appointment_procedures ap
@@ -147,13 +174,13 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
               LIMIT 1
             `;
             if (procRows.length) {
-              doctorId = procRows[0].dentist_id;
+              if (!doctorId) doctorId = procRows[0].dentist_id;
               if (!templateId) templateId = procRows[0].template_id;
             }
           }
 
-          // 3. Try treatment plan item link if source_type is treatment_plan_item
-          if (!doctorId && (item.source_type === "treatment_plan_item" || item.source_type === "treatment_plan") && item.source_id) {
+          // 2. Try treatment plan item link if source_type is treatment_plan_item
+          if ((item.source_type === "treatment_plan_item" || item.source_type === "treatment_plan") && item.source_id) {
             const tpiRows = await sql`
               SELECT tpi.template_id, tpi.appointment_id, tp.dentist_id as plan_dentist_id, tp.approved_by, a.dentist_id as appt_dentist_id
               FROM dental_treatment_plan_items tpi
@@ -163,18 +190,29 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
               LIMIT 1
             `;
             if (tpiRows.length) {
-              doctorId = tpiRows[0].appt_dentist_id || tpiRows[0].plan_dentist_id || tpiRows[0].approved_by;
+              if (!doctorId) doctorId = tpiRows[0].appt_dentist_id || tpiRows[0].plan_dentist_id || tpiRows[0].approved_by;
               if (!templateId) templateId = tpiRows[0].template_id;
             }
           }
 
-          // 4. Try treatment plan directly
+          // 3. Try to find doctor from item's appointment
+          if (!doctorId && item.appointment_id && appointmentDoctors[item.appointment_id]) {
+            doctorId = appointmentDoctors[item.appointment_id];
+          }
+
+          // 4. Try treatment plan directly from item
           if (!doctorId && item.treatment_plan_id) {
             const plan = await sql`SELECT dentist_id, approved_by FROM dental_treatment_plans WHERE id = ${item.treatment_plan_id} LIMIT 1`;
             if (plan.length) doctorId = plan[0].dentist_id || plan[0].approved_by;
           }
 
-          // 5. Fallback: use invoice-level appointment
+          // 5. Fallback: use invoice-level treatment plan
+          if (!doctorId && inv.treatment_plan_id) {
+            const plan = await sql`SELECT dentist_id, approved_by FROM dental_treatment_plans WHERE id = ${inv.treatment_plan_id} LIMIT 1`;
+            if (plan.length) doctorId = plan[0].dentist_id || plan[0].approved_by;
+          }
+
+          // 6. Fallback: use invoice-level appointment
           if (!doctorId && inv.appointment_id && appointmentDoctors[inv.appointment_id]) {
             doctorId = appointmentDoctors[inv.appointment_id];
           }
@@ -226,7 +264,6 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
           SELECT id, commission_amount, status
           FROM dental_doctor_commissions
           WHERE invoice_item_id = ${item.id} AND status NOT IN ('voided', 'cancelled')
-          LIMIT 1
         `;
 
         if (existingComm.length > 0) {
@@ -282,19 +319,11 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null) {
           }
         }
         for (const u of commissionsToUpdate) {
-          if (u.accruedAt) {
-            operations.push(tx`
-              UPDATE dental_doctor_commissions
-              SET commission_amount = ${u.commissionAmount}, created_at = ${u.accruedAt}, updated_at = NOW()
-              WHERE id = ${u.id}
-            `);
-          } else {
-            operations.push(tx`
-              UPDATE dental_doctor_commissions
-              SET commission_amount = ${u.commissionAmount}, updated_at = NOW()
-              WHERE id = ${u.id}
-            `);
-          }
+          operations.push(tx`
+            UPDATE dental_doctor_commissions
+            SET commission_amount = ${u.commissionAmount}, updated_at = NOW()
+            WHERE id = ${u.id}
+          `);
         }
         if (inv.status === "paid" || totalPaid >= invoiceTotal) {
           operations.push(tx`
@@ -324,7 +353,17 @@ export async function POST(request) {
   if (denied) return denied;
 
   try {
-    const generatedCount = await syncCommissionsForInvoices();
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {}
+
+    const targetInvoiceIds = body.targetInvoiceIds || (body.invoice_id ? [body.invoice_id] : body.invoice_ids) || null;
+    const month = body.month ? parseInt(body.month, 10) : null;
+    const year = body.year ? parseInt(body.year, 10) : null;
+    const force = Boolean(body.force);
+
+    const generatedCount = await syncCommissionsForInvoices(targetInvoiceIds, { month, year, force });
 
     await logAudit(
       user.id,
@@ -332,7 +371,7 @@ export async function POST(request) {
       "commissions",
       null,
       null,
-      { generatedCount },
+      { generatedCount, month, year, targetInvoiceIds },
       request,
     );
 

@@ -26,10 +26,25 @@ export async function populateAppointmentData(appointmentId, userContext = null)
       (
         SELECT COALESCE(JSON_AGG(JSON_BUILD_OBJECT(
           'id', ap.id,
+          'appointment_id', ap.appointment_id,
           'template_id', ap.template_id,
           'template_name', pt.name,
+          'procedure_name', pt.name,
           'template_emoji', pt.emoji,
+          'source_bundle_id', ap.source_bundle_id,
+          'source_bundle_name', ap.source_bundle_name,
+          'bundle_instance_id', ap.bundle_instance_id,
+          'bundle_sort_order', ap.bundle_sort_order,
+          'original_unit_price', ap.original_unit_price,
+          'discounted_unit_price', ap.discounted_unit_price,
+          'bundle_discount_amount', ap.bundle_discount_amount,
+          'bundle_discount_type', ap.bundle_discount_type,
+          'manual_price_override', ap.manual_price_override,
+          'pricing_rule_id', ap.pricing_rule_id,
+          'pricing_rule_name', ap.pricing_rule_name,
+          'cost_override', ap.cost_override,
           'default_cost', pt.default_cost,
+          'unit_price', COALESCE(ap.discounted_unit_price, ap.original_unit_price, ap.cost_override, pt.default_cost, 0),
           'cost', COALESCE(ap.discounted_unit_price, ap.cost_override, pt.default_cost, 0),
           'status', ap.status
         )), '[]'::json)
@@ -94,10 +109,25 @@ export async function GET(request) {
       (
         SELECT COALESCE(JSON_AGG(JSON_BUILD_OBJECT(
           'id', ap.id,
+          'appointment_id', ap.appointment_id,
           'template_id', ap.template_id,
           'template_name', pt.name,
+          'procedure_name', pt.name,
           'template_emoji', pt.emoji,
+          'source_bundle_id', ap.source_bundle_id,
           'source_bundle_name', ap.source_bundle_name,
+          'bundle_instance_id', ap.bundle_instance_id,
+          'bundle_sort_order', ap.bundle_sort_order,
+          'original_unit_price', ap.original_unit_price,
+          'discounted_unit_price', ap.discounted_unit_price,
+          'bundle_discount_amount', ap.bundle_discount_amount,
+          'bundle_discount_type', ap.bundle_discount_type,
+          'manual_price_override', ap.manual_price_override,
+          'pricing_rule_id', ap.pricing_rule_id,
+          'pricing_rule_name', ap.pricing_rule_name,
+          'cost_override', ap.cost_override,
+          'default_cost', pt.default_cost,
+          'unit_price', COALESCE(ap.discounted_unit_price, ap.original_unit_price, ap.cost_override, pt.default_cost, 0),
           'cost', COALESCE(ap.discounted_unit_price, ap.cost_override, pt.default_cost, 0),
           'status', ap.status
         )), '[]'::json)
@@ -272,10 +302,11 @@ export async function POST(request) {
       const itemsToInsert = [];
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        if (!item.template_id) continue;
+        const tid = procedureIdFromValue(item.template_id);
+        if (!tid) continue;
         itemsToInsert.push([
           appt[0].id,
-          item.template_id,
+          tid,
           item.source_bundle_id || null,
           item.source_bundle_name || null,
           item.bundle_instance_id || null,

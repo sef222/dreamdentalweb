@@ -87,6 +87,11 @@ export function sanitizeAppointment(appointment, user) {
         const pSan = { ...p };
         delete pSan.cost;
         delete pSan.default_cost;
+        delete pSan.cost_override;
+        delete pSan.original_unit_price;
+        delete pSan.discounted_unit_price;
+        delete pSan.unit_price;
+        delete pSan.bundle_discount_amount;
         return pSan;
       });
     }

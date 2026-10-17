@@ -71,6 +71,20 @@ const STATUS_BG = {
   "no-show": "#FEF2F2",
 };
 
+export function getDashboardGreeting({ currentHour, user, t, isRTL }) {
+  const timeGreeting =
+    currentHour < 12
+      ? t("Good morning")
+      : currentHour < 17
+      ? t("Good afternoon")
+      : t("Good evening");
+  const displayName =
+    user?.first_name ||
+    (user?.role_name ? t(user.role_name) : t("Doctor"));
+  const separator = isRTL ? "، " : ", ";
+  return `${timeGreeting}${separator}${displayName}`;
+}
+
 export default function DashboardPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -119,6 +133,11 @@ export default function DashboardPage() {
 
   const hasRevenueData = chartData.some((d) => d.revenue > 0);
 
+  const greeting = useMemo(
+    () => getDashboardGreeting({ currentHour, user, t, isRTL }),
+    [currentHour, user, t, isRTL]
+  );
+
   return (
     <AppLayout>
       <div className="p-4 md:p-8 min-h-screen">
@@ -126,7 +145,7 @@ export default function DashboardPage() {
         {/* Header */}
         <div style={{ marginBottom: 28 }} className="slide-up">
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0, letterSpacing: "-0.03em", color: "var(--text-main)" }}>
-            {t("Good")} {currentHour < 12 ? t("morning") : currentHour < 17 ? t("afternoon") : t("evening")}, {user?.first_name || t("Doctor")} <Hand className="h-5 w-5 inline-block" />
+            {greeting} <Hand className="h-5 w-5 inline-block" />
           </h1>
           <p style={{ color: "var(--text-muted)", fontSize: 14, margin: "5px 0 0", fontWeight: 400 }}>
             {today} · {t("Here's your clinic at a glance")}

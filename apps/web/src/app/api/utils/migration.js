@@ -288,3 +288,36 @@ export async function runInventoryReconciliationMigration() {
   return inventoryMigrationPromise;
 }
 
+export let isCommissionsHardeningEnabled = false;
+let commissionsMigrationPromise = null;
+
+export async function runCommissionsHardeningMigration() {
+  if (isCommissionsHardeningEnabled) return true;
+  if (commissionsMigrationPromise) return commissionsMigrationPromise;
+
+  commissionsMigrationPromise = (async () => {
+    try {
+      await sql.transaction([
+        sql`
+          ALTER TABLE dental_doctor_commissions
+            ADD COLUMN IF NOT EXISTS voided_at TIMESTAMPTZ,
+            ADD COLUMN IF NOT EXISTS void_reason TEXT,
+            ADD COLUMN IF NOT EXISTS reversal_of_id INTEGER REFERENCES dental_doctor_commissions(id) ON DELETE SET NULL;
+        `
+      ]);
+      isCommissionsHardeningEnabled = true;
+      return true;
+    } catch (err) {
+      console.error("[Migration Warning] Commissions hardening migration failed:", err);
+      return false;
+    }
+  })();
+
+  return commissionsMigrationPromise;
+}
+
+export function resetCommissionsMigrationState() {
+  isCommissionsHardeningEnabled = false;
+  commissionsMigrationPromise = null;
+}
+

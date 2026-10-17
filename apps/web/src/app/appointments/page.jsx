@@ -46,180 +46,8 @@ import {
   isSameDay,
 } from "@/utils/time";
 
-const STATUS_COLORS = {
-  scheduled: "var(--primary)",
-  confirmed: "#8B5CF6",
-  arrived: "var(--warning)",
-  in_treatment: "var(--danger)",
-  completed: "var(--success)",
-  cancelled: "var(--text-secondary)",
-  "no-show": "var(--danger)",
-};
-const STATUS_BG = {
-  scheduled: "var(--primary-bg)",
-  confirmed: "#F5F3FF",
-  arrived: "var(--warning-bg)",
-  in_treatment: "var(--danger-bg)",
-  completed: "#F0FDF4",
-  cancelled: "var(--bg-app)",
-  "no-show": "var(--danger-bg)",
-};
-
-
-const STATUS_LABELS = {
-  scheduled: "Scheduled",
-  confirmed: "Confirmed",
-  arrived: "Arrived",
-  in_treatment: "In Treatment",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  "no-show": "No Show",
-};
-
-function StatusPickerPill({ currentStatus, onSelectStatus, compact = false }) {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const [placement, setPlacement] = useState("down");
-  const pillRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleClickOutside = (e) => {
-      if (pillRef.current && !pillRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-    };
-  }, [open]);
-
-  const handleToggle = (e) => {
-    e.stopPropagation();
-    if (!open && pillRef.current) {
-      const rect = pillRef.current.getBoundingClientRect();
-      const spaceAbove = rect.top;
-      const spaceBelow = window.innerHeight - rect.bottom;
-      // Dropdown menu is ~240px tall.
-      // If within 260px of the top of the viewport or if there is ample space below, open downward.
-      if (spaceAbove < 260 || spaceBelow >= 260) {
-        setPlacement("down");
-      } else {
-        setPlacement("up");
-      }
-    }
-    setOpen((prev) => !prev);
-  };
-
-  const color = STATUS_COLORS[currentStatus] || "var(--primary)";
-  const label = t(STATUS_LABELS[currentStatus] || currentStatus);
-
-  return (
-    <div
-      ref={pillRef}
-      style={{
-        position: "relative",
-        display: "inline-block",
-        zIndex: open ? 9999 : "auto",
-      }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <button
-        type="button"
-        onClick={handleToggle}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          padding: compact ? "4px 8px" : "6px 12px",
-          borderRadius: 20,
-          border: `1.5px solid ${color}`,
-          backgroundColor: currentStatus === "no-show" ? "rgba(220,38,38,0.12)" : "var(--bg-surface)",
-          color: currentStatus === "no-show" ? "#EF4444" : color,
-          fontSize: compact ? 11 : 12,
-          fontWeight: 700,
-          cursor: "pointer",
-          transition: "all 0.15s ease",
-        }}
-      >
-        <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: currentStatus === "no-show" ? "#EF4444" : color, flexShrink: 0 }} />
-        <span style={{ whiteSpace: "nowrap" }}>{label}</span>
-        <span style={{ fontSize: 9, opacity: 0.7 }}>{open ? (placement === "up" ? "▲" : "▼") : (placement === "up" ? "▲" : "▼")}</span>
-      </button>
-
-      {open && (
-        <div
-          style={{
-            position: "absolute",
-            ...(placement === "up"
-              ? { bottom: "100%", marginBottom: 6 }
-              : { top: "100%", marginTop: 6 }),
-            insetInlineEnd: 0,
-            zIndex: 99999,
-            backgroundColor: "var(--bg-card)",
-            border: "1px solid var(--border-color)",
-            borderRadius: 12,
-            padding: 8,
-            boxShadow: "0 10px 25px -5px rgba(0,0,0,0.4)",
-            display: "flex",
-            flexDirection: "column",
-            gap: 4,
-            minWidth: 165,
-            maxHeight: "80vh",
-            overflowY: "auto",
-          }}
-        >
-          <div style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-muted)", padding: "2px 6px 4px" }}>
-            {t("Change Status")}
-          </div>
-          {Object.entries(STATUS_LABELS).map(([key, lbl]) => {
-            const isSelected = key === currentStatus;
-            const c = STATUS_COLORS[key] || "var(--primary)";
-            const isNoShow = key === "no-show";
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  onSelectStatus(key);
-                  setOpen(false);
-                }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                  padding: "6px 10px",
-                  borderRadius: 8,
-                  border: "none",
-                  backgroundColor: isSelected ? "var(--primary-bg)" : isNoShow ? "rgba(220,38,38,0.12)" : "transparent",
-                  color: isSelected ? "var(--primary)" : isNoShow ? "#EF4444" : "var(--text-main)",
-                  fontSize: 12,
-                  fontWeight: isSelected || isNoShow ? 700 : 500,
-                  cursor: "pointer",
-                  textAlign: "start",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: c, flexShrink: 0 }} />
-                  <span>{t(lbl)}</span>
-                </div>
-                {isNoShow && (
-                  <span style={{ fontSize: 9, padding: "2px 6px", borderRadius: 10, backgroundColor: "#EF4444", color: "#fff", fontWeight: 700 }}>
-                    ALERT
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
+import { StatusPickerPill, STATUS_COLORS, STATUS_BG, STATUS_LABELS } from "@/components/StatusPickerPill";
+export { StatusPickerPill };
 
 function formatTime(value, locale = "en-US", timezone = "Africa/Cairo") {
   if (!value) return "";
@@ -374,11 +202,12 @@ export default function AppointmentsPage() {
       .then(res => res.json())
       .then(data => {
         if (data.appointment) {
+          const detailProcs = data.appointment.procedures || data.procedures;
           setSelectedAppt(prev => (prev && prev.id === appt.id ? {
             ...prev,
             ...data.appointment,
-            procedures: data.procedures || prev.procedures || [],
-            lab_orders: data.lab_orders || prev.lab_orders || []
+            procedures: (detailProcs && detailProcs.length > 0) ? detailProcs : (prev.procedures || []),
+            lab_orders: data.appointment.lab_orders || data.lab_orders || prev.lab_orders || []
           } : prev));
         }
       })
@@ -436,11 +265,77 @@ export default function AppointmentsPage() {
     setShowForm(true);
   };
 
-  const handleOpenEdit = (appt) => {
+  const handleOpenEdit = async (appt) => {
     setEditingApptId(appt.id);
     setViewModalOpen(false);
-    const procList = appt.procedures || [];
-    const template_ids = procList.map(p => optionValueForProcedure(p.template_id));
+
+    let rawProcedures = appt.procedures;
+    if (!rawProcedures || !Array.isArray(rawProcedures) || rawProcedures.length === 0) {
+      try {
+        const token = sessionStorage.getItem("dental_token");
+        const res = await fetch(`/api/appointments/${appt.id}`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (res.ok) {
+          const detail = await res.json();
+          const fetched = detail?.appointment?.procedures || detail?.procedures;
+          if (fetched && fetched.length > 0) {
+            rawProcedures = fetched;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load appointment procedures for edit:", err);
+      }
+    }
+
+    const procList = (rawProcedures || []).map((p) => {
+      const templateId = p.template_id ? Number(p.template_id) : (p.id ? Number(p.id) : null);
+      const unitPrice = p.unit_price != null ? Number(p.unit_price) : (p.cost != null ? Number(p.cost) : (p.default_cost != null ? Number(p.default_cost) : 0));
+      return {
+        ...p,
+        template_id: templateId,
+        procedure_name: p.procedure_name || p.template_name || p.name || "",
+        template_name: p.template_name || p.procedure_name || p.name || "",
+        unit_price: unitPrice,
+        cost: p.cost != null ? Number(p.cost) : unitPrice,
+        default_cost: p.default_cost != null ? Number(p.default_cost) : unitPrice,
+        original_unit_price: p.original_unit_price != null ? Number(p.original_unit_price) : unitPrice,
+        discounted_unit_price: p.discounted_unit_price != null ? Number(p.discounted_unit_price) : unitPrice,
+        quantity: Number(p.quantity || 1) || 1,
+        selected: p.selected !== false,
+        source_bundle_id: p.source_bundle_id || null,
+        source_bundle_name: p.source_bundle_name || null,
+        bundle_instance_id: p.bundle_instance_id || null,
+        manual_price_override: Boolean(p.manual_price_override),
+      };
+    });
+
+    const bundleKeys = new Set();
+    const template_ids = [];
+    procList.forEach((p) => {
+      if (p.source_bundle_id) {
+        const bKey = p.bundle_instance_id || `bundle:${p.source_bundle_id}`;
+        if (!bundleKeys.has(bKey)) {
+          bundleKeys.add(bKey);
+          template_ids.push(optionValueForBundle(p.source_bundle_id));
+        }
+      } else if (p.template_id) {
+        const pVal = optionValueForProcedure(p.template_id);
+        if (!template_ids.includes(pVal)) {
+          template_ids.push(pVal);
+        }
+      }
+    });
+
+    if (template_ids.length === 0 && appt.template_id) {
+      template_ids.push(optionValueForProcedure(appt.template_id));
+    }
+
+    const total_cost = procList.reduce(
+      (sum, p) => sum + (Number(p.discounted_unit_price ?? p.unit_price ?? p.cost ?? 0) * (Number(p.quantity) || 1)),
+      0
+    );
+
     setForm({
       patient_id: appt.patient_id,
       treatment_plan_id: appt.treatment_plan_id || null,
@@ -452,7 +347,7 @@ export default function AppointmentsPage() {
       template_id: template_ids[0] || "",
       template_ids,
       items: procList,
-      total_cost: procList.reduce((sum, p) => sum + (parseFloat(p.cost || p.cost_override || p.default_cost || 0)), 0),
+      total_cost,
       notes: appt.notes || "",
       status: appt.status || "scheduled",
     });
@@ -633,6 +528,135 @@ export default function AppointmentsPage() {
     const length = Math.max(1, end - start + 1);
     return Array.from({ length }, (_, i) => start + i);
   }, [workHoursStart, workHoursEnd, appointments, timezone]);
+
+  const procedureSelectOptions = useMemo(() => {
+    const opts = [
+      ...bundles.map((b) => ({ value: optionValueForBundle(b.id), label: `${b.name}` })),
+      ...templates.map((tmpl) => ({
+        value: optionValueForProcedure(tmpl.id),
+        label: `${tmpl.name} (${tmpl.estimated_duration_minutes || 30}m)`,
+      })),
+    ];
+    const existingValues = new Set(opts.map((o) => o.value));
+
+    (form.items || []).forEach((item) => {
+      if (item.source_bundle_id) {
+        const bVal = optionValueForBundle(item.source_bundle_id);
+        if (!existingValues.has(bVal)) {
+          existingValues.add(bVal);
+          opts.push({
+            value: bVal,
+            label: `${item.source_bundle_name || t("Bundle")} (${t("INACTIVE")})`,
+          });
+        }
+      } else if (item.template_id) {
+        const pVal = optionValueForProcedure(item.template_id);
+        if (!existingValues.has(pVal)) {
+          existingValues.add(pVal);
+          opts.push({
+            value: pVal,
+            label: `${item.procedure_name || item.template_name || t("Procedure")} (${t("INACTIVE")})`,
+          });
+        }
+      }
+    });
+
+    return opts;
+  }, [bundles, templates, form.items, t]);
+
+  const handleProcedureSelectChange = (vals) => {
+    if (!catalog) return;
+
+    const currentItems = form.items || [];
+    const existingByValue = new Map();
+    currentItems.forEach((item) => {
+      let key;
+      if (item.source_bundle_id) {
+        key = optionValueForBundle(item.source_bundle_id);
+      } else if (item.template_id) {
+        key = optionValueForProcedure(item.template_id);
+      }
+      if (key) {
+        if (!existingByValue.has(key)) existingByValue.set(key, []);
+        existingByValue.get(key).push(item);
+      }
+    });
+
+    const nextItems = [];
+    vals.forEach((val) => {
+      if (existingByValue.has(val)) {
+        nextItems.push(...existingByValue.get(val));
+      } else {
+        const expanded = expandProcedureSelections([val], catalog);
+        nextItems.push(...expanded);
+      }
+    });
+
+    const calculation = calculateProcedurePricing({ items: nextItems, catalog, bundles, taxRate: 0 });
+    const evaluatedItems = calculation.items;
+
+    const treatment_type = vals
+      .map((v) => {
+        const [kind, id] = v.split(":");
+        if (kind === "bundle") return catalog.bundlesById.get(id)?.name;
+        return catalog.templatesById.get(id)?.name;
+      })
+      .filter(Boolean)
+      .join(", ");
+
+    const duration_minutes =
+      evaluatedItems.reduce((sum, t) => sum + (t.estimated_duration_minutes || 0), 0) ||
+      form.duration_minutes ||
+      30;
+
+    setForm((f) => ({
+      ...f,
+      template_ids: vals,
+      template_id: vals[0] || "",
+      treatment_type: treatment_type || f.treatment_type,
+      duration_minutes,
+      items: evaluatedItems,
+      total_cost: calculation.totals.total,
+    }));
+  };
+
+  const handleRemoveItem = (indexToRemove) => {
+    const itemToRemove = form.items[indexToRemove];
+    if (!itemToRemove) return;
+
+    let nextItems;
+    if (itemToRemove.bundle_instance_id) {
+      nextItems = form.items.filter((it) => it.bundle_instance_id !== itemToRemove.bundle_instance_id);
+    } else {
+      nextItems = form.items.filter((_, idx) => idx !== indexToRemove);
+    }
+
+    const seenBundles = new Set();
+    const nextTemplateIds = [];
+    nextItems.forEach((it) => {
+      if (it.source_bundle_id) {
+        const bKey = it.bundle_instance_id || `bundle:${it.source_bundle_id}`;
+        if (!seenBundles.has(bKey)) {
+          seenBundles.add(bKey);
+          nextTemplateIds.push(optionValueForBundle(it.source_bundle_id));
+        }
+      } else if (it.template_id) {
+        const pVal = optionValueForProcedure(it.template_id);
+        if (!nextTemplateIds.includes(pVal)) {
+          nextTemplateIds.push(pVal);
+        }
+      }
+    });
+
+    const calculation = calculateProcedurePricing({ items: nextItems, catalog, bundles, taxRate: 0 });
+    setForm((f) => ({
+      ...f,
+      template_ids: nextTemplateIds,
+      template_id: nextTemplateIds[0] || "",
+      items: calculation.items,
+      total_cost: calculation.totals.total,
+    }));
+  };
 
   const handleSave = async (e, skipMaterialCheck = false) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -1831,44 +1855,9 @@ export default function AppointmentsPage() {
                     <SearchableSelect
                       isMulti
                       label=""
-                      options={[
-                        ...bundles.map(b => ({ value: optionValueForBundle(b.id), label: `${b.name}` })),
-                        ...templates.map(tmpl => ({ value: optionValueForProcedure(tmpl.id), label: `${tmpl.name} (${tmpl.estimated_duration_minutes}m)` }))
-                      ]}
+                      options={procedureSelectOptions}
                       value={form.template_ids || []}
-                      onChange={(vals) => {
-                        if (!catalog) return;
-                        
-                        const items = expandProcedureSelections(vals, catalog);
-                        const calculation = calculateProcedurePricing({ items, catalog, bundles, taxRate: 0 });
-                        const evaluatedItems = calculation.items;
-                        
-                        const treatment_type = vals
-                          .map(v => {
-                            const [kind, id] = v.split(":");
-                            if (kind === "bundle") return catalog.bundlesById.get(id)?.name;
-                            return catalog.templatesById.get(id)?.name;
-                          })
-                          .filter(Boolean)
-                          .join(", ");
-
-                        const duration_minutes = evaluatedItems.reduce(
-                          (sum, t) => sum + (t.estimated_duration_minutes || 0),
-                          0
-                        ) || 30;
-
-                        const { total } = calculation.totals;
-
-                        setForm((f) => ({
-                          ...f,
-                          template_ids: vals,
-                          template_id: vals[0] || "",
-                          treatment_type,
-                          duration_minutes,
-                          items: evaluatedItems,
-                          total_cost: total,
-                        }));
-                      }}
+                      onChange={handleProcedureSelectChange}
                       placeholder={t("Select procedures or bundles...")}
                     />
                     {form.items.length > 0 && (
@@ -1884,22 +1873,48 @@ export default function AppointmentsPage() {
                           return Array.from(groups.entries()).map(([key, groupItems]) => {
                             if (key === "standalone") {
                               return groupItems.map(item => (
-                                      <div key={`item-${item.index}`} className="mobile-grid-1" style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 8, marginTop: 8, alignItems: "center" }}>
-                                  <div>{item.procedure_name}</div>
+                                <div key={`item-${item.index}`} className="mobile-grid-1" style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 8, marginTop: 8, alignItems: "center" }}>
+                                  <div style={{ fontSize: 13, fontWeight: 500 }}>{item.procedure_name || item.template_name || t("Procedure")}</div>
                                   <input
                                     type="number"
-                                    value={item.unit_price ?? item.cost}
+                                    value={item.unit_price ?? item.cost ?? ""}
                                     style={iStyle}
                                     onChange={(e) => {
-                                      const newItems = [...form.items];
-                                      newItems[item.index].unit_price = Number(e.target.value);
-                                      newItems[item.index].cost = Number(e.target.value);
+                                      const val = e.target.value === "" ? 0 : Number(e.target.value);
+                                      const newItems = form.items.map((it, idx) => {
+                                        if (idx === item.index) {
+                                          return {
+                                            ...it,
+                                            unit_price: val,
+                                            cost: val,
+                                            manual_price_override: true,
+                                            manual_override: true,
+                                          };
+                                        }
+                                        return it;
+                                      });
                                       const calculation = calculateProcedurePricing({ items: newItems, catalog, bundles, taxRate: 0 });
-                                      const nextItems = calculation.items;
-                                      const { total } = calculation.totals;
-                                      setForm(f => ({ ...f, items: nextItems, total_cost: total }));
+                                      setForm(f => ({ ...f, items: calculation.items, total_cost: calculation.totals.total }));
                                     }}
                                   />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveItem(item.index)}
+                                    title={t("Remove")}
+                                    aria-label={t("Remove item")}
+                                    style={{
+                                      border: "none",
+                                      background: "none",
+                                      color: "var(--danger)",
+                                      cursor: "pointer",
+                                      padding: "4px",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                    }}
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
                                 </div>
                               ));
                             }
@@ -1915,18 +1930,37 @@ export default function AppointmentsPage() {
                               <div key={`bundle-${key}`} style={{ marginTop: 12, border: `1px solid ${status?.intact ? "#BBF7D0" : "var(--bg-subtle)"}`, borderRadius: 6, overflow: "hidden" }}>
                                 <div style={{ background: status?.intact ? "#F0FDF4" : "var(--bg-surface)", padding: "8px 12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                   <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
-                                    <Package size={14} /> {first.source_bundle_name}
+                                    <Package size={14} /> {first.source_bundle_name || t("Bundle")}
                                   </div>
-                                  <div style={{ fontSize: 12, color: status?.intact ? "var(--success)" : "var(--warning)", fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
-                                    {status?.intact ? (
-                                      <>
-                                        <CheckCircle2 size={13} /> {t("Bundle Discount Applied")}
-                                      </>
-                                    ) : (
-                                      <>
-                                        <AlertTriangle size={13} /> {t("Modified")}
-                                      </>
-                                    )} · ${bundleTotal.toFixed(2)}
+                                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                    <div style={{ fontSize: 12, color: status?.intact ? "var(--success)" : "var(--warning)", fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
+                                      {status?.intact ? (
+                                        <>
+                                          <CheckCircle2 size={13} /> {t("Bundle Discount Applied")}
+                                        </>
+                                      ) : (
+                                        <>
+                                          <AlertTriangle size={13} /> {t("Modified")}
+                                        </>
+                                      )} · ${bundleTotal.toFixed(2)}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveItem(first.index)}
+                                      title={t("Remove")}
+                                      aria-label={t("Remove item")}
+                                      style={{
+                                        border: "none",
+                                        background: "none",
+                                        color: "var(--danger)",
+                                        cursor: "pointer",
+                                        padding: "2px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
                                   </div>
                                 </div>
                                 <div style={{ padding: "8px 12px" }}>
@@ -1935,9 +1969,9 @@ export default function AppointmentsPage() {
                                     const originalPrice = item.unit_price ?? item.cost;
                                     const hasDiscount = item.discounted_unit_price != null && Number(item.discounted_unit_price) < Number(originalPrice);
                                     return (
-                                      <div key={`item-${item.index}`} className="mobile-grid-1" style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 8, marginTop: 8, alignItems: "center" }}>
+                                      <div key={`item-${item.index}`} className="mobile-grid-1" style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 8, marginTop: 8, alignItems: "center" }}>
                                         <div style={{ fontSize: 13 }}>
-                                          {item.procedure_name}
+                                          {item.procedure_name || item.template_name || t("Procedure")}
                                           {hasDiscount && (
                                             <span style={{ fontSize: 11, color: "var(--text-muted)", marginInlineStart: 6, textDecoration: "line-through" }}>
                                               ${Number(originalPrice).toFixed(2)}
@@ -1946,20 +1980,45 @@ export default function AppointmentsPage() {
                                         </div>
                                         <input
                                           type="number"
-                                          value={Number(displayPrice).toFixed(2)}
+                                          value={item.discounted_unit_price ?? item.unit_price ?? item.cost ?? ""}
                                           style={iStyle}
                                           onChange={(e) => {
-                                            const newItems = [...form.items];
-                                            newItems[item.index].unit_price = Number(e.target.value);
-                                            newItems[item.index].cost = Number(e.target.value);
-                                            newItems[item.index].discounted_unit_price = Number(e.target.value);
-                                            newItems[item.index].manual_price_override = true;
+                                            const val = e.target.value === "" ? 0 : Number(e.target.value);
+                                            const newItems = form.items.map((it, idx) => {
+                                              if (idx === item.index) {
+                                                return {
+                                                  ...it,
+                                                  unit_price: val,
+                                                  cost: val,
+                                                  discounted_unit_price: val,
+                                                  manual_price_override: true,
+                                                  manual_override: true,
+                                                };
+                                              }
+                                              return it;
+                                            });
                                             const calculation = calculateProcedurePricing({ items: newItems, catalog, bundles, taxRate: 0 });
-                                            const nextItems = calculation.items;
-                                            const { total } = calculation.totals;
-                                            setForm(f => ({ ...f, items: nextItems, total_cost: total }));
+                                            setForm(f => ({ ...f, items: calculation.items, total_cost: calculation.totals.total }));
                                           }}
                                         />
+                                        <button
+                                          type="button"
+                                          onClick={() => handleRemoveItem(item.index)}
+                                          title={t("Remove")}
+                                          aria-label={t("Remove item")}
+                                          style={{
+                                            border: "none",
+                                            background: "none",
+                                            color: "var(--danger)",
+                                            cursor: "pointer",
+                                            padding: "4px",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                          }}
+                                        >
+                                          <Trash2 size={16} />
+                                        </button>
                                       </div>
                                     );
                                   })}
@@ -1969,7 +2028,7 @@ export default function AppointmentsPage() {
                           });
                         })()}
                         <div style={{ textAlign: "end", marginTop: 10, fontWeight: 700 }}>
-                          {t("Total:")} ${form.total_cost}
+                          {t("Total:")} ${Number(form.total_cost || 0).toFixed(2)}
                         </div>
                       </>
                     )}

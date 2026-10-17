@@ -305,7 +305,7 @@ export default function PatientXRays({ patientId }) {
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 28, marginBottom: 6 }}><File className="h-5 w-5 inline-block" /></div>
                     <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-main)" }}>{file.name}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>{(file.size / 1024 / 1024).toFixed(2)} MB</div>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>{(file.size / 1024 / 1024).toFixed(2)} {t("MB")}</div>
                   </div>
                 ) : (
                   <div style={{ textAlign: "center" }}>

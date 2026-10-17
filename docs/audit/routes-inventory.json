@@ -1,0 +1,209 @@
+[
+  {
+    "route": "/activate",
+    "file": "apps/web/src/app/activate/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "License lock modal / License status checks"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/appointments",
+    "file": "apps/web/src/app/appointments/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/attendance",
+    "file": "apps/web/src/app/attendance/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/audit",
+    "file": "apps/web/src/app/audit/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/billing",
+    "file": "apps/web/src/app/billing/page.jsx",
+    "reachableFromNavigation": false,
+    "navigationSources": [
+      "Legacy route; redirects to /financial"
+    ],
+    "isRedirectRoute": true
+  },
+  {
+    "route": "/dashboard",
+    "file": "apps/web/src/app/dashboard/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/dental-chart",
+    "file": "apps/web/src/app/dental-chart/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/financial",
+    "file": "apps/web/src/app/financial/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/financial/summary",
+    "file": "apps/web/src/app/financial/summary/page.jsx",
+    "reachableFromNavigation": false,
+    "navigationSources": [
+      "Legacy route; redirects to /reports?tab=summary"
+    ],
+    "isRedirectRoute": true
+  },
+  {
+    "route": "/inventory",
+    "file": "apps/web/src/app/inventory/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/labs",
+    "file": "apps/web/src/app/labs/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/login",
+    "file": "apps/web/src/app/login/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Auth redirect, logout button, session expiry"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/",
+    "file": "apps/web/src/app/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Entry root URL (redirects to /dashboard or /login)"
+    ],
+    "isRedirectRoute": true
+  },
+  {
+    "route": "/patients",
+    "file": "apps/web/src/app/patients/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/patients/:id",
+    "file": "apps/web/src/app/patients/[id]/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Linked from Patients table, Search dropdown, Appointment cards"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/payroll",
+    "file": "apps/web/src/app/payroll/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/procedures",
+    "file": "apps/web/src/app/procedures/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/reports",
+    "file": "apps/web/src/app/reports/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/settings",
+    "file": "apps/web/src/app/settings/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/treatment-plans",
+    "file": "apps/web/src/app/treatment-plans/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/treatment-plans/:id",
+    "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Linked from Treatment Plans list, Patient Profile plans tab"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/users",
+    "file": "apps/web/src/app/users/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  },
+  {
+    "route": "/xray-viewer",
+    "file": "apps/web/src/app/xray-viewer/page.jsx",
+    "reachableFromNavigation": true,
+    "navigationSources": [
+      "Sidebar NAV_GROUPS"
+    ],
+    "isRedirectRoute": false
+  }
+]

@@ -1,0 +1,2446 @@
+{
+  "hardcodedFormatting": [
+    {
+      "file": "apps/web/src/app/api/appointments/route.js",
+      "line": 392,
+      "issue": "toLocaleString() without locale argument"
+    },
+    {
+      "file": "apps/web/src/app/appointments/page.jsx",
+      "line": 224,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/appointments/page.jsx",
+      "line": 245,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/appointments/page.jsx",
+      "line": 261,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/attendance/page.jsx",
+      "line": 47,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/audit/page.jsx",
+      "line": 78,
+      "issue": "toLocaleString() without locale argument"
+    },
+    {
+      "file": "apps/web/src/app/audit/page.jsx",
+      "line": 278,
+      "issue": "toLocaleString() without locale argument"
+    },
+    {
+      "file": "apps/web/src/app/dashboard/page.jsx",
+      "line": 82,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/financial/page.jsx",
+      "line": 517,
+      "issue": "toLocaleString() without locale argument"
+    },
+    {
+      "file": "apps/web/src/app/labs/page.jsx",
+      "line": 568,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/labs/page.jsx",
+      "line": 662,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/app/patients/page.jsx",
+      "line": 113,
+      "issue": "toLocaleString() without locale argument"
+    },
+    {
+      "file": "apps/web/src/app/settings/page.jsx",
+      "line": 35,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 58,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 89,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 112,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 135,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 164,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 187,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 226,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 278,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/time.js",
+      "line": 318,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 31,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 165,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 166,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 167,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 168,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 169,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/useTime.jsx",
+      "line": 172,
+      "issue": "Hard-coded locale \"en-US\""
+    },
+    {
+      "file": "apps/web/src/utils/working-hours.js",
+      "line": 62,
+      "issue": "Hard-coded locale \"en-US\""
+    }
+  ],
+  "concatenationPatterns": [],
+  "rawEnumDisplay": [
+    {
+      "file": "apps/web/src/app/api/reports/route.js",
+      "line": 81,
+      "code": "...recentAppointmentsRaw.map(a => ({ icon: \"appointment\", type: \"appointment\", text: `Appointment ${a.status}: ${a.treatment_type || 'General'}`, time: a.created_at, link: `/appointments` }))"
+    },
+    {
+      "file": "apps/web/src/app/api/treatment-plans/[id]/route.js",
+      "line": 643,
+      "code": "${`Changed plan status from ${prevPlan.status} to ${newStatus}`}"
+    },
+    {
+      "file": "apps/web/src/app/appointments/page.jsx",
+      "line": 1230,
+      "code": "currentStatus={appt.status}"
+    },
+    {
+      "file": "apps/web/src/app/appointments/page.jsx",
+      "line": 2102,
+      "code": "currentStatus={selectedAppt.status}"
+    },
+    {
+      "file": "apps/web/src/app/labs/page.jsx",
+      "line": 630,
+      "code": "value={ord.status}"
+    },
+    {
+      "file": "apps/web/src/app/labs/page.jsx",
+      "line": 967,
+      "code": "value={form.status}"
+    },
+    {
+      "file": "apps/web/src/app/payroll/page.jsx",
+      "line": 284,
+      "code": "<select value={editPayroll.status} onChange={e => setEditPayroll({...editPayroll, status: e.target.value})} style={{ width: \"100%\", padding: \"8px 12px\", borderRadius: 6, border: \"1px solid var(--border-color)\", background: \"var(--bg-surface)\", color: \"var(--text-main)\" }}>"
+    },
+    {
+      "file": "apps/web/src/app/reports/page.jsx",
+      "line": 458,
+      "code": "key={s.status}"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/page.jsx",
+      "line": 1247,
+      "code": "value={planInfo.status}"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 1694,
+      "code": "{appt.status}"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 1922,
+      "code": "{inv.status}"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 2567,
+      "code": "value={procedureForm.status}"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/TreatmentPlanLabOrdersTab.jsx",
+      "line": 725,
+      "code": "value={newOrderForm.status}"
+    },
+    {
+      "file": "apps/web/src/app/xray-viewer/page.jsx",
+      "line": 67,
+      "code": "if (!res.ok) throw new Error(`Server returned ${res.status}`);"
+    },
+    {
+      "file": "apps/web/src/hooks/usePatientXrays.js",
+      "line": 33,
+      "code": "throw new Error(`Failed to load image (${res.status}): ${errorText}`);"
+    },
+    {
+      "file": "apps/web/src/hooks/useUpdateStatus.js",
+      "line": 382,
+      "code": "data?.error || `Failed to start update download (HTTP ${res.status})`,"
+    },
+    {
+      "file": "apps/web/src/hooks/useUpdateStatus.js",
+      "line": 508,
+      "code": "data?.error || `Failed to apply update (HTTP ${res.status})`,"
+    },
+    {
+      "file": "apps/web/src/updater/downloader.ts",
+      "line": 133,
+      "code": "`Download request failed with HTTP ${response.status}: ${response.statusText}`,"
+    },
+    {
+      "file": "apps/web/src/updater/installer.ts",
+      "line": 330,
+      "code": "lastError = `HTTP ${res.status}`;"
+    },
+    {
+      "file": "apps/web/src/__create/fetch.ts",
+      "line": 116,
+      "code": "`Failed to load resource: the server responded with a status of ${result.status} (${result.statusText ?? ''})`,"
+    }
+  ],
+  "serverErrorsDisplayed": [
+    {
+      "file": "apps/web/src/app/patients/[id]/PatientXRays.jsx",
+      "line": 100,
+      "code": "toast.error(data.error || t(\"Upload failed\"));"
+    },
+    {
+      "file": "apps/web/src/app/patients/[id]/PatientXRays.jsx",
+      "line": 121,
+      "code": "toast.error(data.error || t(\"Failed to delete X-Ray\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 226,
+      "code": "toast.error(err.message || t(\"Failed to update plan\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 249,
+      "code": "toast.error(err.message || t(\"Failed to change status\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 314,
+      "code": "toast.error(err.message || t(\"Failed to save procedure\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 334,
+      "code": "toast.error(err.message || t(\"Failed to update procedure status\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 356,
+      "code": "toast.error(err.message || t(\"Failed to delete procedure\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 412,
+      "code": "toast.error(err.message || t(\"Failed to update discount\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 435,
+      "code": "toast.error(err.message || t(\"Failed to add note\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 461,
+      "code": "toast.error(err.message || t(\"Failed to update general notes\"));"
+    },
+    {
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx",
+      "line": 585,
+      "code": "toast.error(err.message || t(\"Failed to create invoice\"));"
+    }
+  ],
+  "findings": [
+    {
+      "id": "I18N-IDENTICAL-AR-EN-A-01",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"A-01\" => \"A-01\".",
+      "evidence": "In ar.json, key \"A-01\" has untranslated English text \"A-01\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-SKU-001",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"SKU-001\" => \"SKU-001\".",
+      "evidence": "In ar.json, key \"SKU-001\" has untranslated English text \"SKU-001\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-patient-email-com",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"patient@email.com\" => \"patient@email.com\".",
+      "evidence": "In ar.json, key \"patient@email.com\" has untranslated English text \"patient@email.com\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-LL--Q3-",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"LL (Q3)\" => \"LL (Q3)\".",
+      "evidence": "In ar.json, key \"LL (Q3)\" has untranslated English text \"LL (Q3)\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-LR--Q4-",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"LR (Q4)\" => \"LR (Q4)\".",
+      "evidence": "In ar.json, key \"LR (Q4)\" has untranslated English text \"LR (Q4)\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-UL--Q2-",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"UL (Q2)\" => \"UL (Q2)\".",
+      "evidence": "In ar.json, key \"UL (Q2)\" has untranslated English text \"UL (Q2)\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-UR--Q1-",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"UR (Q1)\" => \"UR (Q1)\".",
+      "evidence": "In ar.json, key \"UR (Q1)\" has untranslated English text \"UR (Q1)\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-IDENTICAL-AR-EN-VIP",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/locales/ar.json",
+      "description": "Arabic translation is identical to English: \"VIP\" => \"VIP\".",
+      "evidence": "In ar.json, key \"VIP\" has untranslated English text \"VIP\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L131",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:131",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/app/activate/page.jsx:131.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L136",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:136",
+      "description": "User-facing text not wrapped in t(): \"Practice Management System\" (JSX text child).",
+      "evidence": "Hardcoded string \"Practice Management System\" rendered directly at apps/web/src/app/activate/page.jsx:136.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L156",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:156",
+      "description": "User-facing text not wrapped in t(): \"Verifying license\" (JSX text child).",
+      "evidence": "Hardcoded string \"Verifying license\" rendered directly at apps/web/src/app/activate/page.jsx:156.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L167",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:167",
+      "description": "User-facing text not wrapped in t(): \"License Verified\" (JSX text child).",
+      "evidence": "Hardcoded string \"License Verified\" rendered directly at apps/web/src/app/activate/page.jsx:167.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L202",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:202",
+      "description": "User-facing text not wrapped in t(): \"Activating Dream Dental…\" (JSX text child).",
+      "evidence": "Hardcoded string \"Activating Dream Dental…\" rendered directly at apps/web/src/app/activate/page.jsx:202.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L205",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:205",
+      "description": "User-facing text not wrapped in t(): \"Binding license to this machine\" (JSX text child).",
+      "evidence": "Hardcoded string \"Binding license to this machine\" rendered directly at apps/web/src/app/activate/page.jsx:205.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L212",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:212",
+      "description": "User-facing text not wrapped in t(): \"© 2026 Dream Dental. All rights reserved.\" (JSX text child).",
+      "evidence": "Hardcoded string \"© 2026 Dream Dental. All rights reserved.\" rendered directly at apps/web/src/app/activate/page.jsx:212.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L223",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:223",
+      "description": "User-facing text not wrapped in t(): \"Activate Your License\" (JSX text child).",
+      "evidence": "Hardcoded string \"Activate Your License\" rendered directly at apps/web/src/app/activate/page.jsx:223.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L226",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:226",
+      "description": "User-facing text not wrapped in t(): \"Enter the license code provided with your purchase.\" (JSX text child).",
+      "evidence": "Hardcoded string \"Enter the license code provided with your purchase.\" rendered directly at apps/web/src/app/activate/page.jsx:226.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L238",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:238",
+      "description": "User-facing text not wrapped in t(): \"Clinic Name\" (JSX text child).",
+      "evidence": "Hardcoded string \"Clinic Name\" rendered directly at apps/web/src/app/activate/page.jsx:238.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L239",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:239",
+      "description": "User-facing text not wrapped in t(): \"(optional)\" (JSX text child).",
+      "evidence": "Hardcoded string \"(optional)\" rendered directly at apps/web/src/app/activate/page.jsx:239.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L241",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:241",
+      "description": "User-facing text not wrapped in t(): \"Dr. Smith Dental Clinic\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"Dr. Smith Dental Clinic\" rendered directly at apps/web/src/app/activate/page.jsx:241.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L261",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:261",
+      "description": "User-facing text not wrapped in t(): \"License Code *\" (JSX text child).",
+      "evidence": "Hardcoded string \"License Code *\" rendered directly at apps/web/src/app/activate/page.jsx:261.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L264",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:264",
+      "description": "User-facing text not wrapped in t(): \"DREAM-XXXX-XXXX-XXXX\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"DREAM-XXXX-XXXX-XXXX\" rendered directly at apps/web/src/app/activate/page.jsx:264.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L282",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:282",
+      "description": "User-facing text not wrapped in t(): \"Format: DREAM-XXXX-XXXX-XXXX\" (JSX text child).",
+      "evidence": "Hardcoded string \"Format: DREAM-XXXX-XXXX-XXXX\" rendered directly at apps/web/src/app/activate/page.jsx:282.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L299",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:299",
+      "description": "User-facing text not wrapped in t(): \"Activate Dream Dental\" (JSX text child).",
+      "evidence": "Hardcoded string \"Activate Dream Dental\" rendered directly at apps/web/src/app/activate/page.jsx:299.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L309",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/activate/page.jsx:309",
+      "description": "User-facing text not wrapped in t(): \"Your license is bound to this machine. Contact support if you need to transfer your license to a new computer.\" (JSX text child).",
+      "evidence": "Hardcoded string \"Your license is bound to this machine. Contact support if you need to transfer your license to a new computer.\" rendered directly at apps/web/src/app/activate/page.jsx:309.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L211",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:211",
+      "description": "User-facing text not wrapped in t(): \"ALERT\" (JSX text child).",
+      "evidence": "Hardcoded string \"ALERT\" rendered directly at apps/web/src/app/appointments/page.jsx:211.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1676",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:1676",
+      "description": "User-facing text not wrapped in t(): \") —\" (JSX text child).",
+      "evidence": "Hardcoded string \") —\" rendered directly at apps/web/src/app/appointments/page.jsx:1676.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1702",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:1702",
+      "description": "User-facing text not wrapped in t(): \") —\" (JSX text child).",
+      "evidence": "Hardcoded string \") —\" rendered directly at apps/web/src/app/appointments/page.jsx:1702.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1769",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:1769",
+      "description": "User-facing text not wrapped in t(): \"+15m\" (JSX text child).",
+      "evidence": "Hardcoded string \"+15m\" rendered directly at apps/web/src/app/appointments/page.jsx:1769.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1784",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:1784",
+      "description": "User-facing text not wrapped in t(): \"-15m\" (JSX text child).",
+      "evidence": "Hardcoded string \"-15m\" rendered directly at apps/web/src/app/appointments/page.jsx:1784.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1929",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:1929",
+      "description": "User-facing text not wrapped in t(): \"· $\" (JSX text child).",
+      "evidence": "Hardcoded string \"· $\" rendered directly at apps/web/src/app/appointments/page.jsx:1929.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L2236",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:2236",
+      "description": "User-facing text not wrapped in t(): \"+15m\" (JSX text child).",
+      "evidence": "Hardcoded string \"+15m\" rendered directly at apps/web/src/app/appointments/page.jsx:2236.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L2251",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:2251",
+      "description": "User-facing text not wrapped in t(): \"-15m\" (JSX text child).",
+      "evidence": "Hardcoded string \"-15m\" rendered directly at apps/web/src/app/appointments/page.jsx:2251.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L488",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/attendance/page.jsx:488",
+      "description": "User-facing text not wrapped in t(): \"Active\" (JSX text child).",
+      "evidence": "Hardcoded string \"Active\" rendered directly at apps/web/src/app/attendance/page.jsx:488.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L493",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/attendance/page.jsx:493",
+      "description": "User-facing text not wrapped in t(): \"Completed\" (JSX text child).",
+      "evidence": "Hardcoded string \"Completed\" rendered directly at apps/web/src/app/attendance/page.jsx:493.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L506",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/attendance/page.jsx:506",
+      "description": "User-facing text not wrapped in t(): \"Edit\" (JSX text child).",
+      "evidence": "Hardcoded string \"Edit\" rendered directly at apps/web/src/app/attendance/page.jsx:506.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L78",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/audit/page.jsx:78",
+      "description": "User-facing text not wrapped in t(): \"total records\" (JSX text child).",
+      "evidence": "Hardcoded string \"total records\" rendered directly at apps/web/src/app/audit/page.jsx:78.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L277",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/audit/page.jsx:277",
+      "description": "User-facing text not wrapped in t(): \"Page\" (JSX text child).",
+      "evidence": "Hardcoded string \"Page\" rendered directly at apps/web/src/app/audit/page.jsx:277.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L278",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/audit/page.jsx:278",
+      "description": "User-facing text not wrapped in t(): \"total)\" (JSX text child).",
+      "evidence": "Hardcoded string \"total)\" rendered directly at apps/web/src/app/audit/page.jsx:278.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L14",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/billing/page.jsx:14",
+      "description": "User-facing text not wrapped in t(): \"Redirecting to Financial...\" (JSX text child).",
+      "evidence": "Hardcoded string \"Redirecting to Financial...\" rendered directly at apps/web/src/app/billing/page.jsx:14.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L751",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/dental-chart/page.jsx:751",
+      "description": "User-facing text not wrapped in t(): \"Univ #\" (JSX text child).",
+      "evidence": "Hardcoded string \"Univ #\" rendered directly at apps/web/src/app/dental-chart/page.jsx:751.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L752",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/dental-chart/page.jsx:752",
+      "description": "User-facing text not wrapped in t(): \"• FDI #\" (JSX text child).",
+      "evidence": "Hardcoded string \"• FDI #\" rendered directly at apps/web/src/app/dental-chart/page.jsx:752.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L921",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:921",
+      "description": "User-facing text not wrapped in t(): \"Record Payment\" (JSX text child).",
+      "evidence": "Hardcoded string \"Record Payment\" rendered directly at apps/web/src/app/financial/page.jsx:921.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1008",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1008",
+      "description": "User-facing text not wrapped in t(): \"No payments recorded\" (JSX text child).",
+      "evidence": "Hardcoded string \"No payments recorded\" rendered directly at apps/web/src/app/financial/page.jsx:1008.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1154",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1154",
+      "description": "User-facing text not wrapped in t(): \"Create Invoice\" (JSX text child).",
+      "evidence": "Hardcoded string \"Create Invoice\" rendered directly at apps/web/src/app/financial/page.jsx:1154.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1609",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1609",
+      "description": "User-facing text not wrapped in t(): \"Record Payment\" (JSX text child).",
+      "evidence": "Hardcoded string \"Record Payment\" rendered directly at apps/web/src/app/financial/page.jsx:1609.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1658",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1658",
+      "description": "User-facing text not wrapped in t(): \"Invoice\" (JSX text child).",
+      "evidence": "Hardcoded string \"Invoice\" rendered directly at apps/web/src/app/financial/page.jsx:1658.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1834",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1834",
+      "description": "User-facing text not wrapped in t(): \") —\" (JSX text child).",
+      "evidence": "Hardcoded string \") —\" rendered directly at apps/web/src/app/financial/page.jsx:1834.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1887",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1887",
+      "description": "User-facing text not wrapped in t(): \") --\" (JSX text child).",
+      "evidence": "Hardcoded string \") --\" rendered directly at apps/web/src/app/financial/page.jsx:1887.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1966",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:1966",
+      "description": "User-facing text not wrapped in t(): \") *\" (JSX text child).",
+      "evidence": "Hardcoded string \") *\" rendered directly at apps/web/src/app/financial/page.jsx:1966.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L409",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/inventory/page.jsx:409",
+      "description": "User-facing text not wrapped in t(): \"SKU:\" (JSX text child).",
+      "evidence": "Hardcoded string \"SKU:\" rendered directly at apps/web/src/app/inventory/page.jsx:409.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L155",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/login/page.jsx:155",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/app/login/page.jsx:155.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L172",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/login/page.jsx:172",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/app/login/page.jsx:172.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L189",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/login/page.jsx:189",
+      "description": "User-facing text not wrapped in t(): \"Ahmed\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"Ahmed\" rendered directly at apps/web/src/app/login/page.jsx:189.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L198",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/login/page.jsx:198",
+      "description": "User-facing text not wrapped in t(): \"Hassan\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"Hassan\" rendered directly at apps/web/src/app/login/page.jsx:198.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L208",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/login/page.jsx:208",
+      "description": "User-facing text not wrapped in t(): \"admin@dreamdental.com\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"admin@dreamdental.com\" rendered directly at apps/web/src/app/login/page.jsx:208.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L249",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/login/page.jsx:249",
+      "description": "User-facing text not wrapped in t(): \"you@dreamdental.com\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"you@dreamdental.com\" rendered directly at apps/web/src/app/login/page.jsx:249.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L45",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/page.jsx:45",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/app/page.jsx:45.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L605",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/page.jsx:605",
+      "description": "User-facing text not wrapped in t(): \"+966 50 000 0000\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"+966 50 000 0000\" rendered directly at apps/web/src/app/patients/page.jsx:605.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L201",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:201",
+      "description": "User-facing text not wrapped in t(): \"Loading patient profile...\" (JSX text child).",
+      "evidence": "Hardcoded string \"Loading patient profile...\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:201.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L279",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:279",
+      "description": "User-facing text not wrapped in t(): \"File:\" (JSX text child).",
+      "evidence": "Hardcoded string \"File:\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:279.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L946",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:946",
+      "description": "User-facing text not wrapped in t(): \"Contact Numbers\" (JSX text child).",
+      "evidence": "Hardcoded string \"Contact Numbers\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:946.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L962",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:962",
+      "description": "User-facing text not wrapped in t(): \"+966 50 000 0000\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"+966 50 000 0000\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:962.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1039",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1039",
+      "description": "User-facing text not wrapped in t(): \"+ Add Phone\" (JSX text child).",
+      "evidence": "Hardcoded string \"+ Add Phone\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1039.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1044",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1044",
+      "description": "User-facing text not wrapped in t(): \"No phone numbers\" (JSX text child).",
+      "evidence": "Hardcoded string \"No phone numbers\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1044.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1089",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1089",
+      "description": "User-facing text not wrapped in t(): \"PRIMARY\" (JSX text child).",
+      "evidence": "Hardcoded string \"PRIMARY\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1089.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1116",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1116",
+      "description": "User-facing text not wrapped in t(): \"Emergency Contacts\" (JSX text child).",
+      "evidence": "Hardcoded string \"Emergency Contacts\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1116.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1168",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1168",
+      "description": "User-facing text not wrapped in t(): \"Insurance\" (JSX text child).",
+      "evidence": "Hardcoded string \"Insurance\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1168.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1194",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1194",
+      "description": "User-facing text not wrapped in t(): \"Policy:\" (JSX text child).",
+      "evidence": "Hardcoded string \"Policy:\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1194.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1195",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1195",
+      "description": "User-facing text not wrapped in t(): \"· Coverage:\" (JSX text child).",
+      "evidence": "Hardcoded string \"· Coverage:\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1195.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1196",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1196",
+      "description": "User-facing text not wrapped in t(): \"% · Expires:\" (JSX text child).",
+      "evidence": "Hardcoded string \"% · Expires:\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1196.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1225",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1225",
+      "description": "User-facing text not wrapped in t(): \"Patient Timeline\" (JSX text child).",
+      "evidence": "Hardcoded string \"Patient Timeline\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1225.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1229",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1229",
+      "description": "User-facing text not wrapped in t(): \"No timeline events\" (JSX text child).",
+      "evidence": "Hardcoded string \"No timeline events\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1229.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1381",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1381",
+      "description": "User-facing text not wrapped in t(): \"+ Add\" (JSX text child).",
+      "evidence": "Hardcoded string \"+ Add\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1381.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1386",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1386",
+      "description": "User-facing text not wrapped in t(): \"None recorded\" (JSX text child).",
+      "evidence": "Hardcoded string \"None recorded\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1386.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1412",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1412",
+      "description": "User-facing text not wrapped in t(): \"Lifestyle Factors\" (JSX text child).",
+      "evidence": "Hardcoded string \"Lifestyle Factors\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1412.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1485",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1485",
+      "description": "User-facing text not wrapped in t(): \"Medical Notes\" (JSX text child).",
+      "evidence": "Hardcoded string \"Medical Notes\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1485.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1519",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1519",
+      "description": "User-facing text not wrapped in t(): \"Medical Notes\" (JSX text child).",
+      "evidence": "Hardcoded string \"Medical Notes\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1519.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1556",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1556",
+      "description": "User-facing text not wrapped in t(): \"Appointments (\" (JSX text child).",
+      "evidence": "Hardcoded string \"Appointments (\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1556.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1567",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1567",
+      "description": "User-facing text not wrapped in t(): \"+ Book Appointment\" (JSX text child).",
+      "evidence": "Hardcoded string \"+ Book Appointment\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1567.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1579",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1579",
+      "description": "User-facing text not wrapped in t(): \"No appointments yet\" (JSX text child).",
+      "evidence": "Hardcoded string \"No appointments yet\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1579.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1689",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1689",
+      "description": "User-facing text not wrapped in t(): \"Document Management\" (JSX text child).",
+      "evidence": "Hardcoded string \"Document Management\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1689.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1692",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1692",
+      "description": "User-facing text not wrapped in t(): \"Upload and manage X-rays, photos, and documents for this\n                patient.\" (JSX text child).",
+      "evidence": "Hardcoded string \"Upload and manage X-rays, photos, and documents for this\n                patient.\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1692.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1696",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/page.jsx:1696",
+      "description": "User-facing text not wrapped in t(): \"Document upload feature — connect to your file storage to enable\n                uploads.\" (JSX text child).",
+      "evidence": "Hardcoded string \"Document upload feature — connect to your file storage to enable\n                uploads.\" rendered directly at apps/web/src/app/patients/[id]/page.jsx:1696.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-XRayViewer.jsx-L162",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/XRayViewer.jsx:162",
+      "description": "User-facing text not wrapped in t(): \"X-Ray\" (attribute alt).",
+      "evidence": "Hardcoded string \"X-Ray\" rendered directly at apps/web/src/app/patients/[id]/XRayViewer.jsx:162.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L509",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/procedures/page.jsx:509",
+      "description": "User-facing text not wrapped in t(): \"Discount →\" (JSX text child).",
+      "evidence": "Hardcoded string \"Discount →\" rendered directly at apps/web/src/app/procedures/page.jsx:509.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L594",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/procedures/page.jsx:594",
+      "description": "User-facing text not wrapped in t(): \"(Default:\" (JSX text child).",
+      "evidence": "Hardcoded string \"(Default:\" rendered directly at apps/web/src/app/procedures/page.jsx:594.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L109",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:109",
+      "description": "User-facing text not wrapped in t(): \"Reports & Financials\" (JSX text child).",
+      "evidence": "Hardcoded string \"Reports & Financials\" rendered directly at apps/web/src/app/reports/page.jsx:109.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L112",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:112",
+      "description": "User-facing text not wrapped in t(): \"Financial summary, insights, and performance metrics\" (JSX text child).",
+      "evidence": "Hardcoded string \"Financial summary, insights, and performance metrics\" rendered directly at apps/web/src/app/reports/page.jsx:112.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L246",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:246",
+      "description": "User-facing text not wrapped in t(): \"Generating report...\" (JSX text child).",
+      "evidence": "Hardcoded string \"Generating report...\" rendered directly at apps/web/src/app/reports/page.jsx:246.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L378",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:378",
+      "description": "User-facing text not wrapped in t(): \"Staff Payroll & Doctor Commissions\" (JSX text child).",
+      "evidence": "Hardcoded string \"Staff Payroll & Doctor Commissions\" rendered directly at apps/web/src/app/reports/page.jsx:378.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L567",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:567",
+      "description": "User-facing text not wrapped in t(): \"By Dentist\" (JSX text child).",
+      "evidence": "Hardcoded string \"By Dentist\" rendered directly at apps/web/src/app/reports/page.jsx:567.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L621",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:621",
+      "description": "User-facing text not wrapped in t(): \"Dr.\" (JSX text child).",
+      "evidence": "Hardcoded string \"Dr.\" rendered directly at apps/web/src/app/reports/page.jsx:621.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L710",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:710",
+      "description": "User-facing text not wrapped in t(): \"Inventory Status\" (JSX text child).",
+      "evidence": "Hardcoded string \"Inventory Status\" rendered directly at apps/web/src/app/reports/page.jsx:710.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L716",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:716",
+      "description": "User-facing text not wrapped in t(): \"low stock items\" (JSX text child).",
+      "evidence": "Hardcoded string \"low stock items\" rendered directly at apps/web/src/app/reports/page.jsx:716.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L840",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:840",
+      "description": "User-facing text not wrapped in t(): \"LOW STOCK\" (JSX text child).",
+      "evidence": "Hardcoded string \"LOW STOCK\" rendered directly at apps/web/src/app/reports/page.jsx:840.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-root.tsx-L469",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/root.tsx:469",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental — Clinic Management Software\" (JSX text child).",
+      "evidence": "Hardcoded string \"Dream Dental — Clinic Management Software\" rendered directly at apps/web/src/app/root.tsx:469.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L432",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:432",
+      "description": "User-facing text not wrapped in t(): \"postgresql://user:password@host/db?sslmode=require\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"postgresql://user:password@host/db?sslmode=require\" rendered directly at apps/web/src/app/settings/page.jsx:432.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L553",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:553",
+      "description": "User-facing text not wrapped in t(): \"DreamDental\" (JSX text child).",
+      "evidence": "Hardcoded string \"DreamDental\" rendered directly at apps/web/src/app/settings/page.jsx:553.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L638",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:638",
+      "description": "User-facing text not wrapped in t(): \"Update Failed:\" (JSX text child).",
+      "evidence": "Hardcoded string \"Update Failed:\" rendered directly at apps/web/src/app/settings/page.jsx:638.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L641",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:641",
+      "description": "User-facing text not wrapped in t(): \"DreamDental\" (JSX text child).",
+      "evidence": "Hardcoded string \"DreamDental\" rendered directly at apps/web/src/app/settings/page.jsx:641.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L642",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:642",
+      "description": "User-facing text not wrapped in t(): \"is still running. The current installation was not modified.\" (JSX text child).",
+      "evidence": "Hardcoded string \"is still running. The current installation was not modified.\" rendered directly at apps/web/src/app/settings/page.jsx:642.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L703",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:703",
+      "description": "User-facing text not wrapped in t(): \"DELETE EVERYTHING\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"DELETE EVERYTHING\" rendered directly at apps/web/src/app/settings/page.jsx:703.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1587",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/page.jsx:1587",
+      "description": "User-facing text not wrapped in t(): \"x @\" (JSX text child).",
+      "evidence": "Hardcoded string \"x @\" rendered directly at apps/web/src/app/treatment-plans/page.jsx:1587.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1456",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:1456",
+      "description": "User-facing text not wrapped in t(): \"Tooth #\" (JSX text child).",
+      "evidence": "Hardcoded string \"Tooth #\" rendered directly at apps/web/src/app/treatment-plans/[id]/page.jsx:1456.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L2850",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:2850",
+      "description": "User-facing text not wrapped in t(): \"x @\" (JSX text child).",
+      "evidence": "Hardcoded string \"x @\" rendered directly at apps/web/src/app/treatment-plans/[id]/page.jsx:2850.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L1043",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/users/page.jsx:1043",
+      "description": "User-facing text not wrapped in t(): \"+966 50 000 0000\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"+966 50 000 0000\" rendered directly at apps/web/src/app/users/page.jsx:1043.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L353",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:353",
+      "description": "User-facing text not wrapped in t(): \"px →\" (JSX text child).",
+      "evidence": "Hardcoded string \"px →\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:353.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L353",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:353",
+      "description": "User-facing text not wrapped in t(): \"mm =\" (JSX text child).",
+      "evidence": "Hardcoded string \"mm =\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:353.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L353",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:353",
+      "description": "User-facing text not wrapped in t(): \"mm/px\" (JSX text child).",
+      "evidence": "Hardcoded string \"mm/px\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:353.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L399",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:399",
+      "description": "User-facing text not wrapped in t(): \"Failed to load radiograph\" (JSX text child).",
+      "evidence": "Hardcoded string \"Failed to load radiograph\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:399.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L408",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:408",
+      "description": "User-facing text not wrapped in t(): \"Dental X-ray\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dental X-ray\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:408.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L475",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:475",
+      "description": "User-facing text not wrapped in t(): \"px ×\" (JSX text child).",
+      "evidence": "Hardcoded string \"px ×\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:475.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-page.jsx-L475",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:475",
+      "description": "User-facing text not wrapped in t(): \"mm/px\" (JSX text child).",
+      "evidence": "Hardcoded string \"mm/px\" rendered directly at apps/web/src/app/xray-viewer/page.jsx:475.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L98",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:98",
+      "description": "User-facing text not wrapped in t(): \"Back\" (attribute aria-label).",
+      "evidence": "Hardcoded string \"Back\" rendered directly at apps/web/src/app/__create/not-found.tsx:98.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L140",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:140",
+      "description": "User-facing text not wrapped in t(): \"Uh-oh! This page doesn't exist (yet).\" (JSX text child).",
+      "evidence": "Hardcoded string \"Uh-oh! This page doesn't exist (yet).\" rendered directly at apps/web/src/app/__create/not-found.tsx:140.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L144",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:144",
+      "description": "User-facing text not wrapped in t(): \"Looks like \"\" (JSX text child).",
+      "evidence": "Hardcoded string \"Looks like \"\" rendered directly at apps/web/src/app/__create/not-found.tsx:144.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L145",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:145",
+      "description": "User-facing text not wrapped in t(): \"\" isn't part of your project.\n          But no worries, you've got options!\" (JSX text child).",
+      "evidence": "Hardcoded string \"\" isn't part of your project.\n          But no worries, you've got options!\" rendered directly at apps/web/src/app/__create/not-found.tsx:145.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L152",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:152",
+      "description": "User-facing text not wrapped in t(): \"Build it from scratch\" (JSX text child).",
+      "evidence": "Hardcoded string \"Build it from scratch\" rendered directly at apps/web/src/app/__create/not-found.tsx:152.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L153",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:153",
+      "description": "User-facing text not wrapped in t(): \"Create a new page to live at \"\" (JSX text child).",
+      "evidence": "Hardcoded string \"Create a new page to live at \"\" rendered directly at apps/web/src/app/__create/not-found.tsx:153.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L162",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:162",
+      "description": "User-facing text not wrapped in t(): \"Create Page\" (JSX text child).",
+      "evidence": "Hardcoded string \"Create Page\" rendered directly at apps/web/src/app/__create/not-found.tsx:162.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L170",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:170",
+      "description": "User-facing text not wrapped in t(): \"Check out all your project's routes here ↓\" (JSX text child).",
+      "evidence": "Hardcoded string \"Check out all your project's routes here ↓\" rendered directly at apps/web/src/app/__create/not-found.tsx:170.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-not-found.tsx-L178",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/__create/not-found.tsx:178",
+      "description": "User-facing text not wrapped in t(): \"PAGES\" (JSX text child).",
+      "evidence": "Hardcoded string \"PAGES\" rendered directly at apps/web/src/app/__create/not-found.tsx:178.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-AppLayout.jsx-L201",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/AppLayout.jsx:201",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/components/AppLayout.jsx:201.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L351",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:351",
+      "description": "User-facing text not wrapped in t(): \"DreamDental remains fully usable while the update prepares.\" (JSX text child).",
+      "evidence": "Hardcoded string \"DreamDental remains fully usable while the update prepares.\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:351.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L360",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:360",
+      "description": "User-facing text not wrapped in t(): \"DreamDental\" (JSX text child).",
+      "evidence": "Hardcoded string \"DreamDental\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:360.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L361",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:361",
+      "description": "User-facing text not wrapped in t(): \"is ready to install.\" (JSX text child).",
+      "evidence": "Hardcoded string \"is ready to install.\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:361.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L362",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:362",
+      "description": "User-facing text not wrapped in t(): \"Downloaded and verified (SHA-256)\" (JSX text child).",
+      "evidence": "Hardcoded string \"Downloaded and verified (SHA-256)\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:362.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L383",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:383",
+      "description": "User-facing text not wrapped in t(): \"Install Now\" (JSX text child).",
+      "evidence": "Hardcoded string \"Install Now\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:383.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L400",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:400",
+      "description": "User-facing text not wrapped in t(): \"Later\" (JSX text child).",
+      "evidence": "Hardcoded string \"Later\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:400.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L432",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:432",
+      "description": "User-facing text not wrapped in t(): \"DreamDental\" (JSX text child).",
+      "evidence": "Hardcoded string \"DreamDental\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:432.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L433",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:433",
+      "description": "User-facing text not wrapped in t(): \"is still running. The current installation was not modified.\" (JSX text child).",
+      "evidence": "Hardcoded string \"is still running. The current installation was not modified.\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:433.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L451",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:451",
+      "description": "User-facing text not wrapped in t(): \"Expected:\" (JSX text child).",
+      "evidence": "Hardcoded string \"Expected:\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:451.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L452",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:452",
+      "description": "User-facing text not wrapped in t(): \"Received:\" (JSX text child).",
+      "evidence": "Hardcoded string \"Received:\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:452.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-GlobalUpdateNotification.jsx-L511",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/GlobalUpdateNotification.jsx:511",
+      "description": "User-facing text not wrapped in t(): \"Retry\" (JSX text child).",
+      "evidence": "Hardcoded string \"Retry\" rendered directly at apps/web/src/components/GlobalUpdateNotification.jsx:511.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseActivationModal.jsx-L69",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseActivationModal.jsx:69",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/components/LicenseActivationModal.jsx:69.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseActivationModal.jsx-L94",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseActivationModal.jsx:94",
+      "description": "User-facing text not wrapped in t(): \"e.g. DD-XXXX-XXXX-XXXX\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"e.g. DD-XXXX-XXXX-XXXX\" rendered directly at apps/web/src/components/LicenseActivationModal.jsx:94.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseActivationModal.jsx-L112",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseActivationModal.jsx:112",
+      "description": "User-facing text not wrapped in t(): \"e.g. Dr. Smith Dental Clinic\" (attribute placeholder).",
+      "evidence": "Hardcoded string \"e.g. Dr. Smith Dental Clinic\" rendered directly at apps/web/src/components/LicenseActivationModal.jsx:112.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseLockModal.jsx-L68",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseLockModal.jsx:68",
+      "description": "User-facing text not wrapped in t(): \"License Connection Paused\" (JSX text child).",
+      "evidence": "Hardcoded string \"License Connection Paused\" rendered directly at apps/web/src/components/LicenseLockModal.jsx:68.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseLockModal.jsx-L72",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseLockModal.jsx:72",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental requires an active internet connection to verify your clinic license. \n          All local patient records and unsaved edits are safely cached on this machine.\" (JSX text child).",
+      "evidence": "Hardcoded string \"Dream Dental requires an active internet connection to verify your clinic license. \n          All local patient records and unsaved edits are safely cached on this machine.\" rendered directly at apps/web/src/components/LicenseLockModal.jsx:72.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseLockModal.jsx-L84",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseLockModal.jsx:84",
+      "description": "User-facing text not wrapped in t(): \"Attempting to reconnect to license server...\" (JSX text child).",
+      "evidence": "Hardcoded string \"Attempting to reconnect to license server...\" rendered directly at apps/web/src/components/LicenseLockModal.jsx:84.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-LicenseLockModal.jsx-L100",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/LicenseLockModal.jsx:100",
+      "description": "User-facing text not wrapped in t(): \"Retry Connection\" (JSX text child).",
+      "evidence": "Hardcoded string \"Retry Connection\" rendered directly at apps/web/src/components/LicenseLockModal.jsx:100.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-Sidebar.jsx-L124",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/Sidebar.jsx:124",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/components/Sidebar.jsx:124.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-Sidebar.jsx-L138",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/Sidebar.jsx:138",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/components/Sidebar.jsx:138.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-ToothMap.jsx-L151",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/ToothMap.jsx:151",
+      "description": "User-facing text not wrapped in t(): \"Palmer\" (JSX text child).",
+      "evidence": "Hardcoded string \"Palmer\" rendered directly at apps/web/src/components/ToothMap.jsx:151.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-ToothMap.jsx-L169",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/ToothMap.jsx:169",
+      "description": "User-facing text not wrapped in t(): \"Universal (#1-32)\" (JSX text child).",
+      "evidence": "Hardcoded string \"Universal (#1-32)\" rendered directly at apps/web/src/components/ToothMap.jsx:169.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-ToothMap.jsx-L187",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/ToothMap.jsx:187",
+      "description": "User-facing text not wrapped in t(): \"FDI\" (JSX text child).",
+      "evidence": "Hardcoded string \"FDI\" rendered directly at apps/web/src/components/ToothMap.jsx:187.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-ToothStateEditorModal.jsx-L331",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/ToothStateEditorModal.jsx:331",
+      "description": "User-facing text not wrapped in t(): \"Universal #\" (JSX text child).",
+      "evidence": "Hardcoded string \"Universal #\" rendered directly at apps/web/src/components/ToothStateEditorModal.jsx:331.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-ToothStateEditorModal.jsx-L332",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/ToothStateEditorModal.jsx:332",
+      "description": "User-facing text not wrapped in t(): \"• FDI #\" (JSX text child).",
+      "evidence": "Hardcoded string \"• FDI #\" rendered directly at apps/web/src/components/ToothStateEditorModal.jsx:332.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-ToothStateEditorModal.jsx-L614",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/ToothStateEditorModal.jsx:614",
+      "description": "User-facing text not wrapped in t(): \"MOD\" (JSX text child).",
+      "evidence": "Hardcoded string \"MOD\" rendered directly at apps/web/src/components/ToothStateEditorModal.jsx:614.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-TopAppBar.jsx-L57",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/TopAppBar.jsx:57",
+      "description": "User-facing text not wrapped in t(): \"Dream Dental\" (attribute alt).",
+      "evidence": "Hardcoded string \"Dream Dental\" rendered directly at apps/web/src/components/TopAppBar.jsx:57.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-TEXT-UpdateModal.jsx-L260",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/components/UpdateModal.jsx:260",
+      "description": "User-facing text not wrapped in t(): \"DreamDental\" (JSX text child).",
+      "evidence": "Hardcoded string \"DreamDental\" rendered directly at apps/web/src/components/UpdateModal.jsx:260.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-TOLOCALESTRING-route.js-L392",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/appointments/route.js:392",
+      "description": "toLocaleString() called with no locale arguments, falling back to OS system locale.",
+      "evidence": "Call to toLocaleString() at apps/web/src/app/api/appointments/route.js:392.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-route.js-L81",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/reports/route.js:81",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/api/reports/route.js:81.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-route.js-L643",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/treatment-plans/[id]/route.js:643",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/api/treatment-plans/[id]/route.js:643.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L224",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:224",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/appointments/page.jsx:224.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L245",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:245",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/appointments/page.jsx:245.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L261",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:261",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/appointments/page.jsx:261.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L1230",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:1230",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/appointments/page.jsx:1230.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L2102",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/appointments/page.jsx:2102",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/appointments/page.jsx:2102.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L47",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/attendance/page.jsx:47",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/attendance/page.jsx:47.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-TOLOCALESTRING-page.jsx-L78",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/audit/page.jsx:78",
+      "description": "toLocaleString() called with no locale arguments, falling back to OS system locale.",
+      "evidence": "Call to toLocaleString() at apps/web/src/app/audit/page.jsx:78.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-TOLOCALESTRING-page.jsx-L278",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/audit/page.jsx:278",
+      "description": "toLocaleString() called with no locale arguments, falling back to OS system locale.",
+      "evidence": "Call to toLocaleString() at apps/web/src/app/audit/page.jsx:278.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L82",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/dashboard/page.jsx:82",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/dashboard/page.jsx:82.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-TOLOCALESTRING-page.jsx-L517",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/financial/page.jsx:517",
+      "description": "toLocaleString() called with no locale arguments, falling back to OS system locale.",
+      "evidence": "Call to toLocaleString() at apps/web/src/app/financial/page.jsx:517.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L568",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/labs/page.jsx:568",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/labs/page.jsx:568.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L630",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/labs/page.jsx:630",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/labs/page.jsx:630.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L662",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/labs/page.jsx:662",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/labs/page.jsx:662.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L967",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/labs/page.jsx:967",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/labs/page.jsx:967.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-TOLOCALESTRING-page.jsx-L113",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/page.jsx:113",
+      "description": "toLocaleString() called with no locale arguments, falling back to OS system locale.",
+      "evidence": "Call to toLocaleString() at apps/web/src/app/patients/page.jsx:113.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L284",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/payroll/page.jsx:284",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/payroll/page.jsx:284.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L458",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/reports/page.jsx:458",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/reports/page.jsx:458.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-page.jsx-L35",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/settings/page.jsx:35",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/app/settings/page.jsx:35.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L1247",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/page.jsx:1247",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/treatment-plans/page.jsx:1247.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L1694",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:1694",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/treatment-plans/[id]/page.jsx:1694.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L1922",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:1922",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/treatment-plans/[id]/page.jsx:1922.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L2567",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:2567",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/treatment-plans/[id]/page.jsx:2567.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-TreatmentPlanLabOrdersTab.jsx-L725",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/TreatmentPlanLabOrdersTab.jsx:725",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/treatment-plans/[id]/TreatmentPlanLabOrdersTab.jsx:725.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-page.jsx-L67",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/xray-viewer/page.jsx:67",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/app/xray-viewer/page.jsx:67.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-usePatientXrays.js-L33",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/hooks/usePatientXrays.js:33",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/hooks/usePatientXrays.js:33.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-useUpdateStatus.js-L382",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/hooks/useUpdateStatus.js:382",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/hooks/useUpdateStatus.js:382.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-useUpdateStatus.js-L508",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/hooks/useUpdateStatus.js:508",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/hooks/useUpdateStatus.js:508.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-downloader.ts-L133",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/updater/downloader.ts:133",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/updater/downloader.ts:133.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-installer.ts-L330",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/updater/installer.ts:330",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/updater/installer.ts:330.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L58",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:58",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:58.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L89",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:89",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:89.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L112",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:112",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:112.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L135",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:135",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:135.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L164",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:164",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:164.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L187",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:187",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:187.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L226",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:226",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:226.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L278",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:278",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:278.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-time.js-L318",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/time.js:318",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/time.js:318.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L31",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:31",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:31.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L165",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:165",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:165.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L166",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:166",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:166.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L167",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:167",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:167.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L168",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:168",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:168.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L169",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:169",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:169.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-useTime.jsx-L172",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/useTime.jsx:172",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/useTime.jsx:172.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-HARDCODED-LOCALE-working-hours.js-L62",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/utils/working-hours.js:62",
+      "description": "Hard-coded locale \"en-US\" ignores active Arabic language context.",
+      "evidence": "Hardcoded \"en-US\" in apps/web/src/utils/working-hours.js:62.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-RAW-ENUM-fetch.ts-L116",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/__create/fetch.ts:116",
+      "description": "Raw database enum value rendered directly to user without translation.",
+      "evidence": "Pattern like {order.status} rendered in JSX without t() at apps/web/src/__create/fetch.ts:116.",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-PatientXRays.jsx-L100",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/PatientXRays.jsx:100",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/patients/[id]/PatientXRays.jsx:100: \"toast.error(data.error || t(\"Upload failed\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-PatientXRays.jsx-L121",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/patients/[id]/PatientXRays.jsx:121",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/patients/[id]/PatientXRays.jsx:121: \"toast.error(data.error || t(\"Failed to delete X-Ray\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L226",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:226",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:226: \"toast.error(err.message || t(\"Failed to update plan\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L249",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:249",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:249: \"toast.error(err.message || t(\"Failed to change status\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L314",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:314",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:314: \"toast.error(err.message || t(\"Failed to save procedure\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L334",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:334",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:334: \"toast.error(err.message || t(\"Failed to update procedure status\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L356",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:356",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:356: \"toast.error(err.message || t(\"Failed to delete procedure\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L412",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:412",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:412: \"toast.error(err.message || t(\"Failed to update discount\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L435",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:435",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:435: \"toast.error(err.message || t(\"Failed to add note\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L461",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:461",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:461: \"toast.error(err.message || t(\"Failed to update general notes\"));\".",
+      "fixSize": "S"
+    },
+    {
+      "id": "I18N-SERVER-ERROR-TOAST-page.jsx-L585",
+      "category": "LOCALIZATION",
+      "severity": "LOW",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/treatment-plans/[id]/page.jsx:585",
+      "description": "Raw English server error message passed directly to toast.error() without localization.",
+      "evidence": "Displays un-localized server error message at apps/web/src/app/treatment-plans/[id]/page.jsx:585: \"toast.error(err.message || t(\"Failed to create invoice\"));\".",
+      "fixSize": "S"
+    }
+  ]
+}

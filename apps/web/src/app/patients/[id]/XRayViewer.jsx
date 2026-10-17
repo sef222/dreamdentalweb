@@ -161,7 +161,7 @@ export default function XRayViewer({ xray, onClose, onDelete }) {
           ) : imageUrl ? (
             <img
               src={imageUrl}
-              alt="X-Ray"
+              alt={t("X-Ray")}
               className="max-w-none max-h-none select-none"
               style={{
                 transform: `scale(${scale}) rotate(${rotation}deg)`,

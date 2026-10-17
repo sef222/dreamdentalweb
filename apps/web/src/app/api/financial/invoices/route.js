@@ -353,7 +353,7 @@ export async function POST(request) {
         FROM dental_lab_orders lo
         LEFT JOIN dental_invoices i ON lo.invoice_id = i.id
         WHERE lo.id = ANY(${labOrderIdsToUpdate}::int[])
-        FOR UPDATE
+        FOR UPDATE OF lo
       `;
       const labMap = new Map(dbLabOrders.map((lo) => [Number(lo.id), lo]));
       for (const rawId of labOrderIdsToUpdate) {
@@ -403,17 +403,38 @@ export async function POST(request) {
       }
     }
 
-    const nextInvoice = await sql`
-      SELECT nextval(pg_get_serial_sequence('dental_invoices', 'id')) AS id
-    `;
-    const invoiceId = parseInt(nextInvoice?.[0]?.id || 1, 10);
-    const invNum = `INV-${String(invoiceId).padStart(6, "0")}`;
+    let invoiceId = 1;
+    try {
+      const nextInvoice = await sql`
+        SELECT nextval(pg_get_serial_sequence('dental_invoices', 'id')) AS id
+      `;
+      invoiceId = parseInt(nextInvoice?.[0]?.id || 1, 10);
+    } catch {
+      const maxRes = await sql`SELECT COALESCE(MAX(id), 0) as max_id FROM dental_invoices`;
+      invoiceId = parseInt(maxRes?.[0]?.max_id || 0, 10) + 1;
+    }
+    const maxRes = await sql`SELECT COALESCE(MAX(id), 0) as max_id FROM dental_invoices`;
+    const maxId = parseInt(maxRes?.[0]?.max_id || 0, 10);
+    if (invoiceId <= maxId) {
+      try {
+        await sql`SELECT setval(pg_get_serial_sequence('dental_invoices', 'id'), ${maxId} + 1, true)`;
+      } catch {}
+      invoiceId = maxId + 1;
+    }
+    let invNum = `INV-${String(invoiceId).padStart(6, "0")}`;
+    const existingNum = await sql`SELECT id FROM dental_invoices WHERE invoice_number = ${invNum} LIMIT 1`;
+    if (existingNum.length > 0) {
+      invNum = `INV-${String(invoiceId).padStart(6, "0")}-${Date.now().toString().slice(-4)}`;
+    }
 
     const itemsToInsert = [];
     for (const item of calculatedItems) {
       const quantity = parseFloat(item.quantity || 1);
-      const itemTotal = quantity * parseFloat(item.discounted_unit_price ?? item.unit_price ?? 0);
+      const unitPrice = parseFloat(item.unit_price || 0);
+      const discountedUnitPrice = item.discounted_unit_price != null ? parseFloat(item.discounted_unit_price) : unitPrice;
+      const itemTotal = quantity * discountedUnitPrice;
       const manualOverride = Boolean(item.manual_price_override || item.manual_override);
+      const description = (item.description || item.name || item.procedure_name || "Invoice Item").trim() || "Invoice Item";
 
       itemsToInsert.push([
         invoiceId,
@@ -421,9 +442,9 @@ export async function POST(request) {
         item.source_id || null,
         item.appointment_id || null,
         item.treatment_plan_id || null,
-        item.description,
-        item.quantity,
-        item.unit_price,
+        description,
+        quantity,
+        unitPrice,
         itemTotal,
         item.original_unit_price || null,
         item.discounted_unit_price || null,
@@ -539,7 +560,7 @@ export async function POST(request) {
       return operations;
     });
 
-    const createdInvoice = transactionResults[0][0];
+    const createdInvoice = (Array.isArray(transactionResults?.[0]) ? transactionResults[0][0] : transactionResults?.[0]) || {};
 
     const patientRes = await sql`
       SELECT first_name || ' ' || last_name as name FROM dental_patients WHERE id = ${patient_id}

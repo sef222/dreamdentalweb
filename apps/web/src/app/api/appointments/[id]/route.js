@@ -11,6 +11,7 @@ import { syncAppointmentProceduresToTreatmentPlan, updatePlanEstimatedCost } fro
 import { reconcileAppointmentInventory } from "../../utils/inventory-reconciliation.js";
 import { runInventoryReconciliationMigration } from "../../utils/migration.js";
 import { apiError, ERROR_CODES } from "../../utils/api-localization.js";
+import { ensureBundleWorkflowSchema } from "../../utils/procedure-pricing.js";
 
 export async function GET(request, { params }) {
   const user = await getAuthUser(request);
@@ -38,7 +39,9 @@ export async function GET(request, { params }) {
     return Response.json({ error: "Appointment not found" }, { status: 404 });
 
   const procedures = await sql`
-    SELECT ap.*, pt.name as template_name, pt.emoji as template_emoji, pt.default_cost
+    SELECT ap.*, pt.name as template_name, pt.name as procedure_name, pt.emoji as template_emoji, pt.default_cost, pt.estimated_duration_minutes,
+      COALESCE(ap.discounted_unit_price, ap.original_unit_price, ap.cost_override, pt.default_cost, 0) as unit_price,
+      COALESCE(ap.discounted_unit_price, ap.cost_override, pt.default_cost, 0) as cost
     FROM dental_appointment_procedures ap
     LEFT JOIN dental_procedure_templates pt ON ap.template_id = pt.id
     WHERE ap.appointment_id = ${id}
@@ -63,8 +66,13 @@ export async function GET(request, { params }) {
       delete p.cost_override;
       delete p.original_unit_price;
       delete p.discounted_unit_price;
+      delete p.unit_price;
+      delete p.cost;
     }
   }
+
+  rows[0].procedures = procedures;
+  rows[0].lab_orders = lab_orders;
 
   return Response.json({ appointment: rows[0], procedures, lab_orders });
 }
@@ -83,6 +91,7 @@ export async function PUT(request, { params }) {
     return Response.json({ error: "Not found" }, { status: 404 });
 
   const body = await request.json();
+  await ensureBundleWorkflowSchema();
   const {
     patient_id,
     dentist_id,
@@ -210,66 +219,71 @@ export async function PUT(request, { params }) {
     }
   }
 
-  if (items && Array.isArray(items) && items.length > 0) {
+  if (items !== undefined && Array.isArray(items)) {
     await sql`DELETE FROM dental_appointment_procedures WHERE appointment_id = ${id}`;
-    const itemsToInsert = [];
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      if (!item.template_id) continue;
-      itemsToInsert.push([
-        id,
-        item.template_id,
-        item.source_bundle_id || null,
-        item.source_bundle_name || null,
-        item.bundle_instance_id || null,
-        item.bundle_sort_order ?? i,
-        item.original_unit_price || item.unit_price || item.cost || null,
-        item.discounted_unit_price || null,
-        item.bundle_discount_amount || 0,
-        item.bundle_discount_type || null,
-        item.manual_price_override || item.manual_override || false,
-        item.pricing_rule_id || null,
-        item.pricing_rule_name || null,
-        item.discounted_unit_price || item.unit_price || item.cost || null,
-        'pending'
-      ]);
-    }
+    if (items.length > 0) {
+      const itemsToInsert = [];
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const tid = procedureIdFromValue(item.template_id);
+        if (!tid) continue;
+        itemsToInsert.push([
+          id,
+          tid,
+          item.source_bundle_id || null,
+          item.source_bundle_name || null,
+          item.bundle_instance_id || null,
+          item.bundle_sort_order ?? i,
+          item.original_unit_price || item.unit_price || item.cost || null,
+          item.discounted_unit_price || null,
+          item.bundle_discount_amount || 0,
+          item.bundle_discount_type || null,
+          item.manual_price_override || item.manual_override || false,
+          item.pricing_rule_id || null,
+          item.pricing_rule_name || null,
+          item.cost_override ?? item.discounted_unit_price ?? item.unit_price ?? item.cost ?? null,
+          'pending'
+        ]);
+      }
 
-    if (itemsToInsert.length > 0) {
-      const cols = 15;
-      const valuesStr = itemsToInsert.map((_, i) =>
-        `(${Array.from({length: cols}, (_, j) => `$${i * cols + j + 1}`).join(', ')})`
-      ).join(', ');
+      if (itemsToInsert.length > 0) {
+        const cols = 15;
+        const valuesStr = itemsToInsert.map((_, i) =>
+          `(${Array.from({length: cols}, (_, j) => `$${i * cols + j + 1}`).join(', ')})`
+        ).join(', ');
 
-      const flatValues = itemsToInsert.flat();
-      const insertQuery = `
-        INSERT INTO dental_appointment_procedures (
-          appointment_id, template_id, source_bundle_id, source_bundle_name,
-          bundle_instance_id, bundle_sort_order, original_unit_price, discounted_unit_price,
-          bundle_discount_amount, bundle_discount_type, manual_price_override,
-          pricing_rule_id, pricing_rule_name, cost_override, status
-        )
-        VALUES ${valuesStr}
-      `;
-      await sql(insertQuery, flatValues);
+        const flatValues = itemsToInsert.flat();
+        const insertQuery = `
+          INSERT INTO dental_appointment_procedures (
+            appointment_id, template_id, source_bundle_id, source_bundle_name,
+            bundle_instance_id, bundle_sort_order, original_unit_price, discounted_unit_price,
+            bundle_discount_amount, bundle_discount_type, manual_price_override,
+            pricing_rule_id, pricing_rule_name, cost_override, status
+          )
+          VALUES ${valuesStr}
+        `;
+        await sql(insertQuery, flatValues);
+      }
     }
-  } else if (body.template_ids && Array.isArray(body.template_ids) && body.template_ids.length > 0) {
+  } else if (body.template_ids !== undefined && Array.isArray(body.template_ids)) {
     await sql`DELETE FROM dental_appointment_procedures WHERE appointment_id = ${id}`;
-    const tidsToInsert = [];
-    for (const tid of body.template_ids) {
-      const procedureId = procedureIdFromValue(tid);
-      if (!procedureId || String(tid).startsWith("bundle:")) continue;
-      tidsToInsert.push([id, procedureId, 'pending']);
+    if (body.template_ids.length > 0) {
+      const tidsToInsert = [];
+      for (const tid of body.template_ids) {
+        const procedureId = procedureIdFromValue(tid);
+        if (!procedureId || String(tid).startsWith("bundle:")) continue;
+        tidsToInsert.push([id, procedureId, 'pending']);
+      }
+      if (tidsToInsert.length > 0) {
+        const valuesStr = tidsToInsert.map((_, i) => `($${i * 3 + 1}, $${i * 3 + 2}, $${i * 3 + 3})`).join(', ');
+        const flatValues = tidsToInsert.flat();
+        await sql(`
+          INSERT INTO dental_appointment_procedures (appointment_id, template_id, status)
+          VALUES ${valuesStr}
+        `, flatValues);
+      }
     }
-    if (tidsToInsert.length > 0) {
-      const valuesStr = tidsToInsert.map((_, i) => `($${i * 3 + 1}, $${i * 3 + 2}, $${i * 3 + 3})`).join(', ');
-      const flatValues = tidsToInsert.flat();
-      await sql(`
-        INSERT INTO dental_appointment_procedures (appointment_id, template_id, status)
-        VALUES ${valuesStr}
-      `, flatValues);
-    }
-  } else if (body.template_id) {
+  } else if (body.template_id !== undefined && body.template_id) {
     await sql`DELETE FROM dental_appointment_procedures WHERE appointment_id = ${id}`;
     const procedureId = procedureIdFromValue(body.template_id);
     if (procedureId && !String(body.template_id).startsWith("bundle:")) {

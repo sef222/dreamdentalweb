@@ -69,7 +69,7 @@ export default function PatientPage({ params }) {
     if (n >= 61 && n <= 65) return `TL-${String.fromCharCode(64 + (n - 60))}`;
     if (n >= 81 && n <= 85) return `BR-${String.fromCharCode(64 + (n - 80))}`;
     if (n >= 71 && n <= 75) return `BL-${String.fromCharCode(64 + (n - 70))}`;
-    return `Tooth ${tooth}`;
+    return t("Tooth {number}", { number: tooth });
   };
 
   useEffect(() => {
@@ -119,7 +119,7 @@ export default function PatientPage({ params }) {
         emergency: d.emergency,
       });
     } catch (e) {
-      setError("Patient not found");
+      setError(t("Patient not found"));
     } finally {
       setLoading(false);
     }
@@ -140,14 +140,14 @@ export default function PatientPage({ params }) {
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error();
-      setSuccess("Patient updated!");
+      setSuccess(t("Patient updated!"));
       setEditing(false);
       invalidateCache("/api/patients");
       invalidateCache("/api/reports");
       load();
       setTimeout(() => setSuccess(""), 3000);
     } catch (e) {
-      setError("Failed to save changes");
+      setError(t("Failed to save changes"));
     } finally {
       setSaving(false);
     }
@@ -155,7 +155,7 @@ export default function PatientPage({ params }) {
 
   const handleDelete = async () => {
     const patientName = `${patient?.first_name || ""} ${patient?.last_name || ""}`.trim();
-    if (!window.confirm(`Deactivate ${patientName || "this patient"}? They will be removed from the active patient list.`)) return;
+    if (!window.confirm(t("Deactivate {name}? They will be removed from the active patient list.", { name: patientName || t("this patient") }))) return;
 
     setDeleting(true);
     setError("");
@@ -166,10 +166,10 @@ export default function PatientPage({ params }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       const result = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(result.error || "Failed to delete patient");
+      if (!res.ok) throw new Error(result.error || t("Failed to delete patient"));
       navigate("/patients");
     } catch (e) {
-      setError(e.message || "Failed to delete patient");
+      setError(e.message || t("Failed to delete patient"));
       setDeleting(false);
     }
   };
@@ -199,7 +199,7 @@ export default function PatientPage({ params }) {
             fontFamily: "Inter, sans-serif",
           }}
         >
-          Loading patient profile...
+          {t("Loading patient profile...")}
         </div>
       </AppLayout>
     );
@@ -276,8 +276,8 @@ export default function PatientPage({ params }) {
                   {patient.first_name} {patient.last_name}
                 </h1>
                 <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  <Badge status="active">File: {patient.file_number}</Badge>
-                  {patient.gender && <Badge>{patient.gender}</Badge>}
+                  <Badge status="active">{t("File:")} {patient.file_number}</Badge>
+                  {patient.gender && <Badge>{t(patient.gender) || patient.gender}</Badge>}
                   {patient.blood_type && (
                     <Badge status="overdue">
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -377,31 +377,41 @@ export default function PatientPage({ params }) {
               overflowX: "auto"
             }}
           >
-            {TABS.map((tabKey) => (
-              <button
-                key={tabKey}
-                onClick={() => setTab(tabKey)}
-                style={{
-                  padding: "12px 4px",
-                  border: "none",
-                  borderBottom: tab === tabKey ? "2px solid var(--primary)" : "2px solid transparent",
-                  backgroundColor: "transparent",
-                  color: tab === tabKey ? "var(--text-main)" : "var(--text-muted)",
-                  fontSize: 14,
-                  fontWeight: tab === tabKey ? 600 : 500,
-                  cursor: "pointer",
-                  marginBottom: -1,
-                  fontFamily: "Inter, sans-serif",
-                  textTransform: "capitalize",
-                  whiteSpace: "nowrap",
-                  transition: "all 0.2s"
-                }}
-                onMouseEnter={e => e.currentTarget.style.color = tab === tabKey ? "var(--text-main)" : "var(--text-secondary)"}
-                onMouseLeave={e => e.currentTarget.style.color = tab === tabKey ? "var(--text-main)" : "var(--text-muted)"}
-              >
-                {t(tabKey.replace("_", " "))}
-              </button>
-            ))}
+            {TABS.map((tabKey) => {
+              const tabLabels = {
+                overview: "Overview",
+                appointments: "Appointments",
+                dental_chart: "Dental Chart",
+                notes: "Notes",
+                xrays: "Xrays",
+              };
+              const label = t(tabLabels[tabKey] || tabKey.replace("_", " "));
+              return (
+                <button
+                  key={tabKey}
+                  onClick={() => setTab(tabKey)}
+                  style={{
+                    padding: "12px 4px",
+                    border: "none",
+                    borderBottom: tab === tabKey ? "2px solid var(--primary)" : "2px solid transparent",
+                    backgroundColor: "transparent",
+                    color: tab === tabKey ? "var(--text-main)" : "var(--text-muted)",
+                    fontSize: 14,
+                    fontWeight: tab === tabKey ? 600 : 500,
+                    cursor: "pointer",
+                    marginBottom: -1,
+                    fontFamily: "Inter, sans-serif",
+                    textTransform: "capitalize",
+                    whiteSpace: "nowrap",
+                    transition: "all 0.2s"
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.color = tab === tabKey ? "var(--text-main)" : "var(--text-secondary)"}
+                  onMouseLeave={e => e.currentTarget.style.color = tab === tabKey ? "var(--text-main)" : "var(--text-muted)"}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
         <div style={{ padding: "24px 0px" }}>
@@ -515,8 +525,8 @@ export default function PatientPage({ params }) {
                   return displayEntries.map((entry, idx) => (
                     <div key={idx} style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 8, padding: 16, display: "flex", justifyContent: "space-between" }}>
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: 14 }}>{getToothLabel(entry.display_tooth)}: {entry.condition}</div>
-                        <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{entry.notes || "No notes"}</div>
+                        <div style={{ fontWeight: 600, fontSize: 14 }}>{getToothLabel(entry.display_tooth)}: {t(entry.condition) || entry.condition}</div>
+                        <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{entry.notes || t("No notes")}</div>
                       </div>
                       <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
                         {formatDate(entry.recorded_at)}
@@ -944,7 +954,7 @@ export default function PatientPage({ params }) {
                       marginTop: 0,
                     }}
                   >
-                    Contact Numbers
+                    {t("Contact Numbers")}
                   </h3>
                   {editing ? (
                     <div>
@@ -1037,12 +1047,12 @@ export default function PatientPage({ params }) {
                           padding: 0,
                         }}
                       >
-                        + Add Phone
+                        {t("+ Add Phone")}
                       </button>
                     </div>
                   ) : phones.length === 0 ? (
                     <div style={{ color: "var(--text-muted)", fontSize: 13 }}>
-                      No phone numbers
+                      {t("No phone numbers")}
                     </div>
                   ) : (
                     phones.map((ph) => (
@@ -1074,7 +1084,7 @@ export default function PatientPage({ params }) {
                             borderRadius: 4,
                           }}
                         >
-                          {ph.label}
+                          {t(ph.label) || ph.label}
                         </span>
                         {ph.is_primary && (
                           <span
@@ -1087,7 +1097,7 @@ export default function PatientPage({ params }) {
                               border: "1px solid var(--primary-border)",
                             }}
                           >
-                            PRIMARY
+                            {t("PRIMARY")}
                           </span>
                         )}
                       </div>
@@ -1114,7 +1124,7 @@ export default function PatientPage({ params }) {
                         marginTop: 0,
                       }}
                     >
-                      Emergency Contacts
+                      {t("Emergency Contacts")}
                     </h3>
                     {emergency.map((ec) => (
                       <div
@@ -1140,7 +1150,7 @@ export default function PatientPage({ params }) {
                             marginTop: 2,
                           }}
                         >
-                          {ec.relationship} · {ec.phone}
+                          {t(ec.relationship) || ec.relationship} · {ec.phone}
                         </div>
                       </div>
                     ))}
@@ -1166,7 +1176,7 @@ export default function PatientPage({ params }) {
                         marginTop: 0,
                       }}
                     >
-                      Insurance
+                      {t("Insurance")}
                     </h3>
                     {insurance.map((ins) => (
                       <div
@@ -1192,10 +1202,10 @@ export default function PatientPage({ params }) {
                             marginTop: 2,
                           }}
                         >
-                          Policy: {ins.policy_number} · Coverage:{" "}
-                          {ins.coverage_percentage}% · Expires:{" "}
+                          {t("Policy:")} {ins.policy_number} · {t("Coverage:")}{" "}
+                          {ins.coverage_percentage}% · {t("Expires:")}{" "}
                           {ins.expiry_date
-                            ? new Date(ins.expiry_date).toLocaleDateString()
+                            ? formatDate(ins.expiry_date)
                             : "—"}
                         </div>
                       </div>
@@ -1223,11 +1233,11 @@ export default function PatientPage({ params }) {
                     marginTop: 0,
                   }}
                 >
-                  Patient Timeline
+                  {t("Patient Timeline")}
                 </h3>
                 {timeline.length === 0 ? (
                   <div style={{ color: "var(--text-muted)", fontSize: 13 }}>
-                    No timeline events
+                    {t("No timeline events")}
                   </div>
                 ) : (
                   timeline.map((ev) => (
@@ -1279,7 +1289,7 @@ export default function PatientPage({ params }) {
                             marginTop: 4,
                           }}
                         >
-                          {new Date(ev.event_date).toLocaleString("en")}
+                          {formatDateTime(ev.event_date)}
                         </div>
                       </div>
                     </div>
@@ -1324,7 +1334,7 @@ export default function PatientPage({ params }) {
                         marginTop: 0,
                       }}
                     >
-                      {labels[field]}
+                      {t(labels[field])}
                     </h3>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       {items.map((item, i) => (
@@ -1366,7 +1376,7 @@ export default function PatientPage({ params }) {
                         <button
                           type="button"
                           onClick={() => {
-                            const val = prompt(`Add ${labels[field]}:`);
+                            const val = prompt(`${t("Add")} ${t(labels[field])}:`);
                             if (val) addToArray(field, val.trim());
                           }}
                           style={{
@@ -1379,12 +1389,12 @@ export default function PatientPage({ params }) {
                             cursor: "pointer",
                           }}
                         >
-                          + Add
+                          {t("+ Add")}
                         </button>
                       )}
                       {items.length === 0 && !editing && (
                         <span style={{ color: "var(--text-muted)", fontSize: 13 }}>
-                          None recorded
+                          {t("None recorded")}
                         </span>
                       )}
                     </div>
@@ -1410,7 +1420,7 @@ export default function PatientPage({ params }) {
                     marginTop: 0,
                   }}
                 >
-                  Lifestyle Factors
+                  {t("Lifestyle Factors")}
                 </h3>
                 <div style={{ display: "flex", gap: 16 }}>
                   {["smoking", "alcohol"].map((field) => {
@@ -1449,14 +1459,14 @@ export default function PatientPage({ params }) {
                             textTransform: "capitalize",
                           }}
                         >
-                          {field}:{" "}
+                          {t(field)}:{" "}
                           <span
                             style={{
                               color: val ? "var(--danger)" : "var(--success)",
                               fontWeight: 700,
                             }}
                           >
-                            {val ? "Yes" : "No"}
+                            {val ? t("Yes") : t("No")}
                           </span>
                         </span>
                       </div>
@@ -1483,7 +1493,7 @@ export default function PatientPage({ params }) {
                       marginTop: 0,
                     }}
                   >
-                    Medical Notes
+                    {t("Medical Notes")}
                   </h3>
                   <textarea
                     value={form.medical?.notes || ""}
@@ -1517,7 +1527,7 @@ export default function PatientPage({ params }) {
                       marginTop: 0,
                     }}
                   >
-                    Medical Notes
+                    {t("Medical Notes")}
                   </h3>
                   <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: 0 }}>
                     {medical.notes}
@@ -1554,7 +1564,7 @@ export default function PatientPage({ params }) {
                     margin: 0,
                   }}
                 >
-                  Appointments ({appointments.length})
+                  {t("Appointments")} ({appointments.length})
                 </h3>
                 <a
                   href={`/appointments?patient=${id}`}
@@ -1565,7 +1575,7 @@ export default function PatientPage({ params }) {
                     fontWeight: 500,
                   }}
                 >
-                  + Book Appointment
+                  {t("+ Book Appointment")}
                 </a>
               </div>
               {appointments.length === 0 ? (
@@ -1577,7 +1587,7 @@ export default function PatientPage({ params }) {
                     fontSize: 13,
                   }}
                 >
-                  No appointments yet
+                  {t("No appointments yet")}
                 </div>
               ) : (
                 appointments.map((appt, i) => (
@@ -1624,7 +1634,7 @@ export default function PatientPage({ params }) {
                           gap: 8,
                         }}
                       >
-                        <span>{appt.treatment_type || "General Consultation"}</span>
+                        <span>{t(appt.treatment_type) || t("General Consultation")}</span>
                         {(appt.has_lab_ready || appt.has_lab_order || (appt.lab_orders && appt.lab_orders.length > 0)) && (
                           <span
                             style={{
@@ -1640,7 +1650,7 @@ export default function PatientPage({ params }) {
                               gap: 3,
                             }}
                           >
-                            <TestTube className="h-5 w-5 inline-block" /> {appt.has_lab_ready ? "Lab Ready" : (appt.status === "completed" || appt.lab_orders?.every(l => l.status === "delivered") ? "Lab Completed" : "Lab Linked")}
+                            <TestTube className="h-5 w-5 inline-block" /> {appt.has_lab_ready ? t("Lab Ready") : (appt.status === "completed" || appt.lab_orders?.every(l => l.status === "delivered") ? t("Lab Completed") : t("Lab Linked"))}
                           </span>
                         )}
                       </div>
@@ -1659,7 +1669,7 @@ export default function PatientPage({ params }) {
                         borderRadius: 999,
                       }}
                     >
-                      {appt.status.replace("_", " ").toUpperCase()}
+                      {t(appt.status) || appt.status.replace("_", " ").toUpperCase()}
                     </span>
                   </div>
                 ))
@@ -1687,15 +1697,13 @@ export default function PatientPage({ params }) {
                   marginBottom: 8,
                 }}
               >
-                Document Management
+                {t("Document Management")}
               </h3>
               <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 20 }}>
-                Upload and manage X-rays, photos, and documents for this
-                patient.
+                {t("Upload and manage X-rays, photos, and documents for this patient.")}
               </p>
               <p style={{ color: "var(--text-muted)", fontSize: 12 }}>
-                Document upload feature — connect to your file storage to enable
-                uploads.
+                {t("Document upload feature — connect to your file storage to enable uploads.")}
               </p>
             </div>
           )}

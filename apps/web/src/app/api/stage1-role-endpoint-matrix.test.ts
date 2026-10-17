@@ -52,6 +52,7 @@ import { GET as getTreatmentPlans } from './treatment-plans/route.js';
 import { GET as getInventory } from './inventory/route.js';
 import { GET as getInventoryById } from './inventory/[id]/route.js';
 import { GET as getPayroll } from './payroll/route.js';
+import { GET as getReports } from './reports/route.js';
 import { GET as getPatientXrays, POST as postPatientXrays } from './patients/[id]/xrays/route.js';
 import { POST as postDentalChartDefinitions } from './dental-chart/definitions/route.js';
 import { GET as getPatientUnbilled } from './patients/[id]/unbilled/route.js';
@@ -542,6 +543,57 @@ describe('Stage 1 - Permission & Privacy Hardening: Money Visibility & Invoiced 
       });
       const res = await postDentalChartDefinitions(req);
       expect(res.status).toBe(200);
+    });
+
+    it('loads GET /api/reports?type=dashboard for Administrator without distinct bind parameters across SELECT and GROUP BY/ORDER BY', async () => {
+      setMockUser({ id: 1, role_name: 'Administrator', permissions: [] });
+      setMockSqlHandler((stringsOrQuery: any, ...values: any[]) => {
+        if (Array.isArray(stringsOrQuery)) {
+          const parameterizedSql = stringsOrQuery.reduce(
+            (acc: string, part: string, idx: number) =>
+              idx < values.length ? `${acc}${part}$${idx + 1}` : `${acc}${part}`,
+            '',
+          );
+          if (/GROUP BY/i.test(parameterizedSql) && /AT TIME ZONE \$\d+/i.test(parameterizedSql)) {
+            const tzParams = [...parameterizedSql.matchAll(/AT TIME ZONE \$(\d+)/gi)].map((m) => m[1]);
+            if (new Set(tzParams).size > 1) {
+              throw new Error(
+                'column "dental_payments.created_at" must appear in the GROUP BY clause or be used in an aggregate function',
+              );
+            }
+          }
+          if (parameterizedSql.includes("TO_CHAR(day, 'Dy')")) {
+            return [{ name: 'Fri', revenue: '1250.00' }];
+          }
+          if (parameterizedSql.includes("DATE_TRUNC('month'")) {
+            return [{ month: '2026-10-01T00:00:00.000Z', revenue: '5000.00' }];
+          }
+        }
+        return [];
+      });
+
+      const res = await getReports(new Request('http://localhost/api/reports?type=dashboard'));
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.can_view_financial).toBe(true);
+      expect(body.revenueData).toEqual([{ name: 'Fri', revenue: 1250 }]);
+      expect(body.monthly_revenue).toEqual([{ month: '2026-10-01T00:00:00.000Z', revenue: '5000.00' }]);
+    });
+
+    it('masks financial metrics on GET /api/reports?type=dashboard for roles without view_financial/edit_financial and rejects unauthenticated requests', async () => {
+      const unauthRes = await getReports(new Request('http://localhost/api/reports?type=dashboard'));
+      expect(unauthRes.status).toBe(401);
+
+      setMockUser({ id: 5, role_name: 'Dental Assistant', permissions: ['view_patients', 'view_appointments'] });
+      setMockSqlHandler(() => []);
+
+      const res = await getReports(new Request('http://localhost/api/reports?type=dashboard'));
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.can_view_financial).toBe(false);
+      expect(body.stats.revenue).toEqual({ total: 0, today: 0 });
+      expect(body.monthly_revenue).toEqual([]);
+      expect(body.revenueData).toEqual([]);
     });
   });
 });

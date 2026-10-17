@@ -1,0 +1,1607 @@
+{
+  "unauthenticatedHandlers": [],
+  "mutatingViewOnly": [
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/appointments/check-materials/route.js",
+        "line": 19,
+        "endpoint": "/api/appointments/check-materials",
+        "method": "POST",
+        "authCalls": [
+          "getAuthUser"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [],
+        "tablesRead": [
+          "dental_inventory_items",
+          "dental_procedure_bundle_items",
+          "dental_procedure_template_materials",
+          "dental_procedure_templates",
+          "dental_treatment_plan_items"
+        ],
+        "tablesWritten": []
+      },
+      "issue": "No permission check on mutating route"
+    },
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/attendance/clock-in/route.js",
+        "line": 5,
+        "endpoint": "/api/attendance/clock-in",
+        "method": "POST",
+        "authCalls": [
+          "getAuthUser"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [],
+        "tablesRead": [
+          "dental_attendance_logs",
+          "dental_doctor_schedules",
+          "dental_users"
+        ],
+        "tablesWritten": [
+          "dental_attendance_logs"
+        ]
+      },
+      "issue": "No permission check on mutating route"
+    },
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/attendance/clock-out/route.js",
+        "line": 5,
+        "endpoint": "/api/attendance/clock-out",
+        "method": "POST",
+        "authCalls": [
+          "getAuthUser"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [],
+        "tablesRead": [
+          "dental_attendance_logs",
+          "dental_doctor_schedules",
+          "dental_users"
+        ],
+        "tablesWritten": [
+          "dental_attendance_logs"
+        ]
+      },
+      "issue": "No permission check on mutating route"
+    },
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/dental-chart/definitions/route.js",
+        "line": 18,
+        "endpoint": "/api/dental-chart/definitions",
+        "method": "POST",
+        "authCalls": [
+          "getAuthUser"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [
+          "user.role_name !== \"Administrator\""
+        ],
+        "tablesRead": [],
+        "tablesWritten": [
+          "dental_tooth_state_definitions",
+          "set"
+        ]
+      },
+      "issue": "No permission check on mutating route"
+    },
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/settings/reset/route.js",
+        "line": 13,
+        "endpoint": "/api/settings/reset",
+        "method": "POST",
+        "authCalls": [
+          "getAuthUser"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [
+          "user.role_name !== \"Administrator\""
+        ],
+        "tablesRead": [],
+        "tablesWritten": []
+      },
+      "issue": "No permission check on mutating route"
+    },
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/updates/check/route.ts",
+        "line": 6,
+        "endpoint": "/api/updates/check",
+        "method": "POST",
+        "authCalls": [
+          "getAuthUser"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [
+          "user.role_name === 'Administrator'"
+        ],
+        "tablesRead": [],
+        "tablesWritten": []
+      },
+      "issue": "No permission check on mutating route"
+    },
+    {
+      "handler": {
+        "file": "apps/web/src/app/api/updates/status/route.ts",
+        "line": 47,
+        "endpoint": "/api/updates/status",
+        "method": "PATCH",
+        "authCalls": [
+          "getAuthUser",
+          "requireAuth"
+        ],
+        "hasAuth": true,
+        "permissionChecks": [],
+        "usesCanViewMoney": false,
+        "usesTransaction": false,
+        "customRoleChecks": [],
+        "tablesRead": [],
+        "tablesWritten": []
+      },
+      "issue": "No permission check on mutating route"
+    }
+  ],
+  "mutatingEndpointsNoAudit": [
+    {
+      "file": "apps/web/src/app/api/appointments/check-materials/route.js",
+      "line": 19,
+      "endpoint": "/api/appointments/check-materials",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_inventory_items",
+        "dental_procedure_bundle_items",
+        "dental_procedure_template_materials",
+        "dental_procedure_templates",
+        "dental_treatment_plan_items"
+      ],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/attendance/clock-in/route.js",
+      "line": 5,
+      "endpoint": "/api/attendance/clock-in",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_attendance_logs",
+        "dental_doctor_schedules",
+        "dental_users"
+      ],
+      "tablesWritten": [
+        "dental_attendance_logs"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/attendance/clock-out/route.js",
+      "line": 5,
+      "endpoint": "/api/attendance/clock-out",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_attendance_logs",
+        "dental_doctor_schedules",
+        "dental_users"
+      ],
+      "tablesWritten": [
+        "dental_attendance_logs"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/commissions/route.js",
+      "line": 27,
+      "endpoint": "/api/commissions",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "edit_financial"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": [
+        "dental_procedure_commissions",
+        "set"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/commissions/[id]/route.js",
+      "line": 4,
+      "endpoint": "/api/commissions/:id",
+      "method": "DELETE",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "edit_financial"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_procedure_commissions"
+      ],
+      "tablesWritten": [
+        "dental_procedure_commissions"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/dental-chart/definitions/route.js",
+      "line": 18,
+      "endpoint": "/api/dental-chart/definitions",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [
+        "user.role_name !== \"Administrator\""
+      ],
+      "tablesRead": [],
+      "tablesWritten": [
+        "dental_tooth_state_definitions",
+        "set"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/families/route.js",
+      "line": 4,
+      "endpoint": "/api/families",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "edit_patients"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": [
+        "dental_families",
+        "dental_patients"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/families/route.js",
+      "line": 45,
+      "endpoint": "/api/families",
+      "method": "PUT",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "edit_patients"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": [
+        "dental_patients"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/payroll/route.js",
+      "line": 164,
+      "endpoint": "/api/payroll",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "edit_financial"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_payroll_sheets"
+      ],
+      "tablesWritten": [
+        "dental_payroll_sheets",
+        "dental_users"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/payroll/sync/route.js",
+      "line": 3,
+      "endpoint": "/api/payroll/sync",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "edit_financial"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": true,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_appointments",
+        "dental_doctor_commissions",
+        "dental_invoice_items",
+        "dental_invoices",
+        "dental_lab_orders",
+        "dental_payments",
+        "dental_procedure_commissions",
+        "dental_users"
+      ],
+      "tablesWritten": [
+        "dental_doctor_commissions",
+        "dental_invoices"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/settings/reset/route.js",
+      "line": 13,
+      "endpoint": "/api/settings/reset",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [
+        "user.role_name !== \"Administrator\""
+      ],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/channel/route.ts",
+      "line": 4,
+      "endpoint": "/api/updates/channel",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "settings_access"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/check/route.ts",
+      "line": 6,
+      "endpoint": "/api/updates/check",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [
+        "user.role_name === 'Administrator'"
+      ],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/download/route.ts",
+      "line": 92,
+      "endpoint": "/api/updates/download",
+      "method": "DELETE",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "settings_access"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/download/route.ts",
+      "line": 52,
+      "endpoint": "/api/updates/download",
+      "method": "PATCH",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "settings_access"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/download/route.ts",
+      "line": 4,
+      "endpoint": "/api/updates/download",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "settings_access"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/install/route.ts",
+      "line": 4,
+      "endpoint": "/api/updates/install",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "settings_access"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/skip/route.ts",
+      "line": 4,
+      "endpoint": "/api/updates/skip",
+      "method": "POST",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "settings_access"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/updates/status/route.ts",
+      "line": 47,
+      "endpoint": "/api/updates/status",
+      "method": "PATCH",
+      "authCalls": [
+        "getAuthUser",
+        "requireAuth"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [],
+      "tablesWritten": []
+    },
+    {
+      "file": "apps/web/src/app/api/users/[id]/attendance-config/route.js",
+      "line": 4,
+      "endpoint": "/api/users/:id/attendance-config",
+      "method": "PUT",
+      "authCalls": [
+        "getAuthUser",
+        "requirePermission"
+      ],
+      "hasAuth": true,
+      "permissionChecks": [
+        "user_management"
+      ],
+      "usesCanViewMoney": false,
+      "usesTransaction": false,
+      "customRoleChecks": [],
+      "tablesRead": [
+        "dental_doctor_schedules"
+      ],
+      "tablesWritten": [
+        "dental_doctor_schedules",
+        "dental_users"
+      ]
+    }
+  ],
+  "hardcodedRoleChecks": [
+    {
+      "file": "apps/web/src/app/api/appointments/[id]/route.js:15",
+      "endpoint": "/api/appointments/:id",
+      "checks": [
+        "user.role_name === \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/dental-chart/definitions/route.js:18",
+      "endpoint": "/api/dental-chart/definitions",
+      "checks": [
+        "user.role_name !== \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/labs/route.js:14",
+      "endpoint": "/api/labs",
+      "checks": [
+        "user.role_name === \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/patients/route.js:8",
+      "endpoint": "/api/patients",
+      "checks": [
+        "user.role_name === \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/payroll/route.js:5",
+      "endpoint": "/api/payroll",
+      "checks": [
+        "user.role_name === \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/reports/route.js:5",
+      "endpoint": "/api/reports",
+      "checks": [
+        "user?.role_name === \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/search/route.js:4",
+      "endpoint": "/api/search",
+      "checks": [
+        "user.role_name === \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/settings/reset/route.js:13",
+      "endpoint": "/api/settings/reset",
+      "checks": [
+        "user.role_name !== \"Administrator\""
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/updates/check/route.ts:6",
+      "endpoint": "/api/updates/check",
+      "checks": [
+        "user.role_name === 'Administrator'"
+      ]
+    },
+    {
+      "file": "apps/web/src/app/api/updates/status/route.ts:28",
+      "endpoint": "/api/updates/status",
+      "checks": [
+        "user.role_name === 'Administrator'"
+      ]
+    }
+  ],
+  "roleEndpointMatrix": [
+    {
+      "endpoint": "/api/appointments",
+      "file": "apps/web/src/app/api/appointments/route.js:75",
+      "requiredPermissions": [
+        "view_appointments"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/appointments/:id",
+      "file": "apps/web/src/app/api/appointments/[id]/route.js:15",
+      "requiredPermissions": [
+        "view_appointments"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/appointments/:id/supplies",
+      "file": "apps/web/src/app/api/appointments/[id]/supplies/route.js:6",
+      "requiredPermissions": [
+        "view_appointments"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/attendance/logs",
+      "file": "apps/web/src/app/api/attendance/logs/route.js:4",
+      "requiredPermissions": [
+        "user_management"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/attendance/status",
+      "file": "apps/web/src/app/api/attendance/status/route.js:4",
+      "requiredPermissions": [],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED (No permission required)",
+        "Dental Assistant": "ALLOWED (No permission required)",
+        "Receptionist": "ALLOWED (No permission required)",
+        "Office Manager": "ALLOWED (No permission required)"
+      }
+    },
+    {
+      "endpoint": "/api/audit",
+      "file": "apps/web/src/app/api/audit/route.js:4",
+      "requiredPermissions": [
+        "view_audit_logs"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/auth/me",
+      "file": "apps/web/src/app/api/auth/me/route.js:3",
+      "requiredPermissions": [],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED (No permission required)",
+        "Dental Assistant": "ALLOWED (No permission required)",
+        "Receptionist": "ALLOWED (No permission required)",
+        "Office Manager": "ALLOWED (No permission required)"
+      }
+    },
+    {
+      "endpoint": "/api/commissions",
+      "file": "apps/web/src/app/api/commissions/route.js:4",
+      "requiredPermissions": [
+        "view_financial"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/dental-chart",
+      "file": "apps/web/src/app/api/dental-chart/route.js:111",
+      "requiredPermissions": [
+        "dental_charting"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/dental-chart/definitions",
+      "file": "apps/web/src/app/api/dental-chart/definitions/route.js:4",
+      "requiredPermissions": [
+        "dental_charting"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/files",
+      "file": "apps/web/src/app/api/files/route.js:7",
+      "requiredPermissions": [
+        "xray_viewer",
+        "view_patients"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/files/xrays/:id",
+      "file": "apps/web/src/app/api/files/xrays/[id]/route.js:20",
+      "requiredPermissions": [
+        "xray_viewer",
+        "view_patients"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/financial/invoices",
+      "file": "apps/web/src/app/api/financial/invoices/route.js:17",
+      "requiredPermissions": [
+        "view_financial"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/financial/invoices/overdue",
+      "file": "apps/web/src/app/api/financial/invoices/overdue/route.js:9",
+      "requiredPermissions": [
+        "view_financial"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/financial/payments",
+      "file": "apps/web/src/app/api/financial/payments/route.js:9",
+      "requiredPermissions": [
+        "view_financial"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/financial/summary",
+      "file": "apps/web/src/app/api/financial/summary/route.js:5",
+      "requiredPermissions": [
+        "view_financial",
+        "view_reports"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/inventory",
+      "file": "apps/web/src/app/api/inventory/route.js:8",
+      "requiredPermissions": [
+        "view_inventory"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/inventory/:id",
+      "file": "apps/web/src/app/api/inventory/[id]/route.js:119",
+      "requiredPermissions": [
+        "view_inventory"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/labs",
+      "file": "apps/web/src/app/api/labs/route.js:14",
+      "requiredPermissions": [
+        "view_labs",
+        "view_appointments"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/labs/:id",
+      "file": "apps/web/src/app/api/labs/[id]/route.js:19",
+      "requiredPermissions": [
+        "view_labs",
+        "view_appointments"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/patients",
+      "file": "apps/web/src/app/api/patients/route.js:8",
+      "requiredPermissions": [
+        "view_patients"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/patients/:id",
+      "file": "apps/web/src/app/api/patients/[id]/route.js:9",
+      "requiredPermissions": [
+        "view_patients"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/patients/:id/unbilled",
+      "file": "apps/web/src/app/api/patients/[id]/unbilled/route.js:5",
+      "requiredPermissions": [
+        "view_financial"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/patients/:id/xrays",
+      "file": "apps/web/src/app/api/patients/[id]/xrays/route.js:22",
+      "requiredPermissions": [
+        "xray_viewer",
+        "view_patients"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/payroll",
+      "file": "apps/web/src/app/api/payroll/route.js:5",
+      "requiredPermissions": [],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED (No permission required)",
+        "Dental Assistant": "ALLOWED (No permission required)",
+        "Receptionist": "ALLOWED (No permission required)",
+        "Office Manager": "ALLOWED (No permission required)"
+      }
+    },
+    {
+      "endpoint": "/api/procedures",
+      "file": "apps/web/src/app/api/procedures/route.js:4",
+      "requiredPermissions": [
+        "view_procedures"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/procedures/:id",
+      "file": "apps/web/src/app/api/procedures/[id]/route.js:4",
+      "requiredPermissions": [
+        "view_procedures"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/procedures/analytics",
+      "file": "apps/web/src/app/api/procedures/analytics/route.js:4",
+      "requiredPermissions": [
+        "view_reports"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/procedures/bundles",
+      "file": "apps/web/src/app/api/procedures/bundles/route.js:15",
+      "requiredPermissions": [
+        "view_procedures"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/procedures/catalog",
+      "file": "apps/web/src/app/api/procedures/catalog/route.js:4",
+      "requiredPermissions": [
+        "view_procedures"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/procedures/pricing",
+      "file": "apps/web/src/app/api/procedures/pricing/route.js:4",
+      "requiredPermissions": [
+        "view_procedures"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/procedures/recalls",
+      "file": "apps/web/src/app/api/procedures/recalls/route.js:4",
+      "requiredPermissions": [
+        "view_procedures"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/reports",
+      "file": "apps/web/src/app/api/reports/route.js:5",
+      "requiredPermissions": [
+        "view_financial",
+        "edit_financial",
+        "view_reports"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/roles",
+      "file": "apps/web/src/app/api/roles/route.js:8",
+      "requiredPermissions": [
+        "user_management"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/search",
+      "file": "apps/web/src/app/api/search/route.js:4",
+      "requiredPermissions": [],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED (No permission required)",
+        "Dental Assistant": "ALLOWED (No permission required)",
+        "Receptionist": "ALLOWED (No permission required)",
+        "Office Manager": "ALLOWED (No permission required)"
+      }
+    },
+    {
+      "endpoint": "/api/settings",
+      "file": "apps/web/src/app/api/settings/route.js:13",
+      "requiredPermissions": [],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED (No permission required)",
+        "Dental Assistant": "ALLOWED (No permission required)",
+        "Receptionist": "ALLOWED (No permission required)",
+        "Office Manager": "ALLOWED (No permission required)"
+      }
+    },
+    {
+      "endpoint": "/api/settings/database",
+      "file": "apps/web/src/app/api/settings/database/route.js:14",
+      "requiredPermissions": [
+        "settings_access"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/treatment-plans",
+      "file": "apps/web/src/app/api/treatment-plans/route.js:16",
+      "requiredPermissions": [
+        "view_treatment_plans"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    },
+    {
+      "endpoint": "/api/treatment-plans/:id",
+      "file": "apps/web/src/app/api/treatment-plans/[id]/route.js:36",
+      "requiredPermissions": [
+        "view_treatment_plans",
+        "view_labs",
+        "view_appointments"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED",
+        "Dental Assistant": "ALLOWED",
+        "Receptionist": "ALLOWED",
+        "Office Manager": "ALLOWED"
+      }
+    },
+    {
+      "endpoint": "/api/updates/status",
+      "file": "apps/web/src/app/api/updates/status/route.ts:28",
+      "requiredPermissions": [],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "ALLOWED (No permission required)",
+        "Dental Assistant": "ALLOWED (No permission required)",
+        "Receptionist": "ALLOWED (No permission required)",
+        "Office Manager": "ALLOWED (No permission required)"
+      }
+    },
+    {
+      "endpoint": "/api/users",
+      "file": "apps/web/src/app/api/users/route.js:9",
+      "requiredPermissions": [
+        "user_management"
+      ],
+      "access": {
+        "Administrator": "ALLOWED (Admin bypass)",
+        "Dentist": "DENIED (403)",
+        "Dental Assistant": "DENIED (403)",
+        "Receptionist": "DENIED (403)",
+        "Office Manager": "DENIED (403)"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-appointments-check-materials-POST",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/appointments/check-materials/route.js:19",
+      "description": "Mutating endpoint POST /api/appointments/check-materials requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/appointments/check-materials/route.js:19. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-attendance-clock-in-POST",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/attendance/clock-in/route.js:5",
+      "description": "Mutating endpoint POST /api/attendance/clock-in requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/attendance/clock-in/route.js:5. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-attendance-clock-out-POST",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/attendance/clock-out/route.js:5",
+      "description": "Mutating endpoint POST /api/attendance/clock-out requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/attendance/clock-out/route.js:5. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-dental-chart-definitions-POST",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/dental-chart/definitions/route.js:18",
+      "description": "Mutating endpoint POST /api/dental-chart/definitions requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/dental-chart/definitions/route.js:18. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-settings-reset-POST",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/settings/reset/route.js:13",
+      "description": "Mutating endpoint POST /api/settings/reset requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/settings/reset/route.js:13. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-updates-check-POST",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/check/route.ts:6",
+      "description": "Mutating endpoint POST /api/updates/check requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/updates/check/route.ts:6. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-MUTATING-NO-PERM--api-updates-status-PATCH",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/status/route.ts:47",
+      "description": "Mutating endpoint PATCH /api/updates/status requires auth but performs no permission check.",
+      "evidence": "requirePermission is never called in apps/web/src/app/api/updates/status/route.ts:47. Any authenticated user of any role can mutate data.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-appointments-check-materials-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/appointments/check-materials/route.js:19",
+      "description": "Mutating handler POST /api/appointments/check-materials does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/appointments/check-materials/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-attendance-clock-in-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/attendance/clock-in/route.js:5",
+      "description": "Mutating handler POST /api/attendance/clock-in does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/attendance/clock-in/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-attendance-clock-out-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/attendance/clock-out/route.js:5",
+      "description": "Mutating handler POST /api/attendance/clock-out does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/attendance/clock-out/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-commissions-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/commissions/route.js:27",
+      "description": "Mutating handler POST /api/commissions does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/commissions/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-commissions--id-DELETE",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/commissions/[id]/route.js:4",
+      "description": "Mutating handler DELETE /api/commissions/:id does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/commissions/[id]/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-dental-chart-definitions-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/dental-chart/definitions/route.js:18",
+      "description": "Mutating handler POST /api/dental-chart/definitions does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/dental-chart/definitions/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-families-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/families/route.js:4",
+      "description": "Mutating handler POST /api/families does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/families/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-families-PUT",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/families/route.js:45",
+      "description": "Mutating handler PUT /api/families does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/families/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-payroll-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/payroll/route.js:164",
+      "description": "Mutating handler POST /api/payroll does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/payroll/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-payroll-sync-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/payroll/sync/route.js:3",
+      "description": "Mutating handler POST /api/payroll/sync does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/payroll/sync/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-settings-reset-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/settings/reset/route.js:13",
+      "description": "Mutating handler POST /api/settings/reset does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/settings/reset/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-channel-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/channel/route.ts:4",
+      "description": "Mutating handler POST /api/updates/channel does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/channel/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-check-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/check/route.ts:6",
+      "description": "Mutating handler POST /api/updates/check does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/check/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-download-DELETE",
+      "category": "PERMISSIONS",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/download/route.ts:92",
+      "description": "Mutating handler DELETE /api/updates/download does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/download/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-download-PATCH",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/download/route.ts:52",
+      "description": "Mutating handler PATCH /api/updates/download does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/download/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-download-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/download/route.ts:4",
+      "description": "Mutating handler POST /api/updates/download does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/download/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-install-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/install/route.ts:4",
+      "description": "Mutating handler POST /api/updates/install does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/install/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-skip-POST",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/skip/route.ts:4",
+      "description": "Mutating handler POST /api/updates/skip does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/skip/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-updates-status-PATCH",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/status/route.ts:47",
+      "description": "Mutating handler PATCH /api/updates/status does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/updates/status/route.ts does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "AUDIT-NO-LOG--api-users--id-attendance-config-PUT",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/users/[id]/attendance-config/route.js:4",
+      "description": "Mutating handler PUT /api/users/:id/attendance-config does not write an audit log entry via logAudit().",
+      "evidence": "File apps/web/src/app/api/users/[id]/attendance-config/route.js does not call logAudit() on data mutation.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-appointments--id",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/appointments/[id]/route.js:15",
+      "description": "Handler GET /api/appointments/:id uses hard-coded role string checks (user.role_name === \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/appointments/[id]/route.js:15. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-dental-chart-definitions",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/dental-chart/definitions/route.js:18",
+      "description": "Handler POST /api/dental-chart/definitions uses hard-coded role string checks (user.role_name !== \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/dental-chart/definitions/route.js:18. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-labs",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/labs/route.js:14",
+      "description": "Handler GET /api/labs uses hard-coded role string checks (user.role_name === \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/labs/route.js:14. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-patients",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/patients/route.js:8",
+      "description": "Handler GET /api/patients uses hard-coded role string checks (user.role_name === \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/patients/route.js:8. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-payroll",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/payroll/route.js:5",
+      "description": "Handler GET /api/payroll uses hard-coded role string checks (user.role_name === \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/payroll/route.js:5. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-reports",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/reports/route.js:5",
+      "description": "Handler GET /api/reports uses hard-coded role string checks (user?.role_name === \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/reports/route.js:5. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-search",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/search/route.js:4",
+      "description": "Handler GET /api/search uses hard-coded role string checks (user.role_name === \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/search/route.js:4. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-settings-reset",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/settings/reset/route.js:13",
+      "description": "Handler POST /api/settings/reset uses hard-coded role string checks (user.role_name !== \"Administrator\") instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/settings/reset/route.js:13. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-updates-check",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/check/route.ts:6",
+      "description": "Handler POST /api/updates/check uses hard-coded role string checks (user.role_name === 'Administrator') instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/updates/check/route.ts:6. Custom roles will not match.",
+      "fixSize": "S"
+    },
+    {
+      "id": "PERM-HARDCODED-ROLE--api-updates-status",
+      "category": "PERMISSIONS",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "file": "apps/web/src/app/api/updates/status/route.ts:28",
+      "description": "Handler GET /api/updates/status uses hard-coded role string checks (user.role_name === 'Administrator') instead of permission checks.",
+      "evidence": "Direct string comparison with user.role_name / role_id in apps/web/src/app/api/updates/status/route.ts:28. Custom roles will not match.",
+      "fixSize": "S"
+    }
+  ]
+}

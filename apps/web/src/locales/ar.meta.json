@@ -265,8 +265,8 @@
     "Cancel": {
       "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
       "sourceText": "Cancel",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Cancelled": {
@@ -293,8 +293,8 @@
     "Close": {
       "sourceHash": "7d9eb7acb13e24625c404401d8e88b2350e32162455885f18276cf802f7701ed",
       "sourceText": "Close",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Collected today": {
@@ -321,8 +321,8 @@
     "Cost": {
       "sourceHash": "204a5eb2cd28bcfdf3be9f8c765948e9e831609e3c57048cdbd6b8a94cf49126",
       "sourceText": "Cost",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Create Invoice": {
@@ -391,8 +391,8 @@
     "Delete": {
       "sourceHash": "e2d0a54968ead24efc0dffa6ac78fc606dceec34a0f586177a74a54cc2272cf8",
       "sourceText": "Delete",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Delete Appointment": {
@@ -461,8 +461,8 @@
     "Edit": {
       "sourceHash": "464c4ffd019e1e9691dcf0537c797353ef2b1c1d4833d3d463e5b74ae4547344",
       "sourceText": "Edit",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Email": {
@@ -587,8 +587,8 @@
     "In Treatment": {
       "sourceHash": "e66f449716f09c7fd7b64718236e0e6fe50402e88cd8aa0fb602ce77572229e5",
       "sourceText": "In Treatment",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Inventory": {
@@ -797,8 +797,8 @@
     "Notes": {
       "sourceHash": "8a7525b1492fb84833f5c4a69b30f4bfbb134f9b666b61a2c1872d63d234c085",
       "sourceText": "Notes",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Open Calendar": {
@@ -972,8 +972,8 @@
     "Scheduled": {
       "sourceHash": "4724f344c1c0e4a1c5e4085610cc31bf67d0959dfda9793d4605b7b329399775",
       "sourceText": "Scheduled",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Search by name, phone, ID, or file number...": {
@@ -1511,15 +1511,15 @@
     "Confirmed": {
       "sourceHash": "fe00b67b6dd1143f383553116b83dadce3502fb0282c3ec4ddaa99f756119626",
       "sourceText": "Confirmed",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Arrived": {
       "sourceHash": "594015196a5f8bbd6d063dfe7d8e48fb2c089d8c394e72484ae1e82d00806266",
       "sourceText": "Arrived",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "No Show": {
@@ -1539,8 +1539,8 @@
     "Approve": {
       "sourceHash": "6007acbe30b2cd98703e83350ea665c06009fcd51f26dd73b309294235f45f21",
       "sourceText": "Approve",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Mark Complete": {
@@ -1728,8 +1728,8 @@
     "Create": {
       "sourceHash": "4759498ac2a719c619e2c8cf8ee60af2d2407425e95d308eb208425b2a6d427a",
       "sourceText": "Create",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Update": {
@@ -1742,8 +1742,8 @@
     "Search": {
       "sourceHash": "49c266baaaa70981ea188fa714d5c40cf13830d786a861c9943ae0d26a7f3fe9",
       "sourceText": "Search",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Stock": {
@@ -1840,8 +1840,8 @@
     "Tooth": {
       "sourceHash": "046b9087750f431824d033eb9bb9b730162fb9149e410eef6bc5596c46cced56",
       "sourceText": "Tooth",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Condition": {
@@ -1882,15 +1882,15 @@
     "Open": {
       "sourceHash": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942",
       "sourceText": "Open",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Save": {
       "sourceHash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d",
       "sourceText": "Save",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.131Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Failed to load": {
@@ -1938,8 +1938,8 @@
     "Filling": {
       "sourceHash": "7fcb95a3a3dc4070b34692d1a70c316d0892655315b1f8bc48cc9fb68f03aaa6",
       "sourceText": "Filling",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Crowns/Bridges": {
@@ -2022,8 +2022,8 @@
     "No appointments yet": {
       "sourceHash": "c3c8c99f991a9f8f11fe5c0c2a183081e21033b2c478db760e220b8147ff2322",
       "sourceText": "No appointments yet",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Pricing Rule": {
@@ -2134,8 +2134,8 @@
     "cheque": {
       "sourceHash": "c752ae6dd44b6f0fa9cd256b37f33412cdd3dd497069644d89dfd78e5964349c",
       "sourceText": "cheque",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "online": {
@@ -2190,8 +2190,8 @@
     "Dental Chart": {
       "sourceHash": "11c5c27e66fffbd7bb646dab1b7ce148b6618fe752888b1008ff36b5c99d7647",
       "sourceText": "Dental Chart",
-      "translatedAt": "2026-10-09T16:40:39.013Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Open Full Charting Tool": {
@@ -2519,8 +2519,8 @@
     "Processing": {
       "sourceHash": "c8e3e92a62ecf1811c7f4d5ec6efb3244e1bba785c5152b6cfac1af8eecbe2ae",
       "sourceText": "Processing",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Financial Overview": {
@@ -2785,8 +2785,8 @@
     "Back": {
       "sourceHash": "76900f1bfd16c8d4dd3d25e6f46638d7165aee23883ccea6bfe071c514421769",
       "sourceText": "Back",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Back to Treatment Plan": {
@@ -3380,8 +3380,8 @@
     "Insurance": {
       "sourceHash": "4594b737568af7e32b200a9bd671212b423ddbda362b95bbe21a39a1abe55fcc",
       "sourceText": "Insurance",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Invoice Notes (Optional)": {
@@ -3422,22 +3422,22 @@
     "Lab Completed": {
       "sourceHash": "9e8da1dc15ba866ddfce3bec1ca66a957a7b045944c300f90e22b301dcff3059",
       "sourceText": "Lab Completed",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Lab Linked": {
       "sourceHash": "2fa13f73106fab9ca2f53905463debe008731a11b0c5638eccee4fdad90a2dac",
       "sourceText": "Lab Linked",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Lab Ready": {
       "sourceHash": "e76332e29b6d75a895e02c1446f4a3ba89fcafdb5c0182221e6565d7b9b9ccb9",
       "sourceText": "Lab Ready",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Lab orders created for procedures in this treatment plan will automatically appear here.": {
@@ -3947,8 +3947,8 @@
     "Overview": {
       "sourceHash": "d4b1ea5708dd532930a85188b45aff6f0a3ed458500c7577e0127a538eb0d100",
       "sourceText": "Overview",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Page": {
@@ -4297,8 +4297,8 @@
     "Select": {
       "sourceHash": "2a78025de6aae5e7ff88e5a951bb3a78ddd67388913529cf9e2dd9653e62b02d",
       "sourceText": "Select",
-      "translatedAt": "2026-10-09T16:40:39.014Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Select Chair / Room": {
@@ -4563,8 +4563,8 @@
     "Type": {
       "sourceHash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
       "sourceText": "Type",
-      "translatedAt": "2026-10-09T16:40:39.015Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Type patient name, file number, or phone...": {
@@ -5039,8 +5039,8 @@
     "Add": {
       "sourceHash": "9fd728c66c9a256b121472dabf32a34317aed01d8427d70ec830289cf23a7cc8",
       "sourceText": "Add",
-      "translatedAt": "2026-10-09T17:52:25.113Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
       "glossaryUsed": null
     },
     "Add Material": {
@@ -5200,8 +5200,8 @@
     "Change": {
       "sourceHash": "c0bf75bd78bf9572596720d596bd5a20a5b9145cde0fe50dec1e783cb184d69b",
       "sourceText": "Change",
-      "translatedAt": "2026-10-09T17:52:25.113Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Choose an open invoice": {
@@ -6558,8 +6558,8 @@
     "Remove": {
       "sourceHash": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282",
       "sourceText": "Remove",
-      "translatedAt": "2026-10-09T17:52:25.114Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "Remove item": {
@@ -7300,8 +7300,8 @@
     "due": {
       "sourceHash": "458a4770df2b51b57769fc806cab05bdaf02acce2edd42b90b6dd55dee1ea038",
       "sourceText": "due",
-      "translatedAt": "2026-10-09T17:52:25.114Z",
-      "method": "google-cloud-v3",
+      "translatedAt": "2026-10-16T21:22:40.133Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     },
     "e.g. Bupa Class A": {
@@ -9388,6 +9388,538 @@
       "sourceText": "approved",
       "translatedAt": "2026-10-15T21:30:03.130Z",
       "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Patient Timeline": {
+      "sourceHash": "ff4dd7a68741d93e8c6b0384404e0929717ed2d783344a35dca3c53088a1be1d",
+      "sourceText": "Patient Timeline",
+      "translatedAt": "2026-10-16T20:36:49.099Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No timeline events": {
+      "sourceHash": "24bf1ee5c4a29f0ae662ca318e5bb22537abdd0abdc2029d4fea922302720370",
+      "sourceText": "No timeline events",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Occupation": {
+      "sourceHash": "3c769560ced7be187e26568c0cca17f2409ae0dbd0044ec3a124c88eecabe70e",
+      "sourceText": "Occupation",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Registered": {
+      "sourceHash": "2351ee992626bafb88f7985721ec0f56c7d2e242f753e542dee015f178fffea6",
+      "sourceText": "Registered",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Referred By": {
+      "sourceHash": "b4737a75ebc43cdb915a29b821c87e1be5032e74d6a2ff8d0599e5b522988774",
+      "sourceText": "Referred By",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Contact Numbers": {
+      "sourceHash": "970a92cb9b5a34d6ff7d77a5ac1d4331204bd566a16c89d0df915ea184b0468b",
+      "sourceText": "Contact Numbers",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No phone numbers": {
+      "sourceHash": "b9291831b450eeb02edd393ba74b2c974ee89f3cf4242d7c3313867557d06c0c",
+      "sourceText": "No phone numbers",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Xrays": {
+      "sourceHash": "358323b5fef3f6a4e59f169552d9b977ecec2be912fdb2d97673c49bcfb7ee13",
+      "sourceText": "Xrays",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "xrays": {
+      "sourceHash": "5100ba2f8fe13018eacaacaaf49dad365482ec9ef8be82ec5900a212bd3cd349",
+      "sourceText": "xrays",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "notes": {
+      "sourceHash": "ab5aa97074c454a0632057e704220d9a6678fbf773a0a5806fc09b8173b07309",
+      "sourceText": "notes",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "dental chart": {
+      "sourceHash": "ab0dc1790c07ea44a073dc9d6b3375329c11adf47864f7137ebbc855f4b34ec8",
+      "sourceText": "dental chart",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "dental_chart": {
+      "sourceHash": "36cc9fc9c7c5cc1aaa4183585c1a011a8f6fbe9f2cf53dd729a7c213b048dfa2",
+      "sourceText": "dental_chart",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "overview": {
+      "sourceHash": "bd445c462b7eebbc242e27f08c7d981e97fb28faf17ea73862bf95119b60e0f7",
+      "sourceText": "overview",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Loading patient profile...": {
+      "sourceHash": "ccf503cba2e819377a94229a098d7c7d549a30f0a6b64af08fe20a5a264a4b88",
+      "sourceText": "Loading patient profile...",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Patient not found": {
+      "sourceHash": "09fc0daa653f49bfdf677fbbc3a3cb496010eff8d43276173f8ff889c00d3941",
+      "sourceText": "Patient not found",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Patient updated!": {
+      "sourceHash": "0fc575f97b20961fe16559a8893a27e8883fd011e10c10af62462b48e826ae2b",
+      "sourceText": "Patient updated!",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to save changes": {
+      "sourceHash": "0d46a7846da11e59a05c903a458ca344194dec91d3d1edc71c8286ca758200a2",
+      "sourceText": "Failed to save changes",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Failed to delete patient": {
+      "sourceHash": "9b1841335aca0d7a943b7d296d4441b3b0c80440ec5d4e9644fc980c22630a62",
+      "sourceText": "Failed to delete patient",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "+ Add Phone": {
+      "sourceHash": "85f51033eac367e0a5037cd31390e02d62e73ff2219fc6dab1a694ccf7bb1c07",
+      "sourceText": "+ Add Phone",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "PRIMARY": {
+      "sourceHash": "bc9a66886ccb7818fe8efe9d5703f0494c5c9cbf3afc4e1b74ba89975d5b73f5",
+      "sourceText": "PRIMARY",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Primary": {
+      "sourceHash": "efe10c80ec8a9f38624cbb47103010a8cf32488a503e4b4bfe4f92307a9cefa7",
+      "sourceText": "Primary",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Emergency Contacts": {
+      "sourceHash": "06eaf514bc71d5c27716edad7984a527a77c5caee4bcd6a9fda407c96e3341fc",
+      "sourceText": "Emergency Contacts",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Policy": {
+      "sourceHash": "c611981fab983bc648368eb81240f5a5a1eff07f40aa4c9fd155600a98eeb6af",
+      "sourceText": "Policy",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Policy:": {
+      "sourceHash": "3e619d7e00e112abf9a3db5d22a0b86f30d71b5bf6c2da1a9dcbc04f599951bf",
+      "sourceText": "Policy:",
+      "translatedAt": "2026-10-16T20:36:49.101Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Coverage": {
+      "sourceHash": "523487a5de21adb5301bbf09807653a537991aded9884ef99c115d906c5b8a1d",
+      "sourceText": "Coverage",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Coverage:": {
+      "sourceHash": "c79fb7487ef48247880a00296e51a7b4ddd36f1c583005ee88e868e788e278d6",
+      "sourceText": "Coverage:",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Expires": {
+      "sourceHash": "f6725f3af08a06a2804bf70e4493e6c78dd37ef533eebf9b419fc48b520ec753",
+      "sourceText": "Expires",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Expires:": {
+      "sourceHash": "8353d67bd934a75dec595eae29503d36a940499621f202895a12ab5f9b539c55",
+      "sourceText": "Expires:",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Allergies": {
+      "sourceHash": "c21b6d2a61441b9ae0aa5bf7b839f80441e4afbc47b962db7ee4d0e0ae894401",
+      "sourceText": "Allergies",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Chronic Diseases": {
+      "sourceHash": "0e0f5971c1ebb346dc35588c9a833665a8aef626e2f2f89a2c8ddbe2c5ece8c5",
+      "sourceText": "Chronic Diseases",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Current Medications": {
+      "sourceHash": "774b1d3b95874ea0eec2ab424686c09ce809a499ff91cac22031ecef9d817341",
+      "sourceText": "Current Medications",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "None recorded": {
+      "sourceHash": "aab6c5e6053517193c5d39d9c1fe31681bbff8841fd968b9c2d6d91202829ba3",
+      "sourceText": "None recorded",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Lifestyle Factors": {
+      "sourceHash": "fa04cbfbce84523ea71b4e879ee14d2ecf6027c707b4a89989d7012e24c4abbb",
+      "sourceText": "Lifestyle Factors",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "smoking": {
+      "sourceHash": "71132fbb5b12518402f26900bb7d7df98c554534e5163fa2031d7b385e79bd1e",
+      "sourceText": "smoking",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Smoking": {
+      "sourceHash": "eda8f72476c539920d2c0e3515ba4b07716fdc24ec9226b585c87777472356ef",
+      "sourceText": "Smoking",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "alcohol": {
+      "sourceHash": "c7c7eb1087c4e24d4c121b65abe24f4e54b06a997aa9eac86f3215271f635672",
+      "sourceText": "alcohol",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Alcohol": {
+      "sourceHash": "670a802ebaeca78e4f3185acc4de191c6f41fdece8c93dd7f060f34a23cec436",
+      "sourceText": "Alcohol",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Yes": {
+      "sourceHash": "85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e",
+      "sourceText": "Yes",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No": {
+      "sourceHash": "1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d",
+      "sourceText": "No",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Medical Notes": {
+      "sourceHash": "99b767912258545fc8257347594db0cdf95942a625936c7698037ceb0ec40f58",
+      "sourceText": "Medical Notes",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "+ Book Appointment": {
+      "sourceHash": "62216630fc859b6e0ef1b1bceb04b974bf3e5053a6554b62d9d1c0afd8ae6898",
+      "sourceText": "+ Book Appointment",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "General Consultation": {
+      "sourceHash": "c5564d8479fb03f5fea17db7c9246e2d42608930717cb850f9aef0d0fe956bf3",
+      "sourceText": "General Consultation",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Document Management": {
+      "sourceHash": "2fce15c14f20d9ca91899cd3ea176ad0dbda494423a914687f180924a14dc0b1",
+      "sourceText": "Document Management",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Upload and manage X-rays, photos, and documents for this patient.": {
+      "sourceHash": "b43f565873877362d92405a2b76371f8a5f4f5f8570c2b6034b0dac203153baa",
+      "sourceText": "Upload and manage X-rays, photos, and documents for this patient.",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Document upload feature — connect to your file storage to enable uploads.": {
+      "sourceHash": "f6b676f547d507b55b32abfb761750f63b1c746865b433132d322b5742b8a8f2",
+      "sourceText": "Document upload feature — connect to your file storage to enable uploads.",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "No notes": {
+      "sourceHash": "efe1cde6778461309d027526e573420e94b5c6b685c408126472a1e829bd4e1d",
+      "sourceText": "No notes",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Panoramic": {
+      "sourceHash": "7db3de914f23be178414fc9ef9573579b9dbc2131f04a2308496d77eba9c61e6",
+      "sourceText": "Panoramic",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Bitewing": {
+      "sourceHash": "0ebc6b5ba46fa3cca957021815ee719be6a8b53f8500d2a8a9c84183aee1eebf",
+      "sourceText": "Bitewing",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Periapical": {
+      "sourceHash": "2c1990160fcd51679e2027f50ed12f2de334a7f7aa81e3eb2e1d9c37138b47a2",
+      "sourceText": "Periapical",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "CBCT": {
+      "sourceHash": "ce9a25d77e1df31dff4d7418318d63a2c5558b5483163e529acc5d35e99e5867",
+      "sourceText": "CBCT",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Other": {
+      "sourceHash": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1",
+      "sourceText": "Other",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "+ Add": {
+      "sourceHash": "c007258c23b0c011fb7751c141b02f926cf3daaed1bf1b5ad2630166fbd7acdb",
+      "sourceText": "+ Add",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "this patient": {
+      "sourceHash": "413f914387edb83723484cb7cfe0b72c76fa8afb9c5154d640f88af7c9af07f6",
+      "sourceText": "this patient",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Deactivate {name}? They will be removed from the active patient list.": {
+      "sourceHash": "b36f083eb9b7ad9bdf806df0ac6eafddb0f7f7bd764af9b3e9b3909c6c7e05ab",
+      "sourceText": "Deactivate {name}? They will be removed from the active patient list.",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "scheduled": {
+      "sourceHash": "6aef76c6cb359f6ffaf9c6e9881c902b73eeba4562f186e1cd9861bb18b5c021",
+      "sourceText": "scheduled",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "confirmed": {
+      "sourceHash": "9599915bd8cd62b6b42e6c37b5b681a76991a7c5be1fde9971278ce65b99d550",
+      "sourceText": "confirmed",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "arrived": {
+      "sourceHash": "4d1109bf78a883b5eef820ad1e0bd66615f508105368d6c6b1ce415ca4c1333e",
+      "sourceText": "arrived",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "in_treatment": {
+      "sourceHash": "8b05daad8112b5cb3071a4a3bde2eb536e6ce3c7c6b919a9aeccfbdc9670560d",
+      "sourceText": "in_treatment",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "male": {
+      "sourceHash": "0d248e82c62c9386878327d491c762a002152d42ab2c391a31c44d9f62675ddf",
+      "sourceText": "male",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "female": {
+      "sourceHash": "9f165139a8c2894a47aea23b77d330eca847264224a44d5a17b19db8b9a72c08",
+      "sourceText": "female",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Spouse": {
+      "sourceHash": "f8930c3632d97c814cf94267b019bf31ae637811e7ae01d3a851e398234d68cc",
+      "sourceText": "Spouse",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Parent": {
+      "sourceHash": "5f7953f7c9b6ba16602898e540795140db39847cf03fd10d32ef636cded0360e",
+      "sourceText": "Parent",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Father": {
+      "sourceHash": "bcc1fbae6cef9aa27524da4b78a0dc70ba5c9c7a876ba947e463f80ea8f7f7bc",
+      "sourceText": "Father",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Mother": {
+      "sourceHash": "86605cac7f0646867f62ff0f03ca6af9dc3ce860f772a8673cdb6cd34dffc3b1",
+      "sourceText": "Mother",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Brother": {
+      "sourceHash": "88489947456611b014e1492f0d2b73c5aaefd66f3f77d99308d071f4cd4397a7",
+      "sourceText": "Brother",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Sister": {
+      "sourceHash": "345e9a5c3016810228f9f56c0e4e2ca4d00f3a6973c99498561ab72c4bcb3db5",
+      "sourceText": "Sister",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Child": {
+      "sourceHash": "8053321281f5d162ee6c1c1263a0d1a88ee2d500e4c30c65dc343f37240aaefd",
+      "sourceText": "Child",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Son": {
+      "sourceHash": "4e850716074e60fa9dba80a8ff30bd471ca0fc21dce08e6dff34329890791807",
+      "sourceText": "Son",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Daughter": {
+      "sourceHash": "43f62fa29e3e85aa194f9a606053285467cb4fbb5cdb97dd3637a6f632995327",
+      "sourceText": "Daughter",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Friend": {
+      "sourceHash": "acd8f66440162511efe9b24a2677bab20518f44d6f233b08e9387d9747601f18",
+      "sourceText": "Friend",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Relative": {
+      "sourceHash": "8e99cd986fa2ec261c93d7669c1edfb2477d3b6355a6fb4fb08be4deba52ae2f",
+      "sourceText": "Relative",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Tooth {number}": {
+      "sourceHash": "0682ca884963fb4e9af1c1018a4499034276f76852b6e52b2dd927079ba2cc76",
+      "sourceText": "Tooth {number}",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "MB": {
+      "sourceHash": "1d09f6fa23235881514da0e5f8f789767e6b28e721fa8b6a30ae7f19aa3ea6e7",
+      "sourceText": "MB",
+      "translatedAt": "2026-10-16T20:36:49.103Z",
+      "method": "manual-verified",
+      "glossaryUsed": null
+    },
+    "Good morning, {name}": {
+      "sourceHash": "fd482bb74b4594655f14b1e2c96a0dbc8a11b0c283bd957252d6227baa4c0651",
+      "sourceText": "Good morning, {name}",
+      "translatedAt": "2026-10-16T21:22:40.129Z",
+      "method": "reviewed-native",
+      "glossaryUsed": null
+    },
+    "Good afternoon, {name}": {
+      "sourceHash": "098b14b2b67d02e1afc01899ee9875d878eb34f39016d65e7deac09ffcdad107",
+      "sourceText": "Good afternoon, {name}",
+      "translatedAt": "2026-10-16T21:22:40.131Z",
+      "method": "reviewed-native",
+      "glossaryUsed": null
+    },
+    "Good evening, {name}": {
+      "sourceHash": "ad0f406d68e68ab2f218a745a79d802b7e8d40eb362facf34a1eca408130c481",
+      "sourceText": "Good evening, {name}",
+      "translatedAt": "2026-10-16T21:22:40.131Z",
+      "method": "reviewed-native",
       "glossaryUsed": null
     }
   },

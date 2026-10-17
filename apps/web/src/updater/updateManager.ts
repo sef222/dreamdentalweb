@@ -756,6 +756,18 @@ export class UpdateManager {
     }
   }
 
+  public getChannelIndexUrl(channel?: UpdateChannel, timestamp?: number): string {
+    const ch = channel || this.config.channel;
+    const q = timestamp !== undefined ? `?t=${timestamp}` : '';
+    return `${OTA_BASE_RAW_URL}/${ch}/latest.json${q}`;
+  }
+
+  public getManifestUrl(version: string, channel?: UpdateChannel, timestamp?: number): string {
+    const ch = channel || this.config.channel;
+    const q = timestamp !== undefined ? `?t=${timestamp}` : '';
+    return `${OTA_BASE_RAW_URL}/${ch}/${version}.json${q}`;
+  }
+
   public getStatus(): UpdateStatus {
     this.reconcileSkippedAndAvailableState();
     return {
@@ -1021,7 +1033,7 @@ export class UpdateManager {
     this.addLog(`Checking for updates on ${this.config.channel} channel...`, 'info', 'checking');
 
     try {
-      const channelIndexUrl = `${OTA_BASE_RAW_URL}/${this.config.channel}/latest.json?t=${now}`;
+      const channelIndexUrl = this.getChannelIndexUrl(this.config.channel, now);
       const indexController = new AbortController();
       const indexTimer = setTimeout(
         () => indexController.abort(new Error(`Update check timed out after ${CHECK_TIMEOUT_MS / 1000}s.`)),
@@ -1066,6 +1078,11 @@ export class UpdateManager {
 
       if (!index) {
         if (rawFetchErr) throw rawFetchErr;
+        if (indexRes?.status === 404) {
+          throw new Error(
+            `Update manifest not found for "${this.config.channel}" channel (HTTP 404). No releases are currently published on this channel.`
+          );
+        }
         throw new Error(`Failed to fetch latest.json: HTTP ${indexRes?.status ?? 'unknown'}`);
       }
 
@@ -1104,6 +1121,11 @@ export class UpdateManager {
 
       if (!manifest) {
         if (manifestFetchErr) throw manifestFetchErr;
+        if (manifestRes?.status === 404) {
+          throw new Error(
+            `Version manifest not found for v${index.version} on "${this.config.channel}" channel (HTTP 404).`
+          );
+        }
         throw new Error(`Failed to fetch version manifest: HTTP ${manifestRes?.status ?? 'unknown'}`);
       }
 

@@ -66,7 +66,7 @@ export async function GET(request) {
         ? sql`SELECT COALESCE(SUM(amount), 0) as total FROM dental_payments WHERE created_at >= ${todayRange.start} AND created_at <= ${todayRange.end}`
         : Promise.resolve([{ total: 0 }]),
       canViewFinancial
-        ? sql`SELECT TO_CHAR(DATE(created_at AT TIME ZONE ${timezone}), 'Dy') as name, SUM(amount) as revenue FROM dental_payments WHERE created_at >= NOW() - INTERVAL '7 days' GROUP BY DATE(created_at AT TIME ZONE ${timezone}) ORDER BY DATE(created_at AT TIME ZONE ${timezone}) ASC`
+        ? sql`SELECT TO_CHAR(day, 'Dy') as name, SUM(amount) as revenue FROM (SELECT DATE(created_at AT TIME ZONE ${timezone}) as day, amount FROM dental_payments WHERE created_at >= NOW() - INTERVAL '7 days') daily GROUP BY day ORDER BY day ASC`
         : Promise.resolve([]),
       sql`SELECT COALESCE(treatment_type, 'General') as name, COUNT(*) as value FROM dental_appointments WHERE scheduled_at >= NOW() - INTERVAL '60 days' OR created_at >= NOW() - INTERVAL '60 days' GROUP BY treatment_type ORDER BY value DESC LIMIT 5`,
       canViewFinancial

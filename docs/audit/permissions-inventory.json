@@ -1,0 +1,1033 @@
+{
+  "definedPermissions": [
+    {
+      "key": "view_patients",
+      "name": "View patients",
+      "description": "Open patient profiles and patient lists",
+      "category": "Patients"
+    },
+    {
+      "key": "edit_patients",
+      "name": "Edit patients",
+      "description": "Create and update patient records",
+      "category": "Patients"
+    },
+    {
+      "key": "delete_patients",
+      "name": "Delete patients",
+      "description": "Deactivate patient records",
+      "category": "Patients"
+    },
+    {
+      "key": "view_appointments",
+      "name": "View appointments",
+      "description": "Open appointment schedules",
+      "category": "Appointments"
+    },
+    {
+      "key": "edit_appointments",
+      "name": "Edit appointments",
+      "description": "Create and update appointments",
+      "category": "Appointments"
+    },
+    {
+      "key": "delete_appointments",
+      "name": "Delete appointments",
+      "description": "Delete appointments",
+      "category": "Appointments"
+    },
+    {
+      "key": "dental_charting",
+      "name": "Dental charting",
+      "description": "Add and remove dental chart entries",
+      "category": "Clinical"
+    },
+    {
+      "key": "xray_viewer",
+      "name": "View X-rays",
+      "description": "Open and inspect dental radiographs and scans",
+      "category": "Imaging & X-Rays"
+    },
+    {
+      "key": "edit_xrays",
+      "name": "Upload & Manage X-rays",
+      "description": "Upload, annotate, and manage patient radiographs",
+      "category": "Imaging & X-Rays"
+    },
+    {
+      "key": "view_labs",
+      "name": "View Lab Orders",
+      "description": "Open and track laboratory orders and dental work",
+      "category": "Lab Orders"
+    },
+    {
+      "key": "edit_labs",
+      "name": "Manage Lab Orders",
+      "description": "Create, update, and receive dental laboratory orders",
+      "category": "Lab Orders"
+    },
+    {
+      "key": "view_treatment_plans",
+      "name": "View treatment plans",
+      "description": "Open treatment plans",
+      "category": "Clinical"
+    },
+    {
+      "key": "edit_treatment_plans",
+      "name": "Edit treatment plans",
+      "description": "Create and approve treatment plans",
+      "category": "Clinical"
+    },
+    {
+      "key": "view_inventory",
+      "name": "View inventory",
+      "description": "Open inventory lists and stock levels",
+      "category": "Inventory"
+    },
+    {
+      "key": "edit_inventory",
+      "name": "Edit inventory",
+      "description": "Create, update, and adjust inventory",
+      "category": "Inventory"
+    },
+    {
+      "key": "view_financial",
+      "name": "View financial",
+      "description": "Open invoices and payments",
+      "category": "Financial"
+    },
+    {
+      "key": "edit_financial",
+      "name": "Edit financial",
+      "description": "Create invoices and record payments",
+      "category": "Financial"
+    },
+    {
+      "key": "view_reports",
+      "name": "View reports",
+      "description": "Open reporting dashboards",
+      "category": "Reports"
+    },
+    {
+      "key": "view_procedures",
+      "name": "View procedures",
+      "description": "Open procedures and templates",
+      "category": "Clinical"
+    },
+    {
+      "key": "edit_procedures",
+      "name": "Edit procedures",
+      "description": "Create and edit procedure templates and bundles",
+      "category": "Clinical"
+    },
+    {
+      "key": "view_audit_logs",
+      "name": "View audit logs",
+      "description": "Open system activity logs",
+      "category": "Administration"
+    },
+    {
+      "key": "settings_access",
+      "name": "Clinic settings",
+      "description": "Change clinic settings and chairs",
+      "category": "Administration"
+    },
+    {
+      "key": "user_management",
+      "name": "User management",
+      "description": "Create users, roles, and permissions",
+      "category": "Administration"
+    }
+  ],
+  "roleToPermissionsMap": {
+    "Administrator": [
+      "view_patients",
+      "edit_patients",
+      "delete_patients",
+      "view_appointments",
+      "edit_appointments",
+      "delete_appointments",
+      "dental_charting",
+      "xray_viewer",
+      "edit_xrays",
+      "view_labs",
+      "edit_labs",
+      "view_treatment_plans",
+      "edit_treatment_plans",
+      "view_inventory",
+      "edit_inventory",
+      "view_financial",
+      "edit_financial",
+      "view_reports",
+      "view_procedures",
+      "edit_procedures",
+      "view_audit_logs",
+      "settings_access",
+      "user_management"
+    ],
+    "Dentist": [
+      "view_patients",
+      "edit_patients",
+      "view_appointments",
+      "edit_appointments",
+      "dental_charting",
+      "xray_viewer",
+      "edit_xrays",
+      "view_labs",
+      "edit_labs",
+      "view_treatment_plans",
+      "edit_treatment_plans",
+      "view_procedures",
+      "edit_procedures",
+      "view_inventory",
+      "view_reports"
+    ],
+    "Dental Assistant": [
+      "view_patients",
+      "edit_patients",
+      "view_appointments",
+      "edit_appointments",
+      "dental_charting",
+      "xray_viewer",
+      "edit_xrays",
+      "view_labs",
+      "edit_labs",
+      "view_treatment_plans",
+      "view_procedures",
+      "view_inventory"
+    ],
+    "Receptionist": [
+      "view_patients",
+      "edit_patients",
+      "view_appointments",
+      "edit_appointments",
+      "view_labs",
+      "view_financial",
+      "edit_financial",
+      "view_inventory"
+    ],
+    "Office Manager": [
+      "view_patients",
+      "edit_patients",
+      "view_appointments",
+      "edit_appointments",
+      "xray_viewer",
+      "view_labs",
+      "edit_labs",
+      "view_inventory",
+      "edit_inventory",
+      "view_financial",
+      "edit_financial",
+      "view_reports",
+      "settings_access"
+    ]
+  },
+  "permissionsUsedInCode": {
+    "view_appointments": [
+      {
+        "file": "apps/web/src/app/api/appointments/route.js",
+        "line": 77,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/appointments/[id]/route.js",
+        "line": 17,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/appointments/[id]/supplies/route.js",
+        "line": 8,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 16,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 21,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/[id]/route.js",
+        "line": 138,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/utils/money-visibility.js",
+        "line": 23,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 33,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "edit_appointments": [
+      {
+        "file": "apps/web/src/app/api/appointments/route.js",
+        "line": 170,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/appointments/[id]/reconcile-inventory/route.js",
+        "line": 8,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/appointments/[id]/route.js",
+        "line": 74,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 144,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 57,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 184,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "view_financial": [
+      {
+        "file": "apps/web/src/app/api/appointments/[id]/route.js",
+        "line": 55,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/commissions/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/invoices/overdue/route.js",
+        "line": 11,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/invoices/route.js",
+        "line": 19,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/payments/route.js",
+        "line": 11,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/summary/route.js",
+        "line": 7,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 100,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/route.js",
+        "line": 63,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/unbilled/route.js",
+        "line": 7,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/payroll/route.js",
+        "line": 12,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/reports/route.js",
+        "line": 23,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/reports/route.js",
+        "line": 35,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/utils/money-visibility.js",
+        "line": 13,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/utils/money-visibility.js",
+        "line": 22,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/utils/money-visibility.js",
+        "line": 30,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 44,
+        "type": "Nav Config (Client/UI)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 45,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "delete_appointments": [
+      {
+        "file": "apps/web/src/app/api/appointments/[id]/route.js",
+        "line": 465,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "user_management": [
+      {
+        "file": "apps/web/src/app/api/attendance/force-clock-out/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/attendance/logs/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/attendance/logs/[id]/route.js",
+        "line": 7,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/roles/route.js",
+        "line": 10,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/roles/route.js",
+        "line": 23,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/roles/route.js",
+        "line": 63,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/users/route.js",
+        "line": 13,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/users/route.js",
+        "line": 49,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/users/[id]/attendance-config/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/users/[id]/route.js",
+        "line": 77,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/users/[id]/route.js",
+        "line": 184,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 53,
+        "type": "Nav Config (Client/UI)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 54,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "view_audit_logs": [
+      {
+        "file": "apps/web/src/app/api/audit/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 55,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "edit_financial": [
+      {
+        "file": "apps/web/src/app/api/commissions/route.js",
+        "line": 29,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/commissions/sync/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/commissions/[id]/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/invoices/overdue/route.js",
+        "line": 51,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/invoices/route.js",
+        "line": 95,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/invoices/route.js",
+        "line": 567,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/financial/payments/route.js",
+        "line": 45,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/payroll/route.js",
+        "line": 11,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/payroll/route.js",
+        "line": 166,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/reports/route.js",
+        "line": 23,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/reports/route.js",
+        "line": 36,
+        "type": "permissions.includes (Server)"
+      }
+    ],
+    "dental_charting": [
+      {
+        "file": "apps/web/src/app/api/dental-chart/definitions/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/dental-chart/route.js",
+        "line": 114,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/dental-chart/route.js",
+        "line": 190,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/dental-chart/route.js",
+        "line": 356,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/dental-chart/route.js",
+        "line": 415,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 36,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "edit_patients": [
+      {
+        "file": "apps/web/src/app/api/families/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/families/route.js",
+        "line": 47,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/route.js",
+        "line": 79,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/route.js",
+        "line": 138,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/route.js",
+        "line": 49,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/[xrayId]/route.js",
+        "line": 10,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "xray_viewer": [
+      {
+        "file": "apps/web/src/app/api/files/route.js",
+        "line": 13,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/files/xrays/[id]/route.js",
+        "line": 26,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/route.js",
+        "line": 24,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "view_patients": [
+      {
+        "file": "apps/web/src/app/api/files/route.js",
+        "line": 13,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/files/xrays/[id]/route.js",
+        "line": 26,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/route.js",
+        "line": 10,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/route.js",
+        "line": 12,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/route.js",
+        "line": 24,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/search/route.js",
+        "line": 18,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 32,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "view_reports": [
+      {
+        "file": "apps/web/src/app/api/financial/summary/route.js",
+        "line": 8,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/payroll/route.js",
+        "line": 13,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/analytics/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/reports/route.js",
+        "line": 26,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 47,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "view_inventory": [
+      {
+        "file": "apps/web/src/app/api/inventory/route.js",
+        "line": 10,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/inventory/[id]/route.js",
+        "line": 122,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 46,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "edit_inventory": [
+      {
+        "file": "apps/web/src/app/api/inventory/route.js",
+        "line": 73,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/inventory/[id]/route.js",
+        "line": 11,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/inventory/[id]/route.js",
+        "line": 95,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "view_labs": [
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 16,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 24,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 21,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/[id]/route.js",
+        "line": 138,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/utils/money-visibility.js",
+        "line": 21,
+        "type": "permissions.includes (Server)"
+      }
+    ],
+    "edit_labs": [
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 144,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 57,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 184,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "view_treatment_plans": [
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 150,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 72,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 86,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 115,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/route.js",
+        "line": 18,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/[id]/route.js",
+        "line": 38,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 35,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "edit_treatment_plans": [
+      {
+        "file": "apps/web/src/app/api/labs/route.js",
+        "line": 150,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/labs/[id]/route.js",
+        "line": 115,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/route.js",
+        "line": 168,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/route.js",
+        "line": 376,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/route.js",
+        "line": 543,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/[id]/route.js",
+        "line": 338,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/treatment-plans/[id]/route.js",
+        "line": 664,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "delete_patients": [
+      {
+        "file": "apps/web/src/app/api/patients/[id]/route.js",
+        "line": 254,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/[xrayId]/route.js",
+        "line": 10,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "edit_xrays": [
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/route.js",
+        "line": 49,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/patients/[id]/xrays/[xrayId]/route.js",
+        "line": 10,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "view_procedures": [
+      {
+        "file": "apps/web/src/app/api/procedures/bundles/route.js",
+        "line": 17,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/catalog/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/pricing/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/recalls/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/[id]/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/search/route.js",
+        "line": 19,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 34,
+        "type": "Nav Config (Client/UI)"
+      }
+    ],
+    "edit_procedures": [
+      {
+        "file": "apps/web/src/app/api/procedures/bundles/route.js",
+        "line": 58,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/bundles/route.js",
+        "line": 103,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/bundles/[id]/route.js",
+        "line": 17,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/bundles/[id]/route.js",
+        "line": 71,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/pricing/route.js",
+        "line": 35,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/pricing/[id]/route.js",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/pricing/[id]/route.js",
+        "line": 42,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/recalls/route.js",
+        "line": 25,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/recalls/route.js",
+        "line": 56,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/route.js",
+        "line": 72,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/[id]/route.js",
+        "line": 40,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/procedures/[id]/route.js",
+        "line": 107,
+        "type": "requirePermission (Server)"
+      }
+    ],
+    "financial_management": [
+      {
+        "file": "apps/web/src/app/api/reports/route.js",
+        "line": 37,
+        "type": "permissions.includes (Server)"
+      }
+    ],
+    "settings_access": [
+      {
+        "file": "apps/web/src/app/api/settings/database/route.js",
+        "line": 16,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/settings/database/route.js",
+        "line": 24,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/settings/route.js",
+        "line": 36,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/channel/route.ts",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/check/route.ts",
+        "line": 11,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/download/route.ts",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/download/route.ts",
+        "line": 54,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/download/route.ts",
+        "line": 94,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/install/route.ts",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/skip/route.ts",
+        "line": 6,
+        "type": "requirePermission (Server)"
+      },
+      {
+        "file": "apps/web/src/app/api/updates/status/route.ts",
+        "line": 35,
+        "type": "permissions.includes (Server)"
+      },
+      {
+        "file": "apps/web/src/components/Sidebar.jsx",
+        "line": 56,
+        "type": "Nav Config (Client/UI)"
+      }
+    ]
+  },
+  "analysis": {
+    "totalDefined": 23,
+    "totalUsed": 24,
+    "definedButUnused": [],
+    "usedButNotDefined": [
+      "financial_management"
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import sql from "../utils/sql.js";
 import { getAuthUser, requirePermission, logAudit } from "../utils/auth-helper.js";
 import { getClinicTimezone, getMonthRange } from "../utils/time-service.js";
+import { runCommissionsHardeningMigration } from "../utils/migration.js";
 
 export async function GET(request) {
   const user = await getAuthUser(request);
@@ -17,6 +18,7 @@ export async function GET(request) {
   }
 
   try {
+    await runCommissionsHardeningMigration();
     const timezone = await getClinicTimezone();
     const { start: startDate, end: endDate } = getMonthRange(year, month, timezone);
     // We will generate the payroll report for all users or a specific user
@@ -69,7 +71,7 @@ export async function GET(request) {
                 c.id, c.doctor_id, c.invoice_item_id, c.commission_amount, c.commission_rate,
                 c.status, c.voided_at, c.void_reason, c.reversal_of_id, c.created_at, c.updated_at,
                 ii.description as item_description, ii.source_type, ii.source_id,
-                ii.appointment_id, ii.treatment_plan_id, ii.template_id, ii.total as item_total,
+                ii.appointment_id, ii.treatment_plan_id, ii.total as item_total,
                 i.id as invoice_id, i.invoice_number, i.status as invoice_status, i.total as invoice_total,
                 COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0) as invoice_paid_amount,
                 COALESCE((SELECT SUM(lo2.cost) FROM dental_lab_orders lo2 WHERE lo2.invoice_id = i.id), 0) as invoice_lab_costs,
@@ -83,7 +85,10 @@ export async function GET(request) {
                 AND c.created_at >= ${startDate} AND c.created_at < ${endDate}
               ORDER BY c.created_at DESC, c.id DESC
             `
-          ).catch(() => [])
+          ).catch((err) => {
+            console.error("GET payroll commission details error:", err);
+            return [];
+          })
         : [],
     ]);
 
