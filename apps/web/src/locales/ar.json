@@ -1415,5 +1415,6 @@
   "MB": "ميجابايت",
   "Good morning, {name}": "صباح الخير، {name}",
   "Good afternoon, {name}": "مساء الخير، {name}",
-  "Good evening, {name}": "مساء الخير، {name}"
+  "Good evening, {name}": "مساء الخير، {name}",
+  "Payment recorded, but commission sync could not be completed automatically. Please run Sync Commissions in Payroll.": "تم تسجيل الدفعة، ولكن تعذر إكمال مزامنة العمولات تلقائيًا. يرجى تشغيل مزامنة العمولات في قسم الرواتب."
 }

@@ -1,5 +1,6 @@
 import sql from "../src/app/api/utils/sql.js";
 import { getClinicTimezone, getTodayDate, getDayRange } from "../src/app/api/utils/time-service.js";
+import { syncCommissionsForInvoices } from "../src/app/api/commissions/sync/route.js";
 
 async function populate() {
   console.log("🚀 Starting comprehensive app & dashboard data population...");
@@ -156,37 +157,41 @@ async function populate() {
           (${appt.id}, ${tmpl.id}, ${cost}, ${cost}, ${s.status === 'completed' ? 'completed' : 'pending'}, ${s.isPaid}, ${scheduledAt})
       `;
 
-      // If marked paid/completed, create invoice and payment for today
+      // If marked paid/completed, create invoice, item, and payment atomically in one transaction
       if (s.isPaid) {
         const invNum = `INV-TD-${1000 + appt.id}`;
         const taxRate = 15;
         const taxAmount = Number(((cost * taxRate) / 100).toFixed(2));
         const total = cost + taxAmount;
 
-        const [inv] = await sql`
-          INSERT INTO dental_invoices
-            (invoice_number, patient_id, appointment_id, subtotal, discount, discount_type,
-             tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
-          VALUES
-            (${invNum}, ${pat.id}, ${appt.id}, ${cost}, 0, 'fixed',
-             ${taxRate}, ${taxAmount}, ${total}, ${total}, 'paid', ${todayStr}, ${adminId}, ${scheduledAt}, ${scheduledAt})
-          RETURNING id
-        `;
-
-        if (inv) {
-          await sql`
-            INSERT INTO dental_invoice_items
-              (invoice_id, description, quantity, unit_price, total, created_at)
-            VALUES
-              (${inv.id}, ${s.procedure}, 1, ${cost}, ${cost}, ${scheduledAt})
-          `;
-
-          await sql`
+        const txRes = await sql.transaction((tx) => [
+          tx`
+            WITH inv AS (
+              INSERT INTO dental_invoices
+                (invoice_number, patient_id, appointment_id, subtotal, discount, discount_type,
+                 tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
+              VALUES
+                (${invNum}, ${pat.id}, ${appt.id}, ${cost}, 0, 'fixed',
+                 ${taxRate}, ${taxAmount}, ${total}, ${total}, 'paid', ${todayStr}, ${adminId}, ${scheduledAt}, ${scheduledAt})
+              RETURNING id
+            ),
+            item AS (
+              INSERT INTO dental_invoice_items
+                (invoice_id, appointment_id, description, quantity, unit_price, total, created_at)
+              SELECT id, ${appt.id}, ${s.procedure}, 1, ${cost}, ${cost}, ${scheduledAt}
+              FROM inv
+              RETURNING id
+            )
             INSERT INTO dental_payments
               (invoice_id, patient_id, amount, method, received_by, created_at)
-            VALUES
-              (${inv.id}, ${pat.id}, ${total}, 'card', ${adminId}, ${scheduledAt})
-          `;
+            SELECT id, ${pat.id}, ${total}, 'card', ${adminId}, ${scheduledAt}
+            FROM inv
+            RETURNING invoice_id
+          `,
+        ]);
+        const createdInvId = txRes?.[0]?.[0]?.invoice_id;
+        if (createdInvId) {
+          await syncCommissionsForInvoices([createdInvId]);
           todayRevenue += total;
         }
       }
@@ -213,29 +218,34 @@ async function populate() {
       const amount = 850 + (dayOffset * 320);
       const invNum = `INV-D7-${1000 + dayOffset}`;
 
-      const [inv] = await sql`
-        INSERT INTO dental_invoices
-          (invoice_number, patient_id, subtotal, discount, discount_type,
-           tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
-        VALUES
-          (${invNum}, ${p.id}, ${amount}, 0, 'fixed',
-           15, ${amount * 0.15}, ${amount * 1.15}, ${amount * 1.15}, 'paid', ${dayDateStr}, ${adminId}, ${dayDateIso}, ${dayDateIso})
-        RETURNING id
-      `;
-
-      if (inv) {
-        await sql`
-          INSERT INTO dental_invoice_items
-            (invoice_id, description, quantity, unit_price, total, created_at)
-          VALUES
-            (${inv.id}, 'Comprehensive Dental Treatment', 1, ${amount}, ${amount}, ${dayDateIso})
-        `;
-        await sql`
+      const txRes = await sql.transaction((tx) => [
+        tx`
+          WITH inv AS (
+            INSERT INTO dental_invoices
+              (invoice_number, patient_id, subtotal, discount, discount_type,
+               tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
+            VALUES
+              (${invNum}, ${p.id}, ${amount}, 0, 'fixed',
+               15, ${amount * 0.15}, ${amount * 1.15}, ${amount * 1.15}, 'paid', ${dayDateStr}, ${adminId}, ${dayDateIso}, ${dayDateIso})
+            RETURNING id
+          ),
+          item AS (
+            INSERT INTO dental_invoice_items
+              (invoice_id, description, quantity, unit_price, total, created_at)
+            SELECT id, 'Comprehensive Dental Treatment', 1, ${amount}, ${amount}, ${dayDateIso}
+            FROM inv
+            RETURNING id
+          )
           INSERT INTO dental_payments
             (invoice_id, patient_id, amount, method, received_by, created_at)
-          VALUES
-            (${inv.id}, ${p.id}, ${amount * 1.15}, ${dayOffset % 2 === 0 ? 'card' : 'cash'}, ${adminId}, ${dayDateIso})
-        `;
+          SELECT id, ${p.id}, ${amount * 1.15}, ${dayOffset % 2 === 0 ? 'card' : 'cash'}, ${adminId}, ${dayDateIso}
+          FROM inv
+          RETURNING invoice_id
+        `,
+      ]);
+      const createdInvId = txRes?.[0]?.[0]?.invoice_id;
+      if (createdInvId) {
+        await syncCommissionsForInvoices([createdInvId]);
       }
     }
   }

@@ -23,14 +23,26 @@ export async function GET(request) {
     const { start: startDate, end: endDate } = getMonthRange(year, month, timezone);
     // We will generate the payroll report for all users or a specific user
     let usersQuery = sql`
-      SELECT u.id, u.first_name, u.last_name, r.name as role_name, u.employment_type, u.base_salary, u.commission_mode 
+      SELECT u.id, u.first_name, u.last_name, u.is_active, r.name as role_name, u.employment_type, u.base_salary, u.commission_mode 
       FROM dental_users u
       LEFT JOIN dental_roles r ON u.role_id = r.id
       WHERE u.is_active = true
+         OR EXISTS (
+           SELECT 1 FROM dental_doctor_commissions c
+           WHERE c.doctor_id = u.id
+             AND c.status = 'pending'
+         )
+         OR EXISTS (
+           SELECT 1 FROM dental_payroll_sheets ps
+           WHERE ps.user_id = u.id
+             AND ps.month = ${month}
+             AND ps.year = ${year}
+             AND ps.status IN ('draft', 'approved')
+         )
     `;
     if (userId) {
       usersQuery = sql`
-        SELECT u.id, u.first_name, u.last_name, r.name as role_name, u.employment_type, u.base_salary, u.commission_mode 
+        SELECT u.id, u.first_name, u.last_name, u.is_active, r.name as role_name, u.employment_type, u.base_salary, u.commission_mode 
         FROM dental_users u
         LEFT JOIN dental_roles r ON u.role_id = r.id
         WHERE u.id = ${userId}
@@ -214,6 +226,9 @@ export async function GET(request) {
         payrolls.push({
           ...sheet,
           employee_name: `${emp.first_name} ${emp.last_name}`,
+          is_active: emp.is_active !== false,
+          is_inactive: emp.is_active === false,
+          status_label: emp.is_active === false ? "inactive" : "active",
           role_name: emp.role_name,
           commissions: totalCommission,
           commission_breakdown: breakdown,
@@ -254,6 +269,9 @@ export async function GET(request) {
       payrolls.push({
         user_id: emp.id,
         employee_name: `${emp.first_name} ${emp.last_name}`,
+        is_active: emp.is_active !== false,
+        is_inactive: emp.is_active === false,
+        status_label: emp.is_active === false ? "inactive" : "active",
         role_name: emp.role_name,
         month,
         year,
@@ -290,6 +308,7 @@ export async function POST(request) {
     const { start: startDate, end: endDate } = getMonthRange(Number(year), Number(month), timezone);
 
     const existing = await sql`SELECT * FROM dental_payroll_sheets WHERE user_id = ${user_id} AND month = ${month} AND year = ${year}`;
+    const isReopeningPaidSheet = Boolean(existing.length && existing[0].status === "paid" && status !== "paid");
 
     const txResults = await sql.transaction((tx) => {
       const operations = [
@@ -324,13 +343,14 @@ export async function POST(request) {
             AND status = 'pending'
             AND created_at >= ${startDate} AND created_at < ${endDate}
         `);
-      } else if (existing.length && existing[0].status === "paid" && status !== "paid") {
+      } else if (isReopeningPaidSheet) {
         operations.push(tx`
           UPDATE dental_doctor_commissions
           SET status = 'pending', updated_at = NOW()
           WHERE doctor_id = ${user_id}
             AND status = 'paid'
             AND created_at >= ${startDate} AND created_at < ${endDate}
+          RETURNING id, commission_amount
         `);
       }
 
@@ -338,6 +358,32 @@ export async function POST(request) {
     });
 
     const sheet = txResults[1]?.[0] || null;
+
+    if (isReopeningPaidSheet) {
+      const flippedRows = Array.isArray(txResults[2]) ? txResults[2] : [];
+      const flippedCount = flippedRows.length;
+      const flippedSum = parseFloat(
+        flippedRows.reduce((sum, r) => sum + (parseFloat(r.commission_amount) || 0), 0).toFixed(2)
+      );
+      await logAudit(
+        user.id,
+        "REOPEN_PAID_PAYROLL_SHEET",
+        "payroll_sheet",
+        sheet?.id || existing[0]?.id || null,
+        existing[0] || null,
+        {
+          doctor_id: Number(user_id),
+          user_id: Number(user_id),
+          month: Number(month),
+          year: Number(year),
+          previous_status: existing[0].status,
+          new_status: status,
+          commissions_flipped_count: flippedCount,
+          commissions_flipped_sum: flippedSum,
+        },
+        request,
+      );
+    }
 
     await logAudit(
       user.id,

@@ -264,7 +264,16 @@ export default function PayrollPage() {
                         : "0.0";
                     return (
                       <tr key={`split-${p.user_id}`} style={{ borderBottom: "1px solid var(--bg-subtle)" }}>
-                        <td style={{ padding: "8px 12px", fontWeight: 600 }}>{p.employee_name}</td>
+                        <td style={{ padding: "8px 12px", fontWeight: 600 }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <span>{p.employee_name}</span>
+                            {p.is_active === false && (
+                              <span style={{ fontSize: 10, fontWeight: 600, padding: "1px 6px", borderRadius: 999, backgroundColor: "var(--danger-bg)", color: "var(--danger)" }}>
+                                {t("Inactive")}
+                              </span>
+                            )}
+                          </span>
+                        </td>
                         <td style={{ padding: "8px 12px", textAlign: "end" }}>{summary.entry_count}</td>
                         <td style={{ padding: "8px 12px", textAlign: "end", color: "var(--success)" }}><bdi dir="ltr">{format(summary.accrued_gross)}</bdi></td>
                         <td style={{ padding: "8px 12px", textAlign: "end", color: summary.reversals_total < 0 ? "var(--danger)" : "var(--text-muted)" }}><bdi dir="ltr">{format(summary.reversals_total)}</bdi></td>
@@ -320,7 +329,14 @@ export default function PayrollPage() {
                     <Fragment key={p.user_id}>
                       <tr style={{ borderBottom: i < payrolls.length - 1 && !isExpanded ? "1px solid var(--bg-subtle)" : "none" }}>
                         <td data-label="Employee" style={{ padding: "12px 16px", textAlign: "start" }}>
-                          <div style={{ fontWeight: 600 }}>{p.employee_name}</div>
+                          <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                            <span>{p.employee_name}</span>
+                            {p.is_active === false && (
+                              <span style={{ fontSize: 10, fontWeight: 600, padding: "1px 6px", borderRadius: 999, backgroundColor: "var(--danger-bg)", color: "var(--danger)" }}>
+                                {t("Inactive")}
+                              </span>
+                            )}
+                          </div>
                           <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t(p.role_name)}</div>
                           <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>{t("Total Hours:")} <bdi dir="ltr">{Number(p.total_hours).toFixed(1)}h</bdi></div>
                         </td>

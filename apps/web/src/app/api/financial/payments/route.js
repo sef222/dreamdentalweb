@@ -208,11 +208,13 @@ export async function POST(request) {
     const allocatedInvoiceIds = [
       ...new Set(allocations.map((a) => a.invoiceId).filter(Boolean)),
     ];
+    let commissionSyncWarning = false;
     if (allocatedInvoiceIds.length > 0) {
       try {
         await syncCommissionsForInvoices(allocatedInvoiceIds);
       } catch (syncErr) {
         console.error("Auto-sync commissions on payment error:", syncErr);
+        commissionSyncWarning = true;
       }
     }
 
@@ -235,7 +237,14 @@ export async function POST(request) {
       request,
     );
 
-    return Response.json({ payment: primaryPayment, payments: createdPayments }, { status: 201 });
+    return Response.json(
+      {
+        payment: primaryPayment,
+        payments: createdPayments,
+        ...(commissionSyncWarning ? { commission_sync_warning: true } : {}),
+      },
+      { status: 201 }
+    );
   } catch (e) {
     console.error("Create payment error:", e);
     return Response.json(

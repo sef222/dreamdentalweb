@@ -220,32 +220,53 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null, option
           // NOTE: Do NOT fall back to inv.created_by.
         }
 
+        // Idempotency & freeze: check if non-voided commission rows already exist for this invoice item
+        const existingComm = await sql`
+          SELECT id, doctor_id, commission_amount, commission_rate, status, created_at
+          FROM dental_doctor_commissions
+          WHERE invoice_item_id = ${item.id} AND status NOT IN ('voided', 'cancelled')
+          ORDER BY created_at ASC, id ASC
+        `;
+
+        const earliestRow = existingComm.length > 0 ? existingComm[0] : null;
+        if (earliestRow && earliestRow.doctor_id != null) {
+          doctorId = earliestRow.doctor_id;
+        }
+
         if (!doctorId) continue;
 
-        let doctor = doctorCache.get(doctorId);
-        if (!doctor) {
-          doctor = await sql`SELECT commission_rate, commission_mode FROM dental_users WHERE id = ${doctorId}`;
-          doctorCache.set(doctorId, doctor);
-        }
-        if (!doctor.length) continue;
-        
-        let baseRate = parseFloat(doctor[0].commission_rate) || 0;
-        const mode = doctor[0].commission_mode || 'none';
+        let baseRate = 0;
+        let mode = 'none';
 
-        // Check for template-specific commission override if available
-        if (templateId) {
-          const cacheKey = `${doctorId}:${templateId}`;
-          let specRate = specRateCache.get(cacheKey);
-          if (!specRate) {
-            specRate = await sql`
-              SELECT commission_rate FROM dental_procedure_commissions
-              WHERE doctor_id = ${doctorId} AND template_id = ${templateId}
-              LIMIT 1
-            `;
-            specRateCache.set(cacheKey, specRate);
+        if (earliestRow && earliestRow.commission_rate != null && parseFloat(earliestRow.commission_rate) > 0) {
+          baseRate = parseFloat(earliestRow.commission_rate);
+          mode = 'percentage';
+        } else {
+          let doctor = doctorCache.get(doctorId);
+          if (!doctor) {
+            doctor = await sql`SELECT commission_rate, commission_mode FROM dental_users WHERE id = ${doctorId}`;
+            doctorCache.set(doctorId, doctor);
           }
-          if (specRate.length && parseFloat(specRate[0].commission_rate) > 0) {
-            baseRate = parseFloat(specRate[0].commission_rate);
+          if (!doctor.length) continue;
+          
+          baseRate = parseFloat(doctor[0].commission_rate) || 0;
+          mode = doctor[0].commission_mode || 'none';
+
+          // Check for template-specific commission override if available
+          if (templateId) {
+            const cacheKey = `${doctorId}:${templateId}`;
+            let specRate = specRateCache.get(cacheKey);
+            if (!specRate) {
+              specRate = await sql`
+                SELECT commission_rate FROM dental_procedure_commissions
+                WHERE doctor_id = ${doctorId} AND template_id = ${templateId}
+                LIMIT 1
+              `;
+              specRateCache.set(cacheKey, specRate);
+            }
+            if (specRate.length && parseFloat(specRate[0].commission_rate) > 0) {
+              baseRate = parseFloat(specRate[0].commission_rate);
+            }
           }
         }
 
@@ -258,13 +279,6 @@ export async function syncCommissionsForInvoices(targetInvoiceIds = null, option
         // Apply waterfall collection proportion
         const accruedAmount = parseFloat((fullCommission * fractionCollected).toFixed(2));
         if (accruedAmount <= 0) continue;
-
-        // Idempotency: check if commission already recorded for this invoice item
-        const existingComm = await sql`
-          SELECT id, commission_amount, status
-          FROM dental_doctor_commissions
-          WHERE invoice_item_id = ${item.id} AND status NOT IN ('voided', 'cancelled')
-        `;
 
         if (existingComm.length > 0) {
           const totalRecorded = existingComm.reduce(

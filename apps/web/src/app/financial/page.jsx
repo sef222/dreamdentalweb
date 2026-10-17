@@ -60,6 +60,7 @@ export default function FinancialPage() {
   }, [invoices, invoiceSearch, invoiceStatusFilter]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [syncWarning, setSyncWarning] = useState("");
   const [showInvForm, setShowInvForm] = useState(false);
   const [showPayForm, setShowPayForm] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
@@ -326,6 +327,7 @@ export default function FinancialPage() {
     e.preventDefault();
     setSaving(true);
     setError("");
+    setSyncWarning("");
     try {
       const token = sessionStorage.getItem("dental_token");
       const res = await fetch("/api/financial/payments", {
@@ -341,6 +343,11 @@ export default function FinancialPage() {
         setError(d.error);
         setSaving(false);
         return;
+      }
+      if (d.commission_sync_warning) {
+        const warnMsg = t("Payment recorded, but commission sync could not be completed automatically. Please run Sync Commissions in Payroll.");
+        setSyncWarning(warnMsg);
+        toast.warning(warnMsg);
       }
       invalidateCache("/api/financial/invoices");
       invalidateCache("/api/financial/payments");
@@ -621,6 +628,23 @@ export default function FinancialPage() {
             }}
           >
             {error}
+          </div>
+        )}
+
+        {syncWarning && (
+          <div
+            role="status"
+            style={{
+              backgroundColor: "var(--warning-bg)",
+              border: "1px solid var(--warning)",
+              borderRadius: 8,
+              padding: "10px 14px",
+              color: "var(--warning)",
+              fontSize: 13,
+              marginBottom: 16,
+            }}
+          >
+            {syncWarning}
           </div>
         )}
 

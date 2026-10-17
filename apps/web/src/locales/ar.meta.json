@@ -9921,6 +9921,13 @@
       "translatedAt": "2026-10-16T21:22:40.131Z",
       "method": "reviewed-native",
       "glossaryUsed": null
+    },
+    "Payment recorded, but commission sync could not be completed automatically. Please run Sync Commissions in Payroll.": {
+      "sourceHash": "2ab276e891b01bc52813198cdfc70cea8c29e2fb22aa675427c2f5b8b1700642",
+      "sourceText": "Payment recorded, but commission sync could not be completed automatically. Please run Sync Commissions in Payroll.",
+      "translatedAt": "2026-10-17T20:30:00.000Z",
+      "method": "reviewed-native",
+      "glossaryUsed": null
     }
   },
   "lastSync": "2026-10-09T17:52:25.114Z"

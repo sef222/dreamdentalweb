@@ -348,12 +348,28 @@ function handleUpdatesAndPayroll(q, values, s) {
 
 function handlePayrollQueries(q, values, s) {
   if (q.includes("FROM dental_users u") && q.includes("LEFT JOIN dental_roles r")) {
-    return s.users.map((u) => ({
-      ...u,
-      first_name: `Doctor`,
-      last_name: `#${u.id}`,
-      role_name: "Dentist",
-    }));
+    const [m, y] = values.map(Number);
+    return s.users
+      .filter((u) => {
+        if (u.is_active !== false) return true;
+        const hasPendingComm = s.doctor_commissions.some(
+          (c) => c.doctor_id === u.id && c.status === "pending"
+        );
+        const hasOpenSheet = s.payroll_sheets.some(
+          (ps) =>
+            ps.user_id === u.id &&
+            (!m || ps.month === m) &&
+            (!y || ps.year === y) &&
+            (ps.status === "draft" || ps.status === "approved")
+        );
+        return hasPendingComm || hasOpenSheet;
+      })
+      .map((u) => ({
+        ...u,
+        first_name: `Doctor`,
+        last_name: `#${u.id}`,
+        role_name: "Dentist",
+      }));
   }
   if (q.includes("SELECT * FROM dental_payroll_sheets WHERE user_id =")) {
     const [uId, m, y] = values.map(Number);

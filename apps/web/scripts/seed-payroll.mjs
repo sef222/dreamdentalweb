@@ -6,6 +6,7 @@
  * and payroll sheets for current and previous months so the Payroll UI is filled.
  */
 import sql from "../src/app/api/utils/sql.js";
+import { syncCommissionsForInvoices } from "../src/app/api/commissions/sync/route.js";
 
 async function seedPayroll() {
   console.log("💰  Seeding Payroll & Attendance Templates…");
@@ -73,29 +74,19 @@ async function seedPayroll() {
   }
   console.log("   ✓ Attendance logs generated");
 
-  // 3. Generate Doctor Commissions for doctor users
-  const doctorUsers = await sql`SELECT id FROM dental_users WHERE commission_mode != 'none' AND commission_rate > 0`;
-  const existingItems = await sql`SELECT id FROM dental_invoice_items LIMIT 20`;
+  // 3. Generate Doctor Commissions for fully paid invoices using the real commission sync
+  const paidInvoices = await sql`
+    SELECT i.id
+    FROM dental_invoices i
+    WHERE i.status = 'paid'
+      AND COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0) >= i.total - 0.01
+  `;
 
-  if (existingItems.length > 0) {
-    let itemIdx = 0;
-    for (const doc of doctorUsers) {
-      for (const mObj of monthsToSeed) {
-        const item = existingItems[itemIdx % existingItems.length];
-        itemIdx++;
-        const commDate = new Date(mObj.year, mObj.month - 1, 15, 12, 0, 0);
-        const baseCommAmount = Math.floor(Math.random() * 1500) + 500;
-        await sql`
-          INSERT INTO dental_doctor_commissions 
-            (doctor_id, invoice_item_id, commission_amount, commission_rate, status, created_at)
-          VALUES 
-            (${doc.id}, ${item.id}, ${baseCommAmount}, 20.00, 'pending', ${commDate.toISOString()})
-        `;
-      }
-    }
-    console.log("   ✓ Doctor commissions generated");
+  if (paidInvoices.length > 0) {
+    const syncedCount = await syncCommissionsForInvoices(paidInvoices.map((inv) => inv.id));
+    console.log(`   ✓ Doctor commissions synced via production engine (${syncedCount} commission rows)`);
   } else {
-    console.log("   ⚠ Skipping commissions seed (no invoice items found)");
+    console.log("   ⚠ Skipping commissions seed (no fully paid invoices found)");
   }
 
   // 4. Generate Payroll Sheets

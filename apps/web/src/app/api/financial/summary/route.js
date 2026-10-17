@@ -28,6 +28,17 @@ export async function GET(request) {
     `;
     const totalRevenue = revenueRes.length && revenueRes[0].total_revenue ? parseFloat(revenueRes[0].total_revenue) : 0;
 
+    // Users with view_reports but without view_financial receive ONLY totalRevenue and paymentRevenue
+    const canViewFinancial = deniedFinancial === null;
+    if (!canViewFinancial) {
+      return Response.json({
+        summary: {
+          totalRevenue,
+          paymentRevenue: totalRevenue,
+        },
+      });
+    }
+
     // 2. Calculate Payroll & Commission cost (dental_payroll_sheets + live doctor commissions)
     const payrollRes = await sql`
       SELECT 
@@ -43,6 +54,7 @@ export async function GET(request) {
       SELECT COALESCE(SUM(commission_amount), 0) as total_commissions
       FROM dental_doctor_commissions
       WHERE created_at >= ${startDate} AND created_at < ${endDate}
+        AND status NOT IN ('voided', 'cancelled')
     `.catch(() => [{ total_commissions: 0 }]);
 
     const totalBaseSalary = parseFloat(payrollRes[0].total_base_salary || 0);

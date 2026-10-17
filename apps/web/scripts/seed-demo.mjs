@@ -25,7 +25,9 @@ if (!DATABASE_URL) {
   throw new Error("DATABASE_URL not found in web/.env");
 }
 
+process.env.DATABASE_URL = DATABASE_URL;
 const sql = neon(DATABASE_URL);
+const { syncCommissionsForInvoices } = await import("../src/app/api/commissions/sync/route.js");
 
 // ─── helpers ───────────────────────────────────────────────────────────────
 const daysAgo  = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
@@ -447,13 +449,15 @@ async function seedAppointments(patientIds, dentistIds, chairIds, createdBy) {
          ${s.type}, ${s.status}, ${s.note}, ${createdBy}, ${apptCreatedAt}, ${apptCreatedAt})
       RETURNING id`;
     if (r) {
+      let procId = null;
       const tmplId = tmplMap[s.type];
       if (tmplId) {
         try {
-          await sql`INSERT INTO dental_appointment_procedures (appointment_id, template_id) VALUES (${r.id}, ${tmplId}) ON CONFLICT DO NOTHING`;
+          const [apRow] = await sql`INSERT INTO dental_appointment_procedures (appointment_id, template_id) VALUES (${r.id}, ${tmplId}) ON CONFLICT DO NOTHING RETURNING id`;
+          if (apRow) procId = apRow.id;
         } catch {}
       }
-      apptIds.push({ id: r.id, patientId: pid, status: s.status, type: s.type, dt: s.dt });
+      apptIds.push({ id: r.id, procId, patientId: pid, status: s.status, type: s.type, dt: s.dt });
     }
   }
   console.log(`   ✓ ${apptIds.length} appointments`);
@@ -537,30 +541,67 @@ async function seedInvoices(patientIds, appointments, createdBy) {
     const status = isPaid ? "paid" : appt.status === "completed" ? "overdue" : "pending";
     const invCreatedAt = appt.dt > new Date() ? daysAgo(Math.floor(Math.random() * 2) + 1).toISOString() : appt.dt.toISOString();
 
-    const [inv] = await sql`
-      INSERT INTO dental_invoices
-        (invoice_number, patient_id, appointment_id, subtotal, discount, discount_type,
-         tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
-      VALUES
-        (${"INV-" + invNum}, ${appt.patientId}, ${appt.id}, ${subtotal}, ${discount}, 'fixed',
-         ${taxRate}, ${taxAmount}, ${total}, ${isPaid ? total : 0},
-         ${status}, ${daysFrom(30).toISOString().slice(0,10)}, ${createdBy},
-         ${invCreatedAt}, ${invCreatedAt})
-      RETURNING id`;
+    const methods = ["cash","card","bank_transfer"];
+    const method  = methods[Math.floor(Math.random() * methods.length)];
+    const dueDateStr = daysFrom(30).toISOString().slice(0,10);
+    const sourceType = appt.procId ? "procedure" : "appointment";
+    const sourceId = appt.procId || appt.id;
 
-    if (inv) {
-      invCount++;
-      await sql`
-        INSERT INTO dental_invoice_items (invoice_id, description, quantity, unit_price, total, created_at)
-        VALUES (${inv.id}, ${appt.type}, 1, ${unitPrice}, ${unitPrice}, ${invCreatedAt})`;
-
-      if (isPaid) {
-        const methods = ["cash","card","bank_transfer"];
-        const method  = methods[Math.floor(Math.random() * methods.length)];
-        await sql`
-          INSERT INTO dental_payments (invoice_id, patient_id, amount, method, received_by, created_at)
-          VALUES (${inv.id}, ${appt.patientId}, ${total}, ${method}, ${createdBy}, ${invCreatedAt})`;
+    if (isPaid) {
+      const txRes = await sql.transaction([
+        sql`
+          WITH inv AS (
+            INSERT INTO dental_invoices
+              (invoice_number, patient_id, appointment_id, subtotal, discount, discount_type,
+               tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
+            VALUES
+              (${"INV-" + invNum}, ${appt.patientId}, ${appt.id}, ${subtotal}, ${discount}, 'fixed',
+               ${taxRate}, ${taxAmount}, ${total}, ${total},
+               ${status}, ${dueDateStr}, ${createdBy},
+               ${invCreatedAt}, ${invCreatedAt})
+            RETURNING id
+          ),
+          item AS (
+            INSERT INTO dental_invoice_items
+              (invoice_id, source_type, source_id, appointment_id, description, quantity, unit_price, total, created_at)
+            SELECT id, ${sourceType}, ${sourceId}, ${appt.id}, ${appt.type}, 1, ${unitPrice}, ${unitPrice}, ${invCreatedAt}
+            FROM inv
+            RETURNING id
+          )
+          INSERT INTO dental_payments
+            (invoice_id, patient_id, amount, method, received_by, created_at)
+          SELECT id, ${appt.patientId}, ${total}, ${method}, ${createdBy}, ${invCreatedAt}
+          FROM inv
+          RETURNING invoice_id
+        `
+      ]);
+      if (txRes?.[0]?.[0]?.invoice_id) {
+        invCount++;
         payCount++;
+      }
+    } else {
+      const txRes = await sql.transaction([
+        sql`
+          WITH inv AS (
+            INSERT INTO dental_invoices
+              (invoice_number, patient_id, appointment_id, subtotal, discount, discount_type,
+               tax_rate, tax_amount, total, paid_amount, status, due_date, created_by, created_at, updated_at)
+            VALUES
+              (${"INV-" + invNum}, ${appt.patientId}, ${appt.id}, ${subtotal}, ${discount}, 'fixed',
+               ${taxRate}, ${taxAmount}, ${total}, 0,
+               ${status}, ${dueDateStr}, ${createdBy},
+               ${invCreatedAt}, ${invCreatedAt})
+            RETURNING id
+          )
+          INSERT INTO dental_invoice_items
+            (invoice_id, source_type, source_id, appointment_id, description, quantity, unit_price, total, created_at)
+          SELECT id, ${sourceType}, ${sourceId}, ${appt.id}, ${appt.type}, 1, ${unitPrice}, ${unitPrice}, ${invCreatedAt}
+          FROM inv
+          RETURNING invoice_id
+        `
+      ]);
+      if (txRes?.[0]?.[0]?.invoice_id) {
+        invCount++;
       }
     }
   }
@@ -665,25 +706,16 @@ async function seedAttendanceAndPayroll() {
     }
   }
 
-  // Doctor Commissions
-  const invoiceItems = await sql`SELECT id, unit_price FROM dental_invoice_items LIMIT 20`;
-  let commCount = 0;
-  if (invoiceItems.length > 0 && dentists.length > 0) {
-    for (let i = 0; i < invoiceItems.length; i++) {
-      const item = invoiceItems[i];
-      const doc = dentists[i % dentists.length];
-      const rate = 20.00;
-      const amount = parseFloat((item.unit_price * (rate / 100)).toFixed(2));
-      await sql`
-        INSERT INTO dental_doctor_commissions
-          (doctor_id, invoice_item_id, commission_amount, commission_rate, status, created_at)
-        VALUES
-          (${doc.id}, ${item.id}, ${amount}, ${rate}, ${i % 2 === 0 ? 'approved' : 'pending'}, NOW())
-        ON CONFLICT DO NOTHING
-      `;
-      commCount++;
-    }
-  }
+  // Doctor Commissions: sync only fully paid invoices via production commission sync engine
+  const paidInvoices = await sql`
+    SELECT i.id
+    FROM dental_invoices i
+    WHERE i.status = 'paid'
+      AND COALESCE((SELECT SUM(dp.amount) FROM dental_payments dp WHERE dp.invoice_id = i.id), 0) >= i.total - 0.01
+  `;
+  const commCount = paidInvoices.length > 0
+    ? await syncCommissionsForInvoices(paidInvoices.map((inv) => inv.id))
+    : 0;
 
   // Payroll Sheets
   let sheetCount = 0;
@@ -711,7 +743,7 @@ async function seedAttendanceAndPayroll() {
 }
 
 // ─── 11. LAB ORDERS ────────────────────────────────────────────────────────
-async function seedLabOrders(patientIds, dentistIds) {
+async function seedLabOrders(patientIds, dentistIds, createdBy) {
   console.log("🔬  Seeding lab orders…");
 
   await sql`
@@ -745,18 +777,53 @@ async function seedLabOrders(patientIds, dentistIds) {
   ];
 
   let labCount = 0;
+  const dueDateStr = daysFrom(30).toISOString().slice(0, 10);
   for (let i = 0; i < labItems.length; i++) {
     const item = labItems[i];
     const patientId = patientIds[i % patientIds.length];
     const doctorId  = dentistIds.length > 0 ? dentistIds[i % dentistIds.length] : null;
     const labName   = labs[i % labs.length];
 
-    await sql`
-      INSERT INTO dental_lab_orders
-        (patient_id, doctor_id, lab_name, item_name, status, patient_fee, cost, notes)
-      VALUES
-        (${patientId}, ${doctorId}, ${labName}, ${item.name}, ${item.status}, ${item.fee}, ${item.cost}, ${'Lab order sample for ' + item.name})
-    `;
+    if (item.status === "delivered" && createdBy) {
+      await sql.transaction([
+        sql`
+          WITH inv AS (
+            INSERT INTO dental_invoices
+              (invoice_number, patient_id, subtotal, discount, discount_type,
+               tax_rate, tax_amount, total, paid_amount, status, due_date, created_by)
+            VALUES
+              (${"INV-LAB-" + (2000 + i)}, ${patientId}, ${item.fee}, 0, 'fixed',
+               0, 0, ${item.fee}, ${item.fee}, 'paid', ${dueDateStr}, ${createdBy})
+            RETURNING id
+          ),
+          lo AS (
+            INSERT INTO dental_lab_orders
+              (patient_id, doctor_id, lab_name, item_name, status, patient_fee, cost, invoice_id, notes)
+            SELECT ${patientId}, ${doctorId}, ${labName}, ${item.name}, ${item.status}, ${item.fee}, ${item.cost}, id, ${'Lab order sample for ' + item.name}
+            FROM inv
+            RETURNING id, invoice_id
+          ),
+          ii AS (
+            INSERT INTO dental_invoice_items
+              (invoice_id, source_type, source_id, description, quantity, unit_price, total)
+            SELECT invoice_id, 'lab_order', id, ${'Lab Work: ' + item.name}, 1, ${item.fee}, ${item.fee}
+            FROM lo
+            RETURNING id
+          )
+          INSERT INTO dental_payments
+            (invoice_id, patient_id, amount, method, received_by)
+          SELECT id, ${patientId}, ${item.fee}, 'card', ${createdBy}
+          FROM inv
+        `
+      ]);
+    } else {
+      await sql`
+        INSERT INTO dental_lab_orders
+          (patient_id, doctor_id, lab_name, item_name, status, patient_fee, cost, notes)
+        VALUES
+          (${patientId}, ${doctorId}, ${labName}, ${item.name}, ${item.status}, ${item.fee}, ${item.cost}, ${'Lab order sample for ' + item.name})
+      `;
+    }
     labCount++;
   }
   console.log(`   ✓ ${labCount} lab orders created`);
@@ -776,8 +843,8 @@ async function main() {
     const appts      = await seedAppointments(patientIds, dentistIds, chairIds, createdBy);
     await seedTreatmentPlans(patientIds, dentistIds, createdBy);
     await seedInvoices(patientIds, appts, createdBy);
+    await seedLabOrders(patientIds, dentistIds, createdBy);
     await seedAttendanceAndPayroll();
-    await seedLabOrders(patientIds, dentistIds);
 
     console.log("\n✅  Demo data loaded successfully!\n");
     console.log("   👤 Admin:         admin@dreamdental.com   / 12345678");

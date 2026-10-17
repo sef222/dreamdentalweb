@@ -25,7 +25,7 @@ export default function ReportsPage() {
 
   const [summaryMonth, setSummaryMonth] = useState(() => parseInt(todayDate.split('-')[1], 10) || 8);
   const [summaryYear, setSummaryYear] = useState(() => parseInt(todayDate.split('-')[0], 10) || 2026);
-  const [summaryData, setSummaryData] = useState({ totalRevenue: 0, totalPayroll: 0, totalExpenses: 0, netProfit: 0 });
+  const [summaryData, setSummaryData] = useState({ totalRevenue: 0 });
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -61,7 +61,7 @@ export default function ReportsPage() {
         });
         if (!res.ok) throw new Error("Failed to load financial summary");
         const summaryJson = await res.json();
-        setSummaryData(summaryJson.summary || { totalRevenue: 0, totalPayroll: 0, totalExpenses: 0, netProfit: 0 });
+        setSummaryData(summaryJson.summary || { totalRevenue: 0 });
       } else if (tab === "payroll") {
         const res = await fetch(`/api/payroll?month=${summaryMonth}&year=${summaryYear}`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -259,7 +259,7 @@ export default function ReportsPage() {
             >
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 24 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("Total Revenue")}</div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--success)" }}>{money.format(summaryData.totalRevenue)}</div>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--success)" }}>{money.format(summaryData.totalRevenue ?? 0)}</div>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("From paid invoices & patient lab fees")}</div>
               </div>
 
@@ -267,7 +267,7 @@ export default function ReportsPage() {
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#10B981", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em", display: "flex", alignItems: "center", gap: 6 }}>
                   <TestTube className="h-4 w-4" /> {t("Lab Patient Fees (+)")}
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "#10B981" }}>{money.format(summaryData.labPatientFees || 0)}</div>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "#10B981" }}>{summaryData.labPatientFees !== undefined ? money.format(summaryData.labPatientFees) : "-"}</div>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Income billed from lab restorations")}</div>
               </div>
 
@@ -275,24 +275,25 @@ export default function ReportsPage() {
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--danger)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em", display: "flex", alignItems: "center", gap: 6 }}>
                   <TestTube className="h-4 w-4" /> {t("Lab Vendor Costs (-)")}
                 </div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--danger)" }}>{money.format(summaryData.labCosts || 0)}</div>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--danger)" }}>{summaryData.labCosts !== undefined ? money.format(summaryData.labCosts) : "-"}</div>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Direct expenses paid to dental labs")}</div>
               </div>
               
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-color)", borderRadius: 12, padding: 24 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("Payroll & Expenses")}</div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--danger)" }}>{money.format((summaryData.totalPayroll || 0) + (summaryData.totalExpenses || 0))}</div>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--danger)" }}>{summaryData.totalPayroll !== undefined || summaryData.totalExpenses !== undefined ? money.format((summaryData.totalPayroll || 0) + (summaryData.totalExpenses || 0)) : "-"}</div>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Approved payrolls & overheads")}</div>
               </div>
 
               <div style={{ backgroundColor: "var(--bg-surface)", border: "1px solid var(--primary)", borderRadius: 12, padding: 24 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--primary)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>{t("Net Profit")}</div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--primary)" }}>{money.format(summaryData.netProfit)}</div>
+                <div style={{ fontSize: 32, fontWeight: 700, color: "var(--primary)" }}>{summaryData.netProfit !== undefined ? money.format(summaryData.netProfit) : "-"}</div>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 8 }}>{t("Total Revenue - Payroll - Expenses - Lab Costs")}</div>
               </div>
             </div>
 
             {/* Additional Financial Breakdown & Shortcuts */}
+            {summaryData.totalPayroll !== undefined && (
             <div
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -330,6 +331,7 @@ export default function ReportsPage() {
                 </button>
               </div>
             </div>
+            )}
           </div>
         )}
 

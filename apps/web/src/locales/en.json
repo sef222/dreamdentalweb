@@ -1415,5 +1415,6 @@
   "MB": "MB",
   "Good morning, {name}": "Good morning, {name}",
   "Good afternoon, {name}": "Good afternoon, {name}",
-  "Good evening, {name}": "Good evening, {name}"
+  "Good evening, {name}": "Good evening, {name}",
+  "Payment recorded, but commission sync could not be completed automatically. Please run Sync Commissions in Payroll.": "Payment recorded, but commission sync could not be completed automatically. Please run Sync Commissions in Payroll."
 }
