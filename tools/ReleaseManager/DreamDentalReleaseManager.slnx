@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="DreamDental.ReleaseCore.Tests/DreamDental.ReleaseCore.Tests.csproj" />
-  <Project Path="DreamDental.ReleaseCore/DreamDental.ReleaseCore.csproj" />
-  <Project Path="DreamDental.ReleaseManager/DreamDental.ReleaseManager.csproj" />
-</Solution>

@@ -1,56 +1,41 @@
-# Dependencies
-node_modules/
-**/node_modules/
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Build & Compiler Outputs
-bin/
-obj/
-**/bin/
-**/obj/
-dist/
-build/
-.react-router/
-.vitest/
-*.pdb
-*.Up2Date
-PublishOutputs.*.txt
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# Stale / Temporary Publish & Installer Outputs
-apps/pub_*/
-apps/launcher/pub_*/
-apps/win-x64/
-apps/Output/*.exe
-DreamDentalBackup/
+# testing
+/coverage
 
-# Runtime Logs & Temporary Files
-*.log
-*.tmp
-*.bak
-apps/updater.log
-apps/version.txt
+# next.js
+/.next/
+/out/
 
-# Local Environment & Protected Clinic Data
-.env
-.env.*
-!.env.example
-**/license.txt
-**/license_cache.json
-apps/web/DreamDentalData/
-apps/web/data/database.json
-apps/web/data/updater-config.json
-apps/web/data/installed-version.json
-apps/web/data/updater-result.json
-apps/web/data/updates/
+# production
+/build
 
-# Google Cloud Service Account Credentials & Translation Secrets
-*dreamdental-i18n*.json
-*service-account*.json
-*credentials*.json
-*.credentials.json
-gcp-key*.json
-.gcp/
-
-# OS & Editor Files
+# misc
 .DS_Store
-Thumbs.db
-desktop.ini
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
