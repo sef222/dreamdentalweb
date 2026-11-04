@@ -1,15 +1,15 @@
 const HOME_MARKDOWN = `---
 title: Dream Dental — Clinic Management Software
 description: Dream Dental brings patients, appointments, treatments, imaging and finances into one connected workspace. Purpose-built for modern dental practices.
-url: https://dreamdental.dpdns.org
+url: https://dreamdental.app
 ---
 
 # Dream Dental — The clinic, connected.
 
 A unified clinical operating system bringing patient history, chairside charting, radiographic imaging, and practice financials into one workspace.
 
-- [Explore Dream Dental](https://dreamdental.dpdns.org/#problem)
-- [Request a Demo](https://dreamdental.dpdns.org/contact)
+- [Explore Dream Dental](https://dreamdental.app/#problem)
+- [Request a Demo](https://dreamdental.app/contact)
 
 ---
 
@@ -155,13 +155,13 @@ A medical clinic demands absolute dependability. Dream Dental keeps clinical cha
 
 Still running your clinic across multiple systems? See what it looks like when everything works together.
 
-- [Request a Dream Dental Demo](https://dreamdental.dpdns.org/contact)
+- [Request a Dream Dental Demo](https://dreamdental.app/contact)
 `;
 
 const CONTACT_MARKDOWN = `---
 title: Contact — Dream Dental
 description: Have questions about deploying Dream Dental in your practice? Reach out through any of our direct clinical channels.
-url: https://dreamdental.dpdns.org/contact
+url: https://dreamdental.app/contact
 ---
 
 # Get in touch
@@ -176,7 +176,7 @@ Have questions about deploying Dream Dental in your practice? Reach out through 
 
 ---
 
-[← Back to Dream Dental Home](https://dreamdental.dpdns.org)
+[← Back to Dream Dental Home](https://dreamdental.app)
 `;
 
 const MARKDOWN_BY_PATH: Record<string, string> = {

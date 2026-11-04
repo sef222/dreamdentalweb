@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://dreamdental.dpdns.org/sitemap.xml",
+    sitemap: "https://dreamdental.app/sitemap.xml",
   };
 }

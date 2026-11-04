@@ -20,6 +20,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://dreamdental.app"),
   title: "Dream Dental — Clinic Management Software",
   description:
     "Dream Dental brings patients, appointments, treatments, imaging and finances into one connected workspace. Purpose-built for modern dental practices.",
@@ -37,10 +38,15 @@ export const metadata: Metadata = {
     "x-ray viewer",
     "dental clinic OS",
   ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "Dream Dental — Clinic Management Software",
     description:
       "Everything your clinic does. One place to run it. Purpose-built dental clinic operating system.",
+    url: "https://dreamdental.app",
+    siteName: "Dream Dental",
     type: "website",
   },
   icons: {
@@ -79,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
               "name": "Dream Dental",
+              "url": "https://dreamdental.app",
               "applicationCategory": "HealthCareApplication",
               "operatingSystem": "Web",
               "description":

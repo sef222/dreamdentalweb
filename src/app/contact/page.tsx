@@ -1,6 +1,24 @@
+import type { Metadata } from "next";
 import { SiteChrome } from "@/components/site/site-chrome";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Mail, MapPin } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Contact — Dream Dental",
+  description:
+    "Have questions about deploying Dream Dental in your practice? Reach out through any of our direct clinical channels.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact — Dream Dental",
+    description:
+      "Have questions about deploying Dream Dental in your practice? Reach out through any of our direct clinical channels.",
+    url: "https://dreamdental.app/contact",
+    siteName: "Dream Dental",
+    type: "website",
+  },
+};
 
 function InstagramIcon({ className }: { className?: string }) {
   return (

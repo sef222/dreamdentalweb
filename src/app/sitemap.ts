@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://dreamdental.dpdns.org";
+const BASE_URL = "https://dreamdental.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
