@@ -58,7 +58,10 @@ export default function ContactPage() {
           </div>
           
           <div className="space-y-4 text-left">
-            <div className="bg-white border border-[#18252B]/10 rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm hover:border-[#2F6F6A]/40 transition-colors">
+            <a
+              href="mailto:hello@dreamdental.app"
+              className="group bg-white border border-[#18252B]/10 rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm hover:border-[#2F6F6A]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6F6A]/50 transition-colors cursor-pointer"
+            >
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#2F6F6A]/10 text-[#2F6F6A] flex items-center justify-center flex-shrink-0">
                   <Mail className="w-5 h-5" />
@@ -67,18 +70,20 @@ export default function ContactPage() {
                   <span className="text-xs font-semibold text-[#899193] tracking-wider uppercase block">
                     Email
                   </span>
-                  <a
-                    href="mailto:hello@dreamdental.app"
-                    className="text-base font-semibold text-[#18252B] hover:text-[#2F6F6A] transition-colors"
-                  >
+                  <span className="text-base font-semibold text-[#18252B] group-hover:text-[#2F6F6A] transition-colors">
                     hello@dreamdental.app
-                  </a>
+                  </span>
                 </div>
               </div>
-              <span className="text-xs text-[#2F6F6A] font-medium hidden sm:inline">Write →</span>
-            </div>
+              <span className="text-xs text-[#2F6F6A] font-medium hidden sm:inline group-hover:translate-x-0.5 transition-transform">Write →</span>
+            </a>
 
-            <div className="bg-white border border-[#18252B]/10 rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm hover:border-[#2F6F6A]/40 transition-colors">
+            <a
+              href="https://instagram.com/dreamdental.exe"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white border border-[#18252B]/10 rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm hover:border-[#D9795B]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9795B]/50 transition-colors cursor-pointer"
+            >
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-[#D9795B]/10 text-[#D9795B] flex items-center justify-center flex-shrink-0">
                   <InstagramIcon className="w-5 h-5" />
@@ -87,18 +92,13 @@ export default function ContactPage() {
                   <span className="text-xs font-semibold text-[#899193] tracking-wider uppercase block">
                     Instagram
                   </span>
-                  <a
-                    href="https://instagram.com/dreamdental.exe"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-base font-semibold text-[#18252B] hover:text-[#D9795B] transition-colors"
-                  >
+                  <span className="text-base font-semibold text-[#18252B] group-hover:text-[#D9795B] transition-colors">
                     @dreamdental.exe
-                  </a>
+                  </span>
                 </div>
               </div>
-              <span className="text-xs text-[#D9795B] font-medium hidden sm:inline">Follow →</span>
-            </div>
+              <span className="text-xs text-[#D9795B] font-medium hidden sm:inline group-hover:translate-x-0.5 transition-transform">Follow →</span>
+            </a>
 
             <div className="bg-white border border-[#18252B]/10 rounded-2xl p-6 flex items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3.5">
