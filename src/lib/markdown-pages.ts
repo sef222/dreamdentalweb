@@ -170,7 +170,7 @@ Have questions about deploying Dream Dental in your practice? Reach out through 
 
 ## Direct Inquiries
 
-- **Email**: [seif.safina27@gmail.com](mailto:seif.safina27@gmail.com)
+- **Email**: [hello@dreamdental.app](mailto:hello@dreamdental.app)
 - **Instagram**: [@dreamdental.exe](https://instagram.com/dreamdental.exe)
 - **Headquarters**: Cairo, Egypt (UTC+2)
 

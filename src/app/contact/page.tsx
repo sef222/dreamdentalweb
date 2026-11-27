@@ -68,10 +68,10 @@ export default function ContactPage() {
                     Email
                   </span>
                   <a
-                    href="mailto:seif.safina27@gmail.com"
+                    href="mailto:hello@dreamdental.app"
                     className="text-base font-semibold text-[#18252B] hover:text-[#2F6F6A] transition-colors"
                   >
-                    seif.safina27@gmail.com
+                    hello@dreamdental.app
                   </a>
                 </div>
               </div>
