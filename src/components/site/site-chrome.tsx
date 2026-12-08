@@ -8,7 +8,11 @@ import { MobileDrawer } from "./mobile-drawer";
 
 gsap.registerPlugin(useGSAP);
 
-export function SiteChrome() {
+type SiteChromeProps = {
+  overlayHero?: boolean;
+};
+
+export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuOpenRef = useRef(menuOpen);
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -175,6 +179,7 @@ export function SiteChrome() {
       <SiteHeader
         menuOpen={menuOpen}
         onToggleMenu={() => setMenu(!menuOpen)}
+        overlayHero={overlayHero}
       />
       <MobileDrawer
         rootRef={drawerRef}

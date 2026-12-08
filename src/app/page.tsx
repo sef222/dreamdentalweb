@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SiteChrome } from "@/components/site/site-chrome";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PageAnimations } from "@/components/site/page-animations";
@@ -16,13 +17,26 @@ import { Cta } from "@/components/sections/cta";
 export default function Home() {
   return (
     <div className="relative min-h-screen bg-[#F6F4EF] text-[#18252B] overflow-x-clip font-sans">
-      <SiteChrome />
+      <SiteChrome overlayHero />
       <main>
         {/* 1. Hero */}
         <Hero />
 
-        {/* 2. The Problem */}
-        <ProblemSection />
+        <div data-landing-content="">
+          {/* Bismillah transition divider */}
+          <div className="w-full flex items-center justify-center pt-[96px] sm:pt-[112px] pb-4 px-4 select-none bg-[#F6F4EF]">
+            <Image
+              src="/bismillah.png"
+              alt="Bismillah"
+              width={2198}
+              height={677}
+              className="h-[28px] sm:h-[36px] md:h-[42px] w-auto max-w-full object-contain opacity-85"
+            />
+          </div>
+
+          {/* 2. The Problem */}
+          <ProblemSection />
+        </div>
 
         {/* 3. Patient Workflow */}
         <PatientWorkflow />
