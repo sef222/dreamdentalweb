@@ -11,6 +11,14 @@ gsap.registerPlugin(Observer, ScrollTrigger, useGSAP);
 
 type HeroPhase = "hero" | "entering" | "dismissed" | "returning";
 
+type LockstepGeometry = {
+  targetScale: number;
+  mediaOrigin: string;
+  startPageScale: number;
+  startPageX: number;
+  startPageY: number;
+};
+
 const SCREEN_BOUNDS = {
   desktop: { L: 37.135, R: 62.864, T: 42.593, B: 71.297 },
   mobile: { L: 25.139, R: 74.722, T: 45.391, B: 63.776 },
@@ -38,10 +46,12 @@ export function Hero() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const photoWrapRef = useRef<HTMLDivElement | null>(null);
+  const screenBoxRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
 
   const phaseRef = useRef<HeroPhase>("hero");
   const reducedRef = useRef<boolean>(false);
+  const geoRef = useRef<LockstepGeometry | null>(null);
 
   const setHeaderDismissed = useCallback((dismissed: boolean) => {
     const header = document.querySelector<HTMLElement>("[data-header]");
@@ -59,6 +69,35 @@ export function Hero() {
     document.body.style.overflow = val;
   }, []);
 
+  const computeLockstepGeometry = useCallback((): LockstepGeometry | null => {
+    const media = mediaRef.current;
+    const screenBox = screenBoxRef.current;
+    if (!media || !screenBox) return null;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const mediaRect = media.getBoundingClientRect();
+    const screenRect = screenBox.getBoundingClientRect();
+    if (screenRect.width <= 0 || screenRect.height <= 0) return null;
+
+    const targetScale =
+      Math.max(vw / screenRect.width, vh / screenRect.height) * 1.02;
+    const scx = screenRect.left + screenRect.width / 2;
+    const sy = screenRect.top;
+
+    // Exact origin so (scx, sy) on media maps linearly to (vw/2, 0) at targetScale
+    const ox = (scx * targetScale - vw / 2) / (targetScale - 1) - mediaRect.left;
+    const oy = (sy * targetScale) / (targetScale - 1) - mediaRect.top;
+
+    return {
+      targetScale,
+      mediaOrigin: `${ox}px ${oy}px`,
+      startPageScale: 1 / targetScale,
+      startPageX: scx - vw / 2,
+      startPageY: sy,
+    };
+  }, []);
+
   const dismissImmediately = useCallback(() => {
     const stage = stageRef.current;
     const photoWrap = photoWrapRef.current;
@@ -68,6 +107,7 @@ export function Hero() {
     setScrollLocked(false);
     setHeaderDismissed(true);
     if (stage) {
+      gsap.set(stage, { opacity: 0 });
       stage.style.visibility = "hidden";
       stage.style.pointerEvents = "none";
     }
@@ -75,7 +115,11 @@ export function Hero() {
       applyScreenCutout(photoWrap, 1, window.innerWidth >= 768);
     }
     if (overlay) gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
-    if (landing) gsap.set(landing, { clearProps: "opacity,transform,willChange" });
+    if (landing) {
+      gsap.set(landing, {
+        clearProps: "opacity,transform,transformOrigin,willChange",
+      });
+    }
     ScrollTrigger.refresh();
   }, [setHeaderDismissed, setScrollLocked]);
 
@@ -89,20 +133,27 @@ export function Hero() {
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
     if (!stage || !media || !photoWrap || !overlay) return;
 
+    // Measure exact 1:1 lockstep geometry while media is at scale: 1
+    gsap.set(media, { scale: 1, force3D: true });
+    const geo = computeLockstepGeometry();
+    if (!geo) return;
+    geoRef.current = geo;
+
     phaseRef.current = "entering";
     setScrollLocked(true);
 
     const isDesktop = window.innerWidth >= 768;
-    const transformOrigin = isDesktop ? "50% 56.94%" : "49.93% 54.58%";
-    const targetScale = isDesktop ? 4.2 : 5.8;
 
     gsap.set(stage, { opacity: 1 });
-    gsap.set(media, { transformOrigin, force3D: true });
+    gsap.set(media, { scale: 1, transformOrigin: geo.mediaOrigin, force3D: true });
     applyScreenCutout(photoWrap, 0, isDesktop);
 
     if (landing) {
       gsap.set(landing, {
-        y: 24,
+        transformOrigin: "50% 0px",
+        scale: geo.startPageScale,
+        x: geo.startPageX,
+        y: geo.startPageY,
         opacity: 1,
         force3D: true,
         willChange: "transform",
@@ -117,7 +168,9 @@ export function Hero() {
         stage.style.visibility = "hidden";
         stage.style.pointerEvents = "none";
         if (landing) {
-          gsap.set(landing, { clearProps: "opacity,transform,willChange" });
+          gsap.set(landing, {
+            clearProps: "opacity,transform,transformOrigin,willChange",
+          });
         }
         setHeaderDismissed(true);
         setScrollLocked(false);
@@ -140,14 +193,14 @@ export function Hero() {
       .to(
         media,
         {
-          scale: targetScale,
+          scale: geo.targetScale,
           force3D: true,
           duration: 1.05,
           ease: "power3.inOut",
         },
         0,
       )
-      // Swipe-up transparent cutout inside MacBook bezel BEFORE mid-zoom to show actual live webpage
+      // Swipe-up transparent cutout inside MacBook bezel BEFORE mid-zoom
       .to(
         portal,
         {
@@ -160,18 +213,21 @@ export function Hero() {
       );
 
     if (landing) {
+      // Exact same duration & ease so pageScale(u) / mediaScale(u) stays 1:1 on every frame
       tl.to(
         landing,
         {
+          scale: 1,
+          x: 0,
           y: 0,
           force3D: true,
-          duration: 0.93,
-          ease: "power3.out",
+          duration: 1.05,
+          ease: "power3.inOut",
         },
-        0.12,
+        0,
       );
     }
-  }, [setHeaderDismissed, setScrollLocked]);
+  }, [computeLockstepGeometry, setHeaderDismissed, setScrollLocked]);
 
   const returnToHero = useCallback(() => {
     if (reducedRef.current || phaseRef.current !== "dismissed") return;
@@ -181,22 +237,46 @@ export function Hero() {
     const media = mediaRef.current;
     const photoWrap = photoWrapRef.current;
     const overlay = overlayRef.current;
+    const landing = document.querySelector<HTMLElement>("[data-landing-content]");
     if (!stage || !media || !photoWrap || !overlay) return;
+
+    const isDesktop = window.innerWidth >= 768;
+
+    let geo = geoRef.current;
+    if (!geo) {
+      stage.style.visibility = "hidden";
+      gsap.set(media, { scale: 1, force3D: true });
+      geo = computeLockstepGeometry();
+      if (!geo) return;
+      geoRef.current = geo;
+    }
 
     phaseRef.current = "returning";
     setScrollLocked(true);
     setHeaderDismissed(false);
 
-    const isDesktop = window.innerWidth >= 768;
-    const transformOrigin = isDesktop ? "50% 56.94%" : "49.93% 54.58%";
-    const startScale = isDesktop ? 4.2 : 5.8;
-
     stage.style.visibility = "visible";
     stage.style.pointerEvents = "auto";
     gsap.set(stage, { opacity: 1 });
-    gsap.set(media, { scale: startScale, transformOrigin, force3D: true });
+    gsap.set(media, {
+      scale: geo.targetScale,
+      transformOrigin: geo.mediaOrigin,
+      force3D: true,
+    });
     applyScreenCutout(photoWrap, 1, isDesktop);
     gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
+
+    if (landing) {
+      gsap.set(landing, {
+        transformOrigin: "50% 0px",
+        scale: 1,
+        x: 0,
+        y: 0,
+        opacity: 1,
+        force3D: true,
+        willChange: "transform",
+      });
+    }
 
     const portal = { p: 1 };
 
@@ -204,6 +284,11 @@ export function Hero() {
       onComplete: () => {
         phaseRef.current = "hero";
         applyScreenCutout(photoWrap, 0, isDesktop);
+        if (landing) {
+          gsap.set(landing, {
+            clearProps: "opacity,transform,transformOrigin,willChange",
+          });
+        }
       },
     });
 
@@ -238,7 +323,22 @@ export function Hero() {
         },
         0.55,
       );
-  }, [setHeaderDismissed, setScrollLocked]);
+
+    if (landing) {
+      tl.to(
+        landing,
+        {
+          scale: geo.startPageScale,
+          x: geo.startPageX,
+          y: geo.startPageY,
+          force3D: true,
+          duration: 0.9,
+          ease: "power3.out",
+        },
+        0,
+      );
+    }
+  }, [computeLockstepGeometry, setHeaderDismissed, setScrollLocked]);
 
   useGSAP(
     () => {
@@ -298,8 +398,6 @@ export function Hero() {
           gsap.set(media, {
             scale: 1,
             force3D: true,
-            transformOrigin:
-              window.innerWidth >= 768 ? "50% 56.94%" : "49.93% 54.58%",
           });
           applyScreenCutout(photoWrap, 0, window.innerWidth >= 768);
           gsap.set(overlay, { opacity: 1, y: 0, force3D: true });
@@ -418,8 +516,11 @@ export function Hero() {
             />
           </div>
 
-          {/* MacBook camera notch preserved above the live webpage portal */}
-          <div className="absolute left-[25.139%] top-[45.391%] w-[49.583%] h-[18.385%] md:left-[37.135%] md:top-[42.593%] md:w-[25.729%] md:h-[28.704%] pointer-events-none">
+          {/* Pixel-locked screen bounds overlay for runtime lockstep math + MacBook camera notch */}
+          <div
+            ref={screenBoxRef}
+            className="absolute left-[25.139%] top-[45.391%] w-[49.583%] h-[18.385%] md:left-[37.135%] md:top-[42.593%] md:w-[25.729%] md:h-[28.704%] pointer-events-none"
+          >
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[10.5%] h-[2.4%] bg-[#0c0d0e] rounded-b-[2px]" />
           </div>
         </div>
