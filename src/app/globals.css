@@ -169,6 +169,11 @@ section[id] {
   display: none;
 }
 
+html[data-drawer-open],
+html[data-drawer-open] body {
+  overflow: hidden !important;
+}
+
 /* Screenshot presentation frame class */
 .screenshot-frame {
   border-radius: 18px;

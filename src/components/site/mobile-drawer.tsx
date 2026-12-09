@@ -3,6 +3,7 @@ import Link from "next/link";
 
 type MobileDrawerProps = {
   onClose: () => void;
+  onNavigate?: () => void;
   onRequestDemo?: () => void;
   rootRef: React.Ref<HTMLDivElement>;
 };
@@ -64,7 +65,13 @@ const drawerItems = [
   },
 ];
 
-export function MobileDrawer({ onClose, onRequestDemo, rootRef }: MobileDrawerProps) {
+export function MobileDrawer({
+  onClose,
+  onNavigate,
+  onRequestDemo,
+  rootRef,
+}: MobileDrawerProps) {
+  const handleNav = onNavigate ?? onClose;
   return (
     <div
       ref={rootRef}
@@ -86,8 +93,7 @@ export function MobileDrawer({ onClose, onRequestDemo, rootRef }: MobileDrawerPr
           position: "absolute",
           inset: 0,
           background: "#2F6F6A",
-          clipPath: "inset(0 0 0 0)",
-          willChange: "clip-path",
+          willChange: "transform",
         }}
       />
       <div
@@ -96,8 +102,7 @@ export function MobileDrawer({ onClose, onRequestDemo, rootRef }: MobileDrawerPr
           position: "absolute",
           inset: 0,
           background: "#F6F4EF",
-          clipPath: "inset(0 0 0 0)",
-          willChange: "clip-path",
+          willChange: "transform",
         }}
       />
       <div
@@ -199,7 +204,7 @@ export function MobileDrawer({ onClose, onRequestDemo, rootRef }: MobileDrawerPr
             <a
               key={item.href}
               href={item.href}
-              onClick={onClose}
+              onClick={handleNav}
               data-drawer-item=""
               className="group pl-0 hover:pl-2 transition-all duration-200"
               style={{
@@ -310,7 +315,7 @@ export function MobileDrawer({ onClose, onRequestDemo, rootRef }: MobileDrawerPr
         >
           <Link
             href="/contact"
-            onClick={onClose}
+            onClick={handleNav}
             className="w-full py-3 rounded-lg bg-[#2F6F6A] text-white text-sm font-semibold text-center hover:bg-[#214F4B] transition-colors block"
           >
             Request a Live Demo →

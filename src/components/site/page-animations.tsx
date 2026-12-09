@@ -72,6 +72,14 @@ export function PageAnimations() {
             ease: "power3.out",
             stagger: 0.06,
           }),
+        onEnterBack: (batch) =>
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            ease: "power3.out",
+            stagger: 0.06,
+          }),
       });
 
       if (typeof document !== "undefined" && document.fonts) {

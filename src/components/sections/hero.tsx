@@ -48,10 +48,20 @@ export function Hero() {
   const screenBoxRef = useRef<HTMLDivElement | null>(null);
   const dashShutterRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const loaderRef = useRef<HTMLDivElement | null>(null);
 
   const phaseRef = useRef<HeroPhase>("hero");
   const reducedRef = useRef<boolean>(false);
   const geoRef = useRef<LockstepGeometry | null>(null);
+  const activeTlRef = useRef<gsap.core.Timeline | null>(null);
+  const lastDismissAtRef = useRef<number>(0);
+
+  const killActiveTimeline = useCallback(() => {
+    if (activeTlRef.current) {
+      activeTlRef.current.kill();
+      activeTlRef.current = null;
+    }
+  }, []);
 
   const setHeaderDismissed = useCallback((dismissed: boolean) => {
     const header = document.querySelector<HTMLElement>("[data-header]");
@@ -99,13 +109,21 @@ export function Hero() {
   }, []);
 
   const dismissImmediately = useCallback(() => {
+    killActiveTimeline();
+    lastDismissAtRef.current = performance.now();
     const stage = stageRef.current;
     const dashShutter = dashShutterRef.current;
     const overlay = overlayRef.current;
+    const loader = loaderRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
     phaseRef.current = "dismissed";
     setScrollLocked(false);
     setHeaderDismissed(true);
+    if (loader) {
+      gsap.killTweensOf(loader);
+      loader.style.pointerEvents = "none";
+      loader.style.display = "none";
+    }
     if (stage) {
       gsap.set(stage, { opacity: 0 });
       stage.style.visibility = "hidden";
@@ -118,8 +136,118 @@ export function Hero() {
         clearProps: "opacity,transform,transformOrigin,willChange",
       });
     }
-    ScrollTrigger.refresh();
-  }, [setHeaderDismissed, setScrollLocked]);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [killActiveTimeline, setHeaderDismissed, setScrollLocked]);
+
+  const navigateFromHero = useCallback(
+    (targetId: string) => {
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl || reducedRef.current) {
+        dismissImmediately();
+        return;
+      }
+
+      const stage = stageRef.current;
+      const media = mediaRef.current;
+      const dashShutter = dashShutterRef.current;
+      const overlay = overlayRef.current;
+      const loader = loaderRef.current;
+      if (!stage || !media || !overlay) {
+        dismissImmediately();
+        return;
+      }
+
+      killActiveTimeline();
+      lastDismissAtRef.current = performance.now();
+      phaseRef.current = "entering";
+
+      if (loader) {
+        gsap.killTweensOf(loader);
+        loader.style.pointerEvents = "none";
+        loader.style.display = "none";
+      }
+
+      setScrollLocked(false);
+
+      const targetTop = Math.max(
+        0,
+        window.scrollY + targetEl.getBoundingClientRect().top - 86,
+      );
+      window.scrollTo({ top: targetTop, behavior: "instant" });
+      window.history.pushState(null, "", `/#${targetId}`);
+
+      const reveals = targetEl.querySelectorAll("[data-r]");
+      if (reveals.length > 0) {
+        gsap.set(reveals, { opacity: 1, y: 0 });
+      }
+      gsap.set(targetEl, {
+        opacity: 0,
+        y: 18,
+        force3D: true,
+        willChange: "transform, opacity",
+      });
+      gsap.set(media, { transformOrigin: "50% 50%", force3D: true });
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          activeTlRef.current = null;
+          phaseRef.current = "dismissed";
+          stage.style.visibility = "hidden";
+          stage.style.pointerEvents = "none";
+          if (dashShutter) gsap.set(dashShutter, { yPercent: -100, force3D: true });
+          gsap.set(media, { scale: 1, force3D: true });
+          gsap.set(targetEl, { clearProps: "opacity,transform,willChange" });
+          setHeaderDismissed(true);
+          requestAnimationFrame(() => ScrollTrigger.refresh());
+        },
+      });
+
+      tl.to(
+        overlay,
+        {
+          opacity: 0,
+          y: -12,
+          force3D: true,
+          duration: 0.2,
+          ease: "power2.out",
+        },
+        0,
+      )
+        .to(
+          media,
+          {
+            scale: 1.06,
+            force3D: true,
+            duration: 0.36,
+            ease: "power2.inOut",
+          },
+          0,
+        )
+        .to(
+          stage,
+          {
+            opacity: 0,
+            duration: 0.32,
+            ease: "power2.inOut",
+          },
+          0.02,
+        )
+        .to(
+          targetEl,
+          {
+            opacity: 1,
+            y: 0,
+            force3D: true,
+            duration: 0.35,
+            ease: "power3.out",
+          },
+          0.1,
+        );
+
+      activeTlRef.current = tl;
+    },
+    [dismissImmediately, killActiveTimeline, setHeaderDismissed, setScrollLocked],
+  );
 
   const enterLanding = useCallback(() => {
     if (reducedRef.current || phaseRef.current !== "hero") return;
@@ -139,6 +267,7 @@ export function Hero() {
       geoRef.current = geo;
     }
 
+    killActiveTimeline();
     phaseRef.current = "entering";
     setScrollLocked(true);
 
@@ -160,6 +289,7 @@ export function Hero() {
 
     const tl = gsap.timeline({
       onComplete: () => {
+        activeTlRef.current = null;
         phaseRef.current = "dismissed";
         stage.style.visibility = "hidden";
         stage.style.pointerEvents = "none";
@@ -223,11 +353,13 @@ export function Hero() {
         0,
       );
     }
-  }, [computeLockstepGeometry, setHeaderDismissed, setScrollLocked]);
+    activeTlRef.current = tl;
+  }, [computeLockstepGeometry, killActiveTimeline, setHeaderDismissed, setScrollLocked]);
 
   const returnToHero = useCallback(() => {
     if (reducedRef.current || phaseRef.current !== "dismissed") return;
     if (window.scrollY > 2) return;
+    if (performance.now() - lastDismissAtRef.current < 450) return;
 
     const stage = stageRef.current;
     const media = mediaRef.current;
@@ -245,6 +377,7 @@ export function Hero() {
       geoRef.current = geo;
     }
 
+    killActiveTimeline();
     phaseRef.current = "returning";
     setScrollLocked(true);
     setHeaderDismissed(false);
@@ -274,11 +407,19 @@ export function Hero() {
 
     const tl = gsap.timeline({
       onComplete: () => {
+        activeTlRef.current = null;
         phaseRef.current = "hero";
         if (landing) {
           gsap.set(landing, {
             clearProps: "opacity,transform,transformOrigin,willChange",
           });
+        }
+        if (window.location.hash) {
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + window.location.search,
+          );
         }
       },
     });
@@ -329,7 +470,8 @@ export function Hero() {
         0,
       );
     }
-  }, [computeLockstepGeometry, setHeaderDismissed, setScrollLocked]);
+    activeTlRef.current = tl;
+  }, [computeLockstepGeometry, killActiveTimeline, setHeaderDismissed, setScrollLocked]);
 
   useGSAP(
     () => {
@@ -338,15 +480,25 @@ export function Hero() {
       const photoWrap = photoWrapRef.current;
       const dashShutter = dashShutterRef.current;
       const overlay = overlayRef.current;
+      const loader = loaderRef.current;
       if (!stage || !media || !photoWrap || !dashShutter || !overlay) return;
 
-      // Pre-decode active hero & shutter textures onto the GPU before first scroll
-      const imgs = media.querySelectorAll<HTMLImageElement>("img");
-      imgs.forEach((img) => {
-        if (img.offsetParent !== null) {
-          img.decode?.().catch(() => {});
-        }
-      });
+      const waitForImg = (img: HTMLImageElement): Promise<void> =>
+        new Promise((resolve) => {
+          const finish = () => {
+            if (typeof img.decode === "function") {
+              img.decode().catch(() => {}).finally(resolve);
+            } else {
+              resolve();
+            }
+          };
+          if (img.complete && img.naturalWidth > 0) {
+            finish();
+          } else {
+            img.addEventListener("load", finish, { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          }
+        });
 
       const mm = gsap.matchMedia();
 
@@ -366,6 +518,10 @@ export function Hero() {
             phaseRef.current = "dismissed";
             setScrollLocked(false);
             setHeaderDismissed(true);
+            if (loader) {
+              loader.style.pointerEvents = "none";
+              loader.style.display = "none";
+            }
             stage.style.visibility = "visible";
             stage.style.pointerEvents = "auto";
             gsap.set(stage, { opacity: 1 });
@@ -376,25 +532,64 @@ export function Hero() {
             return;
           }
 
-          // If arriving with a URL hash (e.g. /#workflow), skip directly to landing content
-          if (window.location.hash) {
-            dismissImmediately();
-            return;
-          }
-
-          phaseRef.current = "hero";
-          setScrollLocked(true);
-          setHeaderDismissed(false);
-          stage.style.visibility = "visible";
-          stage.style.pointerEvents = "auto";
-          gsap.set(stage, { opacity: 1 });
           gsap.set(media, { scale: 1, force3D: true });
           applyStaticCutout(photoWrap, true, window.innerWidth >= 768);
-          gsap.set(dashShutter, { yPercent: 0, force3D: true });
-          gsap.set(overlay, { opacity: 1, y: 0, force3D: true });
 
-          // Pre-compute geometry on mount so first scroll has zero layout flush
+          // Pre-compute geometry on mount so first scroll/return has zero layout flush
           geoRef.current = computeLockstepGeometry();
+
+          // If arriving with a URL hash (e.g. /#workflow), start dismissed without skipping Observer setup
+          let loaderTimer: ReturnType<typeof setTimeout> | null = null;
+          let cancelled = false;
+
+          if (window.location.hash) {
+            dismissImmediately();
+          } else {
+            phaseRef.current = "hero";
+            setScrollLocked(true);
+            setHeaderDismissed(false);
+            stage.style.visibility = "visible";
+            stage.style.pointerEvents = "auto";
+            gsap.set(stage, { opacity: 1 });
+            gsap.set(dashShutter, { yPercent: 0, force3D: true });
+            gsap.set(overlay, { opacity: 1, y: 0, force3D: true });
+
+            if (loader) {
+              const activeImgs = Array.from(
+                media.querySelectorAll<HTMLImageElement>("img"),
+              ).filter((img) => {
+                const isDesktop = window.innerWidth >= 768;
+                const src = img.getAttribute("src") || "";
+                if (src.includes("hero-desktop")) return isDesktop;
+                if (src.includes("hero-mobile")) return !isDesktop;
+                return true;
+              });
+
+              const revealHero = () => {
+                if (cancelled) return;
+                if (loaderTimer) {
+                  clearTimeout(loaderTimer);
+                  loaderTimer = null;
+                }
+                if (phaseRef.current === "hero") {
+                  gsap.set(media, { scale: 1, force3D: true });
+                  geoRef.current = computeLockstepGeometry();
+                }
+                loader.style.pointerEvents = "none";
+                gsap.to(loader, {
+                  opacity: 0,
+                  duration: 0.38,
+                  ease: "power2.out",
+                  onComplete: () => {
+                    loader.style.display = "none";
+                  },
+                });
+              };
+
+              loaderTimer = setTimeout(revealHero, 1500);
+              Promise.all(activeImgs.map(waitForImg)).then(revealHero);
+            }
+          }
 
           let resizeTimer: ReturnType<typeof setTimeout> | null = null;
           const onResize = () => {
@@ -411,6 +606,9 @@ export function Hero() {
             }, 120);
           };
 
+          const isDrawerOpen = () =>
+            document.documentElement.hasAttribute("data-drawer-open");
+
           // Unified intent observer: wheelSpeed: -1 aligns wheel-down and touch-swipe-up to onUp
           const obs = Observer.create({
             target: window,
@@ -418,11 +616,13 @@ export function Hero() {
             wheelSpeed: -1,
             tolerance: 12,
             onUp: () => {
+              if (isDrawerOpen()) return;
               if (phaseRef.current === "hero") {
                 enterLanding();
               }
             },
             onDown: () => {
+              if (isDrawerOpen()) return;
               if (phaseRef.current === "dismissed" && window.scrollY <= 2) {
                 returnToHero();
               }
@@ -430,6 +630,7 @@ export function Hero() {
           });
 
           const onKeyDown = (e: KeyboardEvent) => {
+            if (isDrawerOpen()) return;
             if (
               phaseRef.current === "hero" &&
               (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ")
@@ -449,10 +650,16 @@ export function Hero() {
           const onHeaderLinkClick = (e: MouseEvent) => {
             const target = e.target as HTMLElement | null;
             const anchor = target?.closest<HTMLAnchorElement>(
-              "[data-header] a[href*='#']",
+              "[data-header] a[href*='#'], [data-drawer] a[href*='#']",
             );
             if (anchor && phaseRef.current !== "dismissed") {
-              dismissImmediately();
+              const hash = anchor.getAttribute("href")?.split("#")[1];
+              if (hash && document.getElementById(hash) && !reducedRef.current) {
+                e.preventDefault();
+                navigateFromHero(hash);
+              } else {
+                dismissImmediately();
+              }
             }
           };
 
@@ -464,15 +671,19 @@ export function Hero() {
 
           window.addEventListener("resize", onResize);
           window.addEventListener("keydown", onKeyDown);
-          document.addEventListener("click", onHeaderLinkClick);
+          document.addEventListener("click", onHeaderLinkClick, true);
           window.addEventListener("hashchange", onHashChange);
 
           return () => {
+            cancelled = true;
+            if (loaderTimer) clearTimeout(loaderTimer);
+            if (loader) gsap.killTweensOf(loader);
+            killActiveTimeline();
             obs.kill();
             if (resizeTimer) clearTimeout(resizeTimer);
             window.removeEventListener("resize", onResize);
             window.removeEventListener("keydown", onKeyDown);
-            document.removeEventListener("click", onHeaderLinkClick);
+            document.removeEventListener("click", onHeaderLinkClick, true);
             window.removeEventListener("hashchange", onHashChange);
             setScrollLocked(false);
             setHeaderDismissed(false);
@@ -486,10 +697,11 @@ export function Hero() {
   // Safety cleanup on unmount (e.g., navigating to /contact)
   useEffect(() => {
     return () => {
+      killActiveTimeline();
       setScrollLocked(false);
       setHeaderDismissed(false);
     };
-  }, [setHeaderDismissed, setScrollLocked]);
+  }, [killActiveTimeline, setHeaderDismissed, setScrollLocked]);
 
   return (
     <section
@@ -507,7 +719,10 @@ export function Hero() {
           ref={mediaRef}
           className="relative shrink-0 w-[max(100vw,56.25svh)] h-[max(100svh,177.78vw)] md:w-[max(100vw,177.78svh)] md:h-[max(100svh,56.25vw)] will-change-transform [backface-visibility:hidden]"
         >
-          <div ref={photoWrapRef} className="absolute inset-0 w-full h-full">
+          <div
+            ref={photoWrapRef}
+            className="absolute inset-0 w-full h-full bg-[#F6F4EF]"
+          >
             <Image
               src="/hero/hero-desktop.jpg"
               alt="Minimalist ivory-white dental clinic desk with a silver MacBook Pro displaying the Dream Dental clinical dashboard"
@@ -589,6 +804,23 @@ export function Hero() {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Editorial loading cover preventing pre-decode/hydration flashes */}
+      <div
+        ref={loaderRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-[#F6F4EF] pointer-events-auto motion-reduce:hidden"
+      >
+        <Image
+          src="/dreamdental-wordmark.svg"
+          alt="dreamdental"
+          height={144}
+          width={638}
+          priority
+          className="h-[26px] sm:h-[30px] w-auto block opacity-90 select-none"
+        />
+        <span className="block w-14 h-px bg-[#2F6F6A]/30 animate-pulse" />
       </div>
     </section>
   );

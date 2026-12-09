@@ -55,6 +55,7 @@ export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
             onReverseComplete: () => {
               drawer.style.visibility = "hidden";
               drawer.style.pointerEvents = "none";
+              document.documentElement.removeAttribute("data-drawer-open");
             },
             onComplete: () => {
               gsap.set(q("[data-drawer-accent],[data-drawer-bg]"), {
@@ -66,14 +67,14 @@ export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
           tl
             .fromTo(
               q("[data-drawer-accent]"),
-              { clipPath: "inset(0 0 100% 0)" },
-              { clipPath: "inset(0 0 0% 0)", duration: 0.4 },
+              { yPercent: -100 },
+              { yPercent: 0, force3D: true, duration: 0.4 },
               0,
             )
             .fromTo(
               q("[data-drawer-bg]"),
-              { clipPath: "inset(0 0 100% 0)" },
-              { clipPath: "inset(0 0 0% 0)", duration: 0.5 },
+              { yPercent: -100 },
+              { yPercent: 0, force3D: true, duration: 0.5 },
               0.08,
             )
             .fromTo(
@@ -132,29 +133,45 @@ export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
 
   const setMenu = useCallback((open: boolean) => {
     setMenuOpen(open);
-    document.body.style.overflow = open ? "hidden" : "";
 
     const drawer = drawerRef.current;
-    if (!drawer) return;
+    if (!drawer) {
+      document.documentElement.toggleAttribute("data-drawer-open", open);
+      return;
+    }
 
     const tl = timelineRef.current;
 
     if (!tl) {
+      document.documentElement.toggleAttribute("data-drawer-open", open);
       drawer.style.visibility = open ? "visible" : "hidden";
       drawer.style.pointerEvents = open ? "auto" : "none";
       return;
     }
 
     if (open) {
+      document.documentElement.setAttribute("data-drawer-open", "");
       drawer.style.visibility = "visible";
       drawer.style.pointerEvents = "auto";
       gsap.set(
         drawer.querySelectorAll("[data-drawer-accent],[data-drawer-bg]"),
-        { willChange: "clip-path" },
+        { willChange: "transform" },
       );
       tl.timeScale(1).play();
     } else {
       tl.timeScale(1.5).reverse();
+    }
+  }, []);
+
+  const closeImmediate = useCallback(() => {
+    setMenuOpen(false);
+    document.documentElement.removeAttribute("data-drawer-open");
+    const tl = timelineRef.current;
+    if (tl) tl.pause(0);
+    const drawer = drawerRef.current;
+    if (drawer) {
+      drawer.style.visibility = "hidden";
+      drawer.style.pointerEvents = "none";
     }
   }, []);
 
@@ -170,7 +187,7 @@ export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
-      document.body.style.overflow = "";
+      document.documentElement.removeAttribute("data-drawer-open");
     };
   }, [setMenu]);
 
@@ -184,6 +201,7 @@ export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
       <MobileDrawer
         rootRef={drawerRef}
         onClose={() => setMenu(false)}
+        onNavigate={closeImmediate}
       />
     </>
   );
