@@ -129,7 +129,7 @@ export function Hero() {
       stage.style.visibility = "hidden";
       stage.style.pointerEvents = "none";
     }
-    if (dashShutter) gsap.set(dashShutter, { yPercent: -100, force3D: true });
+    if (dashShutter) gsap.set(dashShutter, { yPercent: -100, opacity: 1, force3D: true });
     if (overlay) gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
     if (landing) {
       gsap.set(landing, {
@@ -149,10 +149,11 @@ export function Hero() {
 
       const stage = stageRef.current;
       const media = mediaRef.current;
+      const photoWrap = photoWrapRef.current;
       const dashShutter = dashShutterRef.current;
       const overlay = overlayRef.current;
       const loader = loaderRef.current;
-      if (!stage || !media || !overlay) {
+      if (!stage || !media || !photoWrap || !overlay) {
         dismissImmediately();
         return;
       }
@@ -176,15 +177,19 @@ export function Hero() {
       window.scrollTo({ top: targetTop, behavior: "instant" });
       window.history.pushState(null, "", `/#${targetId}`);
 
+      // Flatten hero into a single opaque layer (zero clip-path/alpha seam)
+      applyStaticCutout(photoWrap, false, window.innerWidth >= 768);
+      if (dashShutter) gsap.set(dashShutter, { opacity: 0 });
+
       const reveals = targetEl.querySelectorAll("[data-r]");
       if (reveals.length > 0) {
         gsap.set(reveals, { opacity: 1, y: 0 });
       }
       gsap.set(targetEl, {
-        opacity: 0,
-        y: 18,
+        y: 16,
+        opacity: 1,
         force3D: true,
-        willChange: "transform, opacity",
+        willChange: "transform",
       });
       gsap.set(media, { transformOrigin: "50% 50%", force3D: true });
 
@@ -194,7 +199,10 @@ export function Hero() {
           phaseRef.current = "dismissed";
           stage.style.visibility = "hidden";
           stage.style.pointerEvents = "none";
-          if (dashShutter) gsap.set(dashShutter, { yPercent: -100, force3D: true });
+          applyStaticCutout(photoWrap, true, window.innerWidth >= 768);
+          if (dashShutter) {
+            gsap.set(dashShutter, { yPercent: -100, opacity: 1, force3D: true });
+          }
           gsap.set(media, { scale: 1, force3D: true });
           gsap.set(targetEl, { clearProps: "opacity,transform,willChange" });
           setHeaderDismissed(true);
@@ -206,9 +214,9 @@ export function Hero() {
         overlay,
         {
           opacity: 0,
-          y: -12,
+          y: -10,
           force3D: true,
-          duration: 0.2,
+          duration: 0.18,
           ease: "power2.out",
         },
         0,
@@ -216,9 +224,9 @@ export function Hero() {
         .to(
           media,
           {
-            scale: 1.06,
+            scale: 1.04,
             force3D: true,
-            duration: 0.36,
+            duration: 0.38,
             ease: "power2.inOut",
           },
           0,
@@ -227,7 +235,7 @@ export function Hero() {
           stage,
           {
             opacity: 0,
-            duration: 0.32,
+            duration: 0.36,
             ease: "power2.inOut",
           },
           0.02,
@@ -235,13 +243,12 @@ export function Hero() {
         .to(
           targetEl,
           {
-            opacity: 1,
             y: 0,
             force3D: true,
-            duration: 0.35,
+            duration: 0.4,
             ease: "power3.out",
           },
-          0.1,
+          0.06,
         );
 
       activeTlRef.current = tl;
@@ -254,10 +261,11 @@ export function Hero() {
 
     const stage = stageRef.current;
     const media = mediaRef.current;
+    const photoWrap = photoWrapRef.current;
     const dashShutter = dashShutterRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
-    if (!stage || !media || !dashShutter || !overlay) return;
+    if (!stage || !media || !photoWrap || !dashShutter || !overlay) return;
 
     let geo = geoRef.current;
     if (!geo) {
@@ -271,9 +279,10 @@ export function Hero() {
     phaseRef.current = "entering";
     setScrollLocked(true);
 
+    applyStaticCutout(photoWrap, true, window.innerWidth >= 768);
     gsap.set(stage, { opacity: 1 });
     gsap.set(media, { scale: 1, transformOrigin: geo.mediaOrigin, force3D: true });
-    gsap.set(dashShutter, { yPercent: 0, force3D: true });
+    gsap.set(dashShutter, { yPercent: 0, opacity: 1, force3D: true });
 
     if (landing) {
       gsap.set(landing, {
@@ -363,10 +372,11 @@ export function Hero() {
 
     const stage = stageRef.current;
     const media = mediaRef.current;
+    const photoWrap = photoWrapRef.current;
     const dashShutter = dashShutterRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
-    if (!stage || !media || !dashShutter || !overlay) return;
+    if (!stage || !media || !photoWrap || !dashShutter || !overlay) return;
 
     let geo = geoRef.current;
     if (!geo) {
@@ -382,6 +392,7 @@ export function Hero() {
     setScrollLocked(true);
     setHeaderDismissed(false);
 
+    applyStaticCutout(photoWrap, true, window.innerWidth >= 768);
     stage.style.visibility = "visible";
     stage.style.pointerEvents = "auto";
     gsap.set(stage, { opacity: 1 });
@@ -390,7 +401,7 @@ export function Hero() {
       transformOrigin: geo.mediaOrigin,
       force3D: true,
     });
-    gsap.set(dashShutter, { yPercent: -100, force3D: true });
+    gsap.set(dashShutter, { yPercent: -100, opacity: 1, force3D: true });
     gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
 
     if (landing) {
@@ -551,7 +562,7 @@ export function Hero() {
             stage.style.visibility = "visible";
             stage.style.pointerEvents = "auto";
             gsap.set(stage, { opacity: 1 });
-            gsap.set(dashShutter, { yPercent: 0, force3D: true });
+            gsap.set(dashShutter, { yPercent: 0, opacity: 1, force3D: true });
             gsap.set(overlay, { opacity: 1, y: 0, force3D: true });
 
             if (loader) {
