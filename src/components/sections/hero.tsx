@@ -11,10 +11,33 @@ gsap.registerPlugin(Observer, ScrollTrigger, useGSAP);
 
 type HeroPhase = "hero" | "entering" | "dismissed" | "returning";
 
+const SCREEN_BOUNDS = {
+  desktop: { L: 37.135, R: 62.864, T: 42.593, B: 71.297 },
+  mobile: { L: 25.139, R: 74.722, T: 45.391, B: 63.776 },
+} as const;
+
+function applyScreenCutout(
+  photoWrap: HTMLElement,
+  progress: number,
+  isDesktop: boolean,
+) {
+  if (progress <= 0.001) {
+    photoWrap.style.clipPath = "none";
+    return;
+  }
+  const { L, R, T, B } = isDesktop
+    ? SCREEN_BOUNDS.desktop
+    : SCREEN_BOUNDS.mobile;
+  const clamped = Math.min(1, Math.max(0, progress));
+  const Y = B - (B - T) * clamped;
+  photoWrap.style.clipPath = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${L}% ${B}%, ${R}% ${B}%, ${R}% ${Y}%, ${L}% ${Y}%, ${L}% ${B}%)`;
+}
+
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
+  const photoWrapRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
 
   const phaseRef = useRef<HeroPhase>("hero");
@@ -38,6 +61,7 @@ export function Hero() {
 
   const dismissImmediately = useCallback(() => {
     const stage = stageRef.current;
+    const photoWrap = photoWrapRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
     phaseRef.current = "dismissed";
@@ -46,7 +70,9 @@ export function Hero() {
     if (stage) {
       stage.style.visibility = "hidden";
       stage.style.pointerEvents = "none";
-      gsap.set(stage, { opacity: 0 });
+    }
+    if (photoWrap) {
+      applyScreenCutout(photoWrap, 1, window.innerWidth >= 768);
     }
     if (overlay) gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
     if (landing) gsap.set(landing, { clearProps: "opacity,transform,willChange" });
@@ -58,27 +84,32 @@ export function Hero() {
 
     const stage = stageRef.current;
     const media = mediaRef.current;
+    const photoWrap = photoWrapRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
-    if (!stage || !media || !overlay) return;
+    if (!stage || !media || !photoWrap || !overlay) return;
 
     phaseRef.current = "entering";
     setScrollLocked(true);
 
     const isDesktop = window.innerWidth >= 768;
     const transformOrigin = isDesktop ? "50% 56.94%" : "49.93% 54.58%";
-    const targetScale = isDesktop ? 4.3 : 5.9;
+    const targetScale = isDesktop ? 4.2 : 5.8;
 
+    gsap.set(stage, { opacity: 1 });
     gsap.set(media, { transformOrigin, force3D: true });
+    applyScreenCutout(photoWrap, 0, isDesktop);
 
     if (landing) {
       gsap.set(landing, {
-        opacity: 0,
-        y: 18,
+        y: 24,
+        opacity: 1,
         force3D: true,
-        willChange: "transform, opacity",
+        willChange: "transform",
       });
     }
+
+    const portal = { p: 0 };
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -101,7 +132,7 @@ export function Hero() {
         opacity: 0,
         y: -16,
         force3D: true,
-        duration: 0.26,
+        duration: 0.22,
         ease: "power2.out",
       },
       0,
@@ -116,27 +147,28 @@ export function Hero() {
         },
         0,
       )
+      // Swipe-up transparent cutout inside MacBook bezel BEFORE mid-zoom to show actual live webpage
       .to(
-        stage,
+        portal,
         {
-          opacity: 0,
-          duration: 0.47,
-          ease: "power2.inOut",
+          p: 1,
+          duration: 0.4,
+          ease: "power3.inOut",
+          onUpdate: () => applyScreenCutout(photoWrap, portal.p, isDesktop),
         },
-        0.58,
+        0.12,
       );
 
     if (landing) {
       tl.to(
         landing,
         {
-          opacity: 1,
           y: 0,
           force3D: true,
-          duration: 0.49,
+          duration: 0.93,
           ease: "power3.out",
         },
-        0.66,
+        0.12,
       );
     }
   }, [setHeaderDismissed, setScrollLocked]);
@@ -147,8 +179,9 @@ export function Hero() {
 
     const stage = stageRef.current;
     const media = mediaRef.current;
+    const photoWrap = photoWrapRef.current;
     const overlay = overlayRef.current;
-    if (!stage || !media || !overlay) return;
+    if (!stage || !media || !photoWrap || !overlay) return;
 
     phaseRef.current = "returning";
     setScrollLocked(true);
@@ -156,38 +189,43 @@ export function Hero() {
 
     const isDesktop = window.innerWidth >= 768;
     const transformOrigin = isDesktop ? "50% 56.94%" : "49.93% 54.58%";
-    const startScale = isDesktop ? 4.3 : 5.9;
+    const startScale = isDesktop ? 4.2 : 5.8;
 
     stage.style.visibility = "visible";
     stage.style.pointerEvents = "auto";
-    gsap.set(stage, { opacity: 0 });
+    gsap.set(stage, { opacity: 1 });
     gsap.set(media, { scale: startScale, transformOrigin, force3D: true });
+    applyScreenCutout(photoWrap, 1, isDesktop);
     gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
+
+    const portal = { p: 1 };
 
     const tl = gsap.timeline({
       onComplete: () => {
         phaseRef.current = "hero";
+        applyScreenCutout(photoWrap, 0, isDesktop);
       },
     });
 
     tl.to(
-      stage,
+      media,
       {
-        opacity: 1,
-        duration: 0.34,
-        ease: "power2.out",
+        scale: 1,
+        force3D: true,
+        duration: 0.9,
+        ease: "power3.out",
       },
       0,
     )
       .to(
-        media,
+        portal,
         {
-          scale: 1,
-          force3D: true,
-          duration: 0.85,
-          ease: "power3.out",
+          p: 0,
+          duration: 0.4,
+          ease: "power3.inOut",
+          onUpdate: () => applyScreenCutout(photoWrap, portal.p, isDesktop),
         },
-        0,
+        0.34,
       )
       .to(
         overlay,
@@ -195,10 +233,10 @@ export function Hero() {
           opacity: 1,
           y: 0,
           force3D: true,
-          duration: 0.36,
+          duration: 0.35,
           ease: "power2.out",
         },
-        0.48,
+        0.55,
       );
   }, [setHeaderDismissed, setScrollLocked]);
 
@@ -206,8 +244,9 @@ export function Hero() {
     () => {
       const stage = stageRef.current;
       const media = mediaRef.current;
+      const photoWrap = photoWrapRef.current;
       const overlay = overlayRef.current;
-      if (!stage || !media || !overlay) return;
+      if (!stage || !media || !photoWrap || !overlay) return;
 
       // Pre-decode active 4K hero texture onto the GPU before first scroll
       const imgs = media.querySelectorAll<HTMLImageElement>("img");
@@ -239,6 +278,7 @@ export function Hero() {
             stage.style.pointerEvents = "auto";
             gsap.set(stage, { opacity: 1 });
             gsap.set(media, { scale: 1, clearProps: "transformOrigin" });
+            applyScreenCutout(photoWrap, 0, window.innerWidth >= 768);
             gsap.set(overlay, { opacity: 1, y: 0 });
             return;
           }
@@ -261,6 +301,7 @@ export function Hero() {
             transformOrigin:
               window.innerWidth >= 768 ? "50% 56.94%" : "49.93% 54.58%",
           });
+          applyScreenCutout(photoWrap, 0, window.innerWidth >= 768);
           gsap.set(overlay, { opacity: 1, y: 0, force3D: true });
 
           // Unified intent observer: wheelSpeed: -1 aligns wheel-down and touch-swipe-up to onUp
@@ -345,41 +386,48 @@ export function Hero() {
       id="top"
       ref={sectionRef}
       data-hero=""
-      className="relative w-full bg-[#F6F4EF]"
+      className="relative w-full bg-transparent"
     >
       <div
         ref={stageRef}
-        className="fixed inset-0 z-30 h-[100svh] w-full overflow-hidden bg-[#F6F4EF] will-change-[opacity] motion-reduce:relative motion-reduce:inset-auto motion-reduce:h-[88svh]"
+        className="fixed inset-0 z-30 flex items-center justify-center h-[100svh] w-full overflow-hidden bg-transparent motion-reduce:relative motion-reduce:inset-auto motion-reduce:h-[88svh]"
       >
-        {/* True 4K Dedicated Desktop & Mobile Editorial Photography */}
+        {/* Aspect-locked 4K Hero Canvas so the transparent screen cutout stays pixel-aligned at every viewport */}
         <div
           ref={mediaRef}
-          className="absolute inset-0 w-full h-full will-change-transform"
+          className="relative shrink-0 w-[max(100vw,56.25svh)] h-[max(100svh,177.78vw)] md:w-[max(100vw,177.78svh)] md:h-[max(100svh,56.25vw)] will-change-transform"
         >
-          <Image
-            src="/hero/hero-desktop.jpg"
-            alt="Minimalist ivory-white dental clinic desk with a silver MacBook Pro displaying the Dream Dental clinical dashboard"
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="hidden md:block object-cover object-center select-none"
-          />
-          <Image
-            src="/hero/hero-mobile.jpg"
-            alt="Minimalist ivory-white dental clinic desk with a silver MacBook Pro displaying the Dream Dental clinical dashboard"
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="block md:hidden object-cover object-center select-none"
-          />
+          <div ref={photoWrapRef} className="absolute inset-0 w-full h-full">
+            <Image
+              src="/hero/hero-desktop.jpg"
+              alt="Minimalist ivory-white dental clinic desk with a silver MacBook Pro displaying the Dream Dental clinical dashboard"
+              fill
+              priority
+              unoptimized
+              sizes="100vw"
+              className="hidden md:block object-cover object-center select-none"
+            />
+            <Image
+              src="/hero/hero-mobile.jpg"
+              alt="Minimalist ivory-white dental clinic desk with a silver MacBook Pro displaying the Dream Dental clinical dashboard"
+              fill
+              priority
+              unoptimized
+              sizes="100vw"
+              className="block md:hidden object-cover object-center select-none"
+            />
+          </div>
+
+          {/* MacBook camera notch preserved above the live webpage portal */}
+          <div className="absolute left-[25.139%] top-[45.391%] w-[49.583%] h-[18.385%] md:left-[37.135%] md:top-[42.593%] md:w-[25.729%] md:h-[28.704%] pointer-events-none">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[10.5%] h-[2.4%] bg-[#0c0d0e] rounded-b-[2px]" />
+          </div>
         </div>
 
         {/* Restrained Editorial Title & Interactive Scroll Cue in Unobstructed Negative Space */}
         <div
           ref={overlayRef}
-          className="relative z-10 flex flex-col justify-between h-full w-full pointer-events-none select-none will-change-[transform,opacity] px-4 sm:px-8 pt-24 sm:pt-28 lg:pt-32 pb-7 sm:pb-9"
+          className="absolute inset-0 z-10 flex flex-col justify-between h-full w-full pointer-events-none select-none will-change-[transform,opacity] px-4 sm:px-8 pt-24 sm:pt-28 lg:pt-32 pb-7 sm:pb-9"
         >
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
             <span
