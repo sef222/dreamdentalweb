@@ -19,26 +19,25 @@ type LockstepGeometry = {
   startPageY: number;
 };
 
-const SCREEN_BOUNDS = {
-  desktop: { L: 37.135, R: 62.864, T: 42.593, B: 71.297 },
-  mobile: { L: 25.139, R: 74.722, T: 45.391, B: 63.776 },
+// Inset slightly (~0.04%) inside screenBoxRef so dashShutterRef overlaps cleanly with zero hairline seam
+const CUTOUT_BOUNDS = {
+  desktop: { L: 37.18, R: 62.82, T: 42.64, B: 71.25 },
+  mobile: { L: 25.18, R: 74.68, T: 45.44, B: 63.73 },
 } as const;
 
-function applyScreenCutout(
+function applyStaticCutout(
   photoWrap: HTMLElement,
-  progress: number,
+  enabled: boolean,
   isDesktop: boolean,
 ) {
-  if (progress <= 0.001) {
+  if (!enabled) {
     photoWrap.style.clipPath = "none";
     return;
   }
   const { L, R, T, B } = isDesktop
-    ? SCREEN_BOUNDS.desktop
-    : SCREEN_BOUNDS.mobile;
-  const clamped = Math.min(1, Math.max(0, progress));
-  const Y = B - (B - T) * clamped;
-  photoWrap.style.clipPath = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${L}% ${B}%, ${R}% ${B}%, ${R}% ${Y}%, ${L}% ${Y}%, ${L}% ${B}%)`;
+    ? CUTOUT_BOUNDS.desktop
+    : CUTOUT_BOUNDS.mobile;
+  photoWrap.style.clipPath = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${L}% ${B}%, ${R}% ${B}%, ${R}% ${T}%, ${L}% ${T}%, ${L}% ${B}%)`;
 }
 
 export function Hero() {
@@ -47,6 +46,7 @@ export function Hero() {
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const photoWrapRef = useRef<HTMLDivElement | null>(null);
   const screenBoxRef = useRef<HTMLDivElement | null>(null);
+  const dashShutterRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
 
   const phaseRef = useRef<HeroPhase>("hero");
@@ -100,7 +100,7 @@ export function Hero() {
 
   const dismissImmediately = useCallback(() => {
     const stage = stageRef.current;
-    const photoWrap = photoWrapRef.current;
+    const dashShutter = dashShutterRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
     phaseRef.current = "dismissed";
@@ -111,9 +111,7 @@ export function Hero() {
       stage.style.visibility = "hidden";
       stage.style.pointerEvents = "none";
     }
-    if (photoWrap) {
-      applyScreenCutout(photoWrap, 1, window.innerWidth >= 768);
-    }
+    if (dashShutter) gsap.set(dashShutter, { yPercent: -100, force3D: true });
     if (overlay) gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
     if (landing) {
       gsap.set(landing, {
@@ -128,25 +126,25 @@ export function Hero() {
 
     const stage = stageRef.current;
     const media = mediaRef.current;
-    const photoWrap = photoWrapRef.current;
+    const dashShutter = dashShutterRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
-    if (!stage || !media || !photoWrap || !overlay) return;
+    if (!stage || !media || !dashShutter || !overlay) return;
 
-    // Measure exact 1:1 lockstep geometry while media is at scale: 1
-    gsap.set(media, { scale: 1, force3D: true });
-    const geo = computeLockstepGeometry();
-    if (!geo) return;
-    geoRef.current = geo;
+    let geo = geoRef.current;
+    if (!geo) {
+      gsap.set(media, { scale: 1, force3D: true });
+      geo = computeLockstepGeometry();
+      if (!geo) return;
+      geoRef.current = geo;
+    }
 
     phaseRef.current = "entering";
     setScrollLocked(true);
 
-    const isDesktop = window.innerWidth >= 768;
-
     gsap.set(stage, { opacity: 1 });
     gsap.set(media, { scale: 1, transformOrigin: geo.mediaOrigin, force3D: true });
-    applyScreenCutout(photoWrap, 0, isDesktop);
+    gsap.set(dashShutter, { yPercent: 0, force3D: true });
 
     if (landing) {
       gsap.set(landing, {
@@ -159,8 +157,6 @@ export function Hero() {
         willChange: "transform",
       });
     }
-
-    const portal = { p: 0 };
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -195,25 +191,25 @@ export function Hero() {
         {
           scale: geo.targetScale,
           force3D: true,
-          duration: 1.05,
-          ease: "power3.inOut",
+          duration: 1.0,
+          ease: "power2.inOut",
         },
         0,
       )
-      // Swipe-up transparent cutout inside MacBook bezel BEFORE mid-zoom
+      // Pure GPU yPercent shutter swipe inside MacBook bezel BEFORE mid-zoom (zero clipPath repaints)
       .to(
-        portal,
+        dashShutter,
         {
-          p: 1,
-          duration: 0.4,
-          ease: "power3.inOut",
-          onUpdate: () => applyScreenCutout(photoWrap, portal.p, isDesktop),
+          yPercent: -100,
+          force3D: true,
+          duration: 0.38,
+          ease: "power2.inOut",
         },
-        0.12,
+        0.1,
       );
 
     if (landing) {
-      // Exact same duration & ease so pageScale(u) / mediaScale(u) stays 1:1 on every frame
+      // Exact same duration & ease as mediaRef for 1:1 mathematical lockstep
       tl.to(
         landing,
         {
@@ -221,8 +217,8 @@ export function Hero() {
           x: 0,
           y: 0,
           force3D: true,
-          duration: 1.05,
-          ease: "power3.inOut",
+          duration: 1.0,
+          ease: "power2.inOut",
         },
         0,
       );
@@ -235,12 +231,10 @@ export function Hero() {
 
     const stage = stageRef.current;
     const media = mediaRef.current;
-    const photoWrap = photoWrapRef.current;
+    const dashShutter = dashShutterRef.current;
     const overlay = overlayRef.current;
     const landing = document.querySelector<HTMLElement>("[data-landing-content]");
-    if (!stage || !media || !photoWrap || !overlay) return;
-
-    const isDesktop = window.innerWidth >= 768;
+    if (!stage || !media || !dashShutter || !overlay) return;
 
     let geo = geoRef.current;
     if (!geo) {
@@ -263,7 +257,7 @@ export function Hero() {
       transformOrigin: geo.mediaOrigin,
       force3D: true,
     });
-    applyScreenCutout(photoWrap, 1, isDesktop);
+    gsap.set(dashShutter, { yPercent: -100, force3D: true });
     gsap.set(overlay, { opacity: 0, y: -16, force3D: true });
 
     if (landing) {
@@ -278,12 +272,9 @@ export function Hero() {
       });
     }
 
-    const portal = { p: 1 };
-
     const tl = gsap.timeline({
       onComplete: () => {
         phaseRef.current = "hero";
-        applyScreenCutout(photoWrap, 0, isDesktop);
         if (landing) {
           gsap.set(landing, {
             clearProps: "opacity,transform,transformOrigin,willChange",
@@ -297,20 +288,20 @@ export function Hero() {
       {
         scale: 1,
         force3D: true,
-        duration: 0.9,
-        ease: "power3.out",
+        duration: 0.85,
+        ease: "power2.inOut",
       },
       0,
     )
       .to(
-        portal,
+        dashShutter,
         {
-          p: 0,
-          duration: 0.4,
-          ease: "power3.inOut",
-          onUpdate: () => applyScreenCutout(photoWrap, portal.p, isDesktop),
+          yPercent: 0,
+          force3D: true,
+          duration: 0.38,
+          ease: "power2.inOut",
         },
-        0.34,
+        0.3,
       )
       .to(
         overlay,
@@ -318,10 +309,10 @@ export function Hero() {
           opacity: 1,
           y: 0,
           force3D: true,
-          duration: 0.35,
+          duration: 0.32,
           ease: "power2.out",
         },
-        0.55,
+        0.53,
       );
 
     if (landing) {
@@ -332,8 +323,8 @@ export function Hero() {
           x: geo.startPageX,
           y: geo.startPageY,
           force3D: true,
-          duration: 0.9,
-          ease: "power3.out",
+          duration: 0.85,
+          ease: "power2.inOut",
         },
         0,
       );
@@ -345,10 +336,11 @@ export function Hero() {
       const stage = stageRef.current;
       const media = mediaRef.current;
       const photoWrap = photoWrapRef.current;
+      const dashShutter = dashShutterRef.current;
       const overlay = overlayRef.current;
-      if (!stage || !media || !photoWrap || !overlay) return;
+      if (!stage || !media || !photoWrap || !dashShutter || !overlay) return;
 
-      // Pre-decode active 4K hero texture onto the GPU before first scroll
+      // Pre-decode active hero & shutter textures onto the GPU before first scroll
       const imgs = media.querySelectorAll<HTMLImageElement>("img");
       imgs.forEach((img) => {
         if (img.offsetParent !== null) {
@@ -378,7 +370,8 @@ export function Hero() {
             stage.style.pointerEvents = "auto";
             gsap.set(stage, { opacity: 1 });
             gsap.set(media, { scale: 1, clearProps: "transformOrigin" });
-            applyScreenCutout(photoWrap, 0, window.innerWidth >= 768);
+            applyStaticCutout(photoWrap, false, window.innerWidth >= 768);
+            gsap.set(dashShutter, { yPercent: 0 });
             gsap.set(overlay, { opacity: 1, y: 0 });
             return;
           }
@@ -395,12 +388,28 @@ export function Hero() {
           stage.style.visibility = "visible";
           stage.style.pointerEvents = "auto";
           gsap.set(stage, { opacity: 1 });
-          gsap.set(media, {
-            scale: 1,
-            force3D: true,
-          });
-          applyScreenCutout(photoWrap, 0, window.innerWidth >= 768);
+          gsap.set(media, { scale: 1, force3D: true });
+          applyStaticCutout(photoWrap, true, window.innerWidth >= 768);
+          gsap.set(dashShutter, { yPercent: 0, force3D: true });
           gsap.set(overlay, { opacity: 1, y: 0, force3D: true });
+
+          // Pre-compute geometry on mount so first scroll has zero layout flush
+          geoRef.current = computeLockstepGeometry();
+
+          let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+          const onResize = () => {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              const isDesktop = window.innerWidth >= 768;
+              applyStaticCutout(photoWrap, true, isDesktop);
+              if (phaseRef.current === "hero") {
+                gsap.set(media, { scale: 1, force3D: true });
+                geoRef.current = computeLockstepGeometry();
+              } else {
+                geoRef.current = null;
+              }
+            }, 120);
+          };
 
           // Unified intent observer: wheelSpeed: -1 aligns wheel-down and touch-swipe-up to onUp
           const obs = Observer.create({
@@ -453,12 +462,15 @@ export function Hero() {
             }
           };
 
+          window.addEventListener("resize", onResize);
           window.addEventListener("keydown", onKeyDown);
           document.addEventListener("click", onHeaderLinkClick);
           window.addEventListener("hashchange", onHashChange);
 
           return () => {
             obs.kill();
+            if (resizeTimer) clearTimeout(resizeTimer);
+            window.removeEventListener("resize", onResize);
             window.removeEventListener("keydown", onKeyDown);
             document.removeEventListener("click", onHeaderLinkClick);
             window.removeEventListener("hashchange", onHashChange);
@@ -490,10 +502,10 @@ export function Hero() {
         ref={stageRef}
         className="fixed inset-0 z-30 flex items-center justify-center h-[100svh] w-full overflow-hidden bg-transparent motion-reduce:relative motion-reduce:inset-auto motion-reduce:h-[88svh]"
       >
-        {/* Aspect-locked 4K Hero Canvas so the transparent screen cutout stays pixel-aligned at every viewport */}
+        {/* Aspect-locked 4K Hero Canvas with static screen cutout */}
         <div
           ref={mediaRef}
-          className="relative shrink-0 w-[max(100vw,56.25svh)] h-[max(100svh,177.78vw)] md:w-[max(100vw,177.78svh)] md:h-[max(100svh,56.25vw)] will-change-transform"
+          className="relative shrink-0 w-[max(100vw,56.25svh)] h-[max(100svh,177.78vw)] md:w-[max(100vw,177.78svh)] md:h-[max(100svh,56.25vw)] will-change-transform [backface-visibility:hidden]"
         >
           <div ref={photoWrapRef} className="absolute inset-0 w-full h-full">
             <Image
@@ -516,12 +528,28 @@ export function Hero() {
             />
           </div>
 
-          {/* Pixel-locked screen bounds overlay for runtime lockstep math + MacBook camera notch */}
+          {/* Pixel-locked screen container holding the pure-GPU dashboard shutter + camera notch */}
           <div
             ref={screenBoxRef}
-            className="absolute left-[25.139%] top-[45.391%] w-[49.583%] h-[18.385%] md:left-[37.135%] md:top-[42.593%] md:w-[25.729%] md:h-[28.704%] pointer-events-none"
+            className="absolute left-[25.139%] top-[45.391%] w-[49.583%] h-[18.385%] rounded-t-[2px] md:left-[37.135%] md:top-[42.593%] md:w-[25.729%] md:h-[28.704%] md:rounded-t-[3px] overflow-hidden pointer-events-none"
           >
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[10.5%] h-[2.4%] bg-[#0c0d0e] rounded-b-[2px]" />
+            <div
+              ref={dashShutterRef}
+              className="absolute inset-0 bg-[#111B1D] will-change-transform [backface-visibility:hidden]"
+            >
+              <Image
+                src="/hero/dashboard-screen.jpg"
+                alt=""
+                fill
+                priority
+                unoptimized
+                sizes="50vw"
+                className="object-contain select-none"
+              />
+            </div>
+
+            {/* MacBook camera notch above the shutter */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[10.5%] h-[2.4%] bg-[#0c0d0e] rounded-b-[2px] z-10" />
           </div>
         </div>
 

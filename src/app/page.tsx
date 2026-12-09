@@ -22,7 +22,7 @@ export default function Home() {
         {/* 1. Hero */}
         <Hero />
 
-        <div data-landing-content="" className="bg-[#F6F4EF] min-h-screen">
+        <div data-landing-content="" className="bg-[#F6F4EF]">
           {/* Bismillah transition divider */}
           <div className="w-full flex items-center justify-center pt-[96px] sm:pt-[112px] pb-4 px-4 select-none bg-[#F6F4EF]">
             <Image
@@ -36,6 +36,7 @@ export default function Home() {
 
           {/* 2. The Problem */}
           <ProblemSection />
+        </div>
 
         {/* 3. Patient Workflow */}
         <PatientWorkflow />
@@ -61,9 +62,8 @@ export default function Home() {
         {/* 10. Security */}
         <Security />
 
-          {/* 11. Final CTA */}
-          <Cta />
-        </div>
+        {/* 11. Final CTA */}
+        <Cta />
       </main>
       <SiteFooter />
       <PageAnimations />
