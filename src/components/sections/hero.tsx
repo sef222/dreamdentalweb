@@ -74,8 +74,8 @@ export function Hero() {
     const screenBox = screenBoxRef.current;
     if (!media || !screenBox) return null;
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
     const mediaRect = media.getBoundingClientRect();
     const screenRect = screenBox.getBoundingClientRect();
     if (screenRect.width <= 0 || screenRect.height <= 0) return null;

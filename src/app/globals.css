@@ -101,6 +101,7 @@
   }
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     @apply font-sans;
     background-color: #F6F4EF;
     color: #18252B;
