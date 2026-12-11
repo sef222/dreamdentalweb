@@ -19,6 +19,8 @@ const platformLinks = [
 const companyLinks = [
   { href: "/contact", label: "Contact Us" },
   { href: "/contact", label: "Request a Demo" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
 ];
 
 function FootLinkGroup({
