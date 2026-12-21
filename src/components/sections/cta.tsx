@@ -1,7 +1,30 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
-export function Cta() {
+const COPY = {
+  en: {
+    eyebrow: "EXPERIENCE DREAM DENTAL",
+    titleTop: "Still running your clinic",
+    titleAccent: "across multiple systems?",
+    lead: "See what it looks like when everything works together. Custom hybrid licensing — contact us for pricing.",
+    button: "Request a Dream Dental Demo",
+    footnote:
+      "Personalized walkthrough tailored to your practice size, operatories, and clinical workflow.",
+  },
+  ar: {
+    eyebrow: "جرّب دريم دينتال",
+    titleTop: "هل ما زلت تدير عيادتك",
+    titleAccent: "عبر عدة أنظمة منفصلة؟",
+    lead: "شاهد كيف تعمل العيادة عندما يجتمع كل شيء معاً. ترخيص هجين مخصص — تواصل معنا لمعرفة الأسعار.",
+    button: "اطلب عرضاً تجريبياً لدريم دينتال",
+    footnote:
+      "جولة عملية مخصصة لحجم عيادتك وعدد الكراسي وأسلوب العمل السريري.",
+  },
+} as const;
+
+export function Cta({ locale = "en" }: { locale?: "en" | "ar" }) {
+  const c = COPY[locale];
+  const ArrowIcon = locale === "ar" ? ArrowLeft : ArrowRight;
   return (
     <section
       id="demo"
@@ -13,25 +36,23 @@ export function Cta() {
             data-r=""
             className="text-xs font-mono font-semibold tracking-[0.2em] text-[#2F6F6A] uppercase block mb-5"
           >
-            EXPERIENCE DREAM DENTAL
+            {c.eyebrow}
           </span>
 
           <h2
             data-r=""
             className="text-4xl sm:text-6xl lg:text-7xl font-normal font-serif tracking-tight text-[#18252B] leading-[1.08] mb-6 text-balance"
           >
-            Still running your clinic
+            {c.titleTop}
             <br />
-            <span className="italic text-[#2F6F6A]">
-              across multiple systems?
-            </span>
+            <span className="italic text-[#2F6F6A]">{c.titleAccent}</span>
           </h2>
 
           <p
             data-r=""
             className="text-lg sm:text-xl text-[#5F696B] leading-relaxed max-w-xl mx-auto mb-10 text-balance"
           >
-            See what it looks like when everything works together.
+            {c.lead}
           </p>
 
           <div
@@ -42,16 +63,13 @@ export function Cta() {
               href="/contact"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-13 px-9 rounded-xl bg-[#2F6F6A] hover:bg-[#214F4B] text-white text-base font-semibold transition-all duration-200 shadow-md hover:shadow-lg"
             >
-              <span>Request a Dream Dental Demo</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{c.button}</span>
+              <ArrowIcon className="w-4 h-4" />
             </Link>
           </div>
 
-          <p
-            data-r=""
-            className="text-xs text-[#899193] mt-8 font-normal"
-          >
-            Personalized walkthrough tailored to your practice size, operatories, and clinical workflow.
+          <p data-r="" className="text-xs text-[#899193] mt-8 font-normal">
+            {c.footnote}
           </p>
         </div>
       </div>

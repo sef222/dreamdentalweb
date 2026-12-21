@@ -11,6 +11,7 @@ import { ClinicalImaging } from "@/components/sections/clinical-imaging";
 import { OperationsSection } from "@/components/sections/operations-section";
 import { FinancialSection } from "@/components/sections/financial-section";
 import { CompleteSystem } from "@/components/sections/complete-system";
+import { WhyDreamDentalSection } from "@/components/sections/why-dream-dental";
 import { Security } from "@/components/sections/security";
 import { Cta } from "@/components/sections/cta";
 
@@ -59,10 +60,13 @@ export default function Home() {
         {/* 9. Complete System */}
         <CompleteSystem />
 
-        {/* 10. Security */}
+        {/* 10. Why Dream Dental (Differentiators & Comparison) */}
+        <WhyDreamDentalSection />
+
+        {/* 11. Security */}
         <Security />
 
-        {/* 11. Final CTA */}
+        {/* 12. Final CTA */}
         <Cta />
       </main>
       <SiteFooter />

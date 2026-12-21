@@ -1,0 +1,138 @@
+# Dream Dental — Full Product & Architecture Dossier (v1.2.1)
+
+> Last updated: 2026-12-21  
+> Canonical site: https://dreamdental.app  
+> Headquarters: Cairo, Egypt (UTC+2) — Primary market: Egypt & MENA  
+> Contact / Pricing: hello@dreamdental.app · https://dreamdental.app/contact · Instagram: @dreamdental.exe  
+> Licensing & Pricing: Custom hybrid clinic license — contact for pricing.
+
+---
+
+## 1. Product Summary
+
+Dream Dental is an all-in-one electronic dental record (EDR) and clinic management system built for private dental practices, polyclinics, and oral surgery centers across Egypt and MENA.
+
+It uses a **Hybrid Local-Server / Cloud-Database** architecture:
+- **Local Clinic Server**: Runs on the clinic's main Windows PC (managed by a C# desktop launcher using Win32 Job Objects). Serves desktop, tablet, and mobile browsers across the clinic's local network (LAN) via HTTP (`port 80` proxy to `port 4000`) and mDNS (`dreamdental.local`, UDP `5353`), plus QR code pairing. No separate native mobile app is required.
+- **Isolated Cloud Database**: Structured clinical, scheduling, inventory, lab, financial, and audit records are persisted in an isolated per-clinic cloud database over TLS (database-per-clinic model with no shared multi-tenant `clinic_id` tables; 55 relational tables and 100 REST API route files).
+- **Local Radiograph / X-Ray Storage**: Patient X-rays, intraoral photos, PDF reports, and DICOM files (`.jpg`, `.jpeg`, `.png`, `.webp`, `.dcm`, `.pdf`, max 50 MB per upload) stay on the clinic's local filesystem (`DreamDentalData/Patients/<id>/xrays/`) and are served only through authenticated API routes with path-traversal protection.
+- **Offline Resilience**: Client-side offline mutation queue (`localStorage` replay on reconnect) and a Windows `MachineGuid` hardware-bound license with a 7-day signed offline grace cache.
+
+---
+
+## 2. Clinical, Operations & Business Modules
+
+### Clinical
+- **Patients**: Demographics, multiple phone numbers & addresses, medical history (allergies, chronic diseases, medications, previous surgeries, lifestyle factors), and family accounts.
+- **Appointments**: Multi-chair, multi-doctor scheduling with overlap conflict detection, duration tracking, and status lifecycle (`scheduled`, `confirmed`, `in_progress`, `completed`, `cancelled`, `no_show`).
+- **Dental Chart (Odontogram)**: Adult (permanent) and pediatric (primary) charting across FDI, Universal, and Palmer notations with 5-surface mapping (`M`, `D`, `O`, `B`, `L`) and 12 default condition states.
+- **Procedures & Bundles**: Standardized catalog with categories, chair duration, material requirements, and package bundles with fixed or percentage discounts.
+- **Treatment Plans**: Phased plans (`draft`, `presented`, `approved`, `in_progress`, `completed`, `cancelled`) with itemized estimates and direct conversion to invoices.
+- **X-Ray Viewer**: Integrated radiograph viewing inside the patient profile (no window switching).
+- **Prescriptions**: Structured prescription logging linked to patient records.
+
+### Operations
+- **Lab Orders**: Tracks crowns, bridges, dentures, aligners, and implant prosthetics (`draft`, `sent`, `in_progress`, `received`, `delivered`) with separate `cost` (lab fee) and `patient_fee` (invoice charge).
+- **Inventory**: Stock tracking, low-stock monitoring, and procedure material checks.
+
+### Business & HR
+- **Financial & Invoicing**: Itemized invoices (`pending`, `partial`, `paid`, `cancelled`), prorated bundle discounting, tax calculation, cumulative patient balance tracking, and multi-method split payments (`cash`, `card`, `transfer`, `insurance`, `check`).
+- **Doctor Commissions**: Procedure-specific override rates with fallback to doctor default commission rates.
+- **Attendance & Payroll**: Clock-in/out logs, grace periods, manager override reviews, and monthly payroll sheet generation.
+- **Reports**: Practice analytics and revenue summaries.
+
+### Administration & Localization
+- **Users & Roles**: 5 built-in roles, 23 server-enforced permissions, custom roles supported.
+- **Audit Logs**: Immutable timestamped records with actor ID, action, entity, before/after JSON payloads, and client IP.
+- **Bilingual EN/AR & RTL**: 1,064 synchronized English and Arabic translation keys with instant RTL layout mirroring (`IBM Plex Sans Arabic`). Anatomical tooth quadrant orientation stays medically accurate regardless of display language.
+
+---
+
+## 3. Dental Charting Specifications
+
+### Supported Numbering Systems
+1. **FDI World Dental (ISO 3950)**
+   - Permanent: Q1 `11–18`, Q2 `21–28`, Q3 `31–38`, Q4 `41–48`
+   - Primary: Q5 `51–55`, Q6 `61–65`, Q7 `71–75`, Q8 `81–85`
+2. **Universal Numbering (ADA / UNS)**
+   - Permanent: Maxillary `1–16`, Mandibular `17–32`
+   - Primary: Maxillary `A–J`, Mandibular `K–T`
+3. **Palmer / Quadrant Notation**
+   - Permanent: `TR 1–8`, `TL 1–8`, `BL 1–8`, `BR 1–8`
+   - Primary: `TR A–E`, `TL A–E`, `BL A–E`, `BR A–E`
+
+### 5 Anatomical Surfaces
+- `M` (Mesial), `D` (Distal), `O` (Occlusal / Incisal), `B` (Buccal / Facial / Labial), `L` (Lingual / Palatal) — supports compound codes such as `MOD`, `MO`, `DO`, `OB`.
+
+### 12 Default Tooth Condition States
+1. Healthy (`healthy`) — whole tooth
+2. Caries / Cavity (`caries`) — supports surfaces
+3. Filled / Restoration (`filled`) — supports surfaces
+4. Crown (`crown`) — whole tooth
+5. Root Canal (`root_canal`) — whole tooth
+6. Missing (`missing`) — whole tooth
+7. Extraction Planned (`extraction_planned`) — whole tooth
+8. Implant (`implant`) — whole tooth
+9. Bridge (`bridge`) — whole tooth
+10. Fracture (`fracture`) — supports surfaces
+11. Watch / Monitor (`watch`) — supports surfaces
+12. Deciduous / Primary (`deciduous`) — whole tooth
+
+---
+
+## 4. Security, RBAC & Encrypted Google Drive Backups
+
+### Built-In Security Controls
+- Database-per-clinic isolation (no shared patient tables across clinics).
+- Server-enforced RBAC on API routes with HTTP 401/403 rejection.
+- Argon2 / Bcrypt password hashing, `HttpOnly` session cookies, tab-isolated client tokens (`sessionStorage`).
+- Parameterized SQL queries and masked database credentials in logs.
+- Local X-ray path-traversal checks, extension whitelisting, and 50 MB upload cap.
+- Optional **Google Drive OAuth 2.0 + PKCE** backup integration using least-privilege `https://www.googleapis.com/auth/drive.file` scope (Dream Dental can only access its own `DreamDental_Backups_<clinicId>` folder).
+- Client-side **AES-256-GCM** encryption, `HKDF-SHA256` derived key for an independent tamper-evident deletion ledger (`%APPDATA%\DreamDental\backup-ledger\`), optional **Argon2id + AES-256-GCM** passphrase key escrow, and a zero-PHI backup status control plane.
+
+### Built-In LAN HTTPS & Recommended Clinic Hardening (Honest Posture)
+Dream Dental v1.3.0 bundles **Caddy** (`tools/caddy.exe`) inside the Windows launcher to wrap local clinic LAN traffic in automatic HTTPS (ports 80 → 443 redirect, unique per-clinic local Root CA, and a one-time `/cert` device onboarding page for tablets/phones). Dream Dental does not claim HIPAA or SOC 2 certification. Recommended best practices for clinics:
+- Enable **Windows BitLocker** full-disk encryption on the host PC to protect local X-ray files.
+- Run clinic devices on a dedicated WPA3 **clinic VLAN/Wi-Fi**, separated from patient guest Wi-Fi.
+- Complete the one-time `/cert` trust step on each secondary device and verify encrypted Google Drive backups regularly.
+
+### 5 Default Roles & 23 Permissions
+- **Administrator**: All 23 permissions (unrestricted superuser including delete patients/appointments, audit logs, user management).
+- **Dentist**: Patients (view/edit), Appointments (view/edit), Dental charting, Treatment plans (view/edit), Procedures (view/edit), X-rays (view/edit), Lab orders (view/edit), Inventory (view), Reports (view).
+- **Dental Assistant**: Patients (view/edit), Appointments (view/edit), Dental charting, Treatment plans (view), Procedures (view), X-rays (view/edit), Lab orders (view/edit), Inventory (view).
+- **Receptionist**: Patients (view/edit), Appointments (view/edit), Lab orders (view), Inventory (view), Financial (view/edit).
+- **Office Manager**: Patients (view/edit), Appointments (view/edit), X-rays (view), Lab orders (view/edit), Inventory (view/edit), Financial (view/edit), Reports (view), Clinic settings.
+
+---
+
+## 5. Why Dream Dental vs. Competitors
+
+Dream Dental is positioned against two common alternatives in Egypt and MENA: **cloud-only multi-tenant dental SaaS** and **legacy desktop-only software**.
+
+| Capability | Dream Dental (Hybrid) | Cloud-Only Dental SaaS | Legacy Desktop-Only |
+| --- | --- | --- | --- |
+| Database isolation | Dedicated isolated cloud DB per clinic | Usually shared multi-tenant tables | Single local machine file |
+| X-ray / DICOM speed & locality | Stored locally (up to 50 MB), instant LAN load | Uploads & streams over clinic internet | Local disk, often bound to one PC |
+| Multi-device tablet & phone access | Any browser via `dreamdental.local` / QR | Browser access (requires constant internet) | Typically Windows PC only / extra licenses |
+| FDI + Universal + Palmer + Primary | All 3 systems + pediatric, 1-click switch | Usually 1 notation or paid add-on | Usually fixed to 1 notation |
+| Clinic-owned encrypted Drive backups | AES-256-GCM to clinic's own Google Drive | Vendor-controlled backups only | Manual USB / unencrypted copy |
+| Native Arabic RTL + English | 1,064 EN/AR keys, instant RTL mirroring | Often English-only or partial RTL | Often dated UI or single language |
+| Lab cost vs. patient fee & commissions | Built in with procedure-level overrides | Often requires spreadsheet reconciliation | Basic invoicing only in many tools |
+| Brief internet drop resilience | Browser queue + 7-day offline license cache | Stops working immediately offline | Works locally, no cloud continuity |
+
+Full comparison pages:
+- English: https://dreamdental.app/compare
+- Arabic: https://dreamdental.app/ar/compare
+
+---
+
+## 6. Frequently Asked Questions (Summary)
+
+- **Where is Dream Dental built and who is it for?** Built in Cairo, Egypt for dental clinics, polyclinics, and oral surgery centers across Egypt and MENA.
+- **How does Dream Dental run?** Locally on a clinic Windows PC (serving browsers on PCs, tablets, and phones over clinic Wi-Fi at `dreamdental.local`), while structured records live in an isolated per-clinic cloud database over TLS and X-rays stay locally on the clinic PC.
+- **How does pricing work?** Dream Dental uses a custom hybrid clinic license. Contact `hello@dreamdental.app` or visit `https://dreamdental.app/contact` for pricing and a live demo.
+- **Does it support Arabic?** Yes. Full bilingual English and Arabic interface with instant RTL mirroring (1,064 translation keys).
+- **What happens if internet drops briefly?** Client mutations queue locally in the browser and replay on reconnect, and the hardware-bound license includes a 7-day signed offline grace cache. (Structured reads/writes require cloud database connectivity once synced.)
+- **Are X-rays uploaded to the cloud?** By default, radiographs stay locally on the clinic host PC under `DreamDentalData/`. Optional clinic-owned Google Drive backups encrypt archives client-side with AES-256-GCM before upload.
+- **Which tooth numbering systems are supported?** FDI (ISO 3950), Universal (ADA), and Palmer Quadrant — all with permanent and primary dentition counterparts, switchable in one click.

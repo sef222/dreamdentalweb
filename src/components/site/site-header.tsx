@@ -1,20 +1,43 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 type SiteHeaderProps = {
   menuOpen: boolean;
   onToggleMenu: () => void;
   onRequestDemo?: () => void;
   overlayHero?: boolean;
+  locale?: "en" | "ar";
 };
+
+const NAV_LINKS = {
+  en: [
+    { href: "/architecture", label: "Architecture" },
+    { href: "/dental-chart", label: "Dental Chart" },
+    { href: "/compare", label: "Why Us" },
+    { href: "/security", label: "Security" },
+    { href: "/faq", label: "FAQ" },
+    { href: "/contact", label: "Contact" },
+  ],
+  ar: [
+    { href: "/ar/architecture", label: "البنية الهجينة" },
+    { href: "/ar/dental-chart", label: "مخطط الأسنان" },
+    { href: "/ar/compare", label: "لماذا نحن" },
+    { href: "/ar/security", label: "الأمان" },
+    { href: "/ar/faq", label: "الأسئلة الشائعة" },
+    { href: "/contact", label: "تواصل" },
+  ],
+} as const;
 
 export function SiteHeader({
   menuOpen,
   onToggleMenu,
-  onRequestDemo,
   overlayHero = false,
+  locale = "en",
 }: SiteHeaderProps) {
+  const isAr = locale === "ar";
+  const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
+  const links = NAV_LINKS[locale];
   return (
     <>
       {/* Subtle top progress indicator */}
@@ -27,7 +50,7 @@ export function SiteHeader({
           height: "2px",
           width: "100%",
           transform: "scaleX(0)",
-          transformOrigin: "left center",
+          transformOrigin: isAr ? "right center" : "left center",
           willChange: "transform",
           background: "#2F6F6A",
           zIndex: 100,
@@ -44,10 +67,13 @@ export function SiteHeader({
         } z-40 flex items-center justify-between h-[72px] px-4 sm:px-8 lg:px-12 bg-[#F6F4EF]/85 backdrop-blur-md border-b border-[#18252B]/8 transition-colors duration-300`}
       >
         {/* Brand Wordmark */}
-        <Link href="/" className="flex items-center gap-2 select-none group">
+        <Link
+          href={isAr ? "/ar" : "/"}
+          className="flex items-center gap-2 select-none group"
+        >
           <Image
             src="/dreamdental-wordmark.svg"
-            alt="dreamdental"
+            alt={isAr ? "دريم دينتال" : "dreamdental"}
             height={144}
             width={638}
             className="h-[24px] sm:h-[26px] w-auto block transition-opacity group-hover:opacity-85"
@@ -58,55 +84,46 @@ export function SiteHeader({
         {/* Desktop Navigation */}
         <nav
           data-desktop-nav=""
-          className="hidden md:flex items-center gap-1 lg:gap-2"
+          className="hidden md:flex items-center gap-1 lg:gap-1.5"
         >
-          <a
-            href="/#workflow"
-            className="px-3.5 py-2 text-sm font-medium text-[#5F696B] hover:text-[#18252B] hover:bg-[#ECE9E2]/60 rounded-lg transition-colors"
-          >
-            Product
-          </a>
-          <a
-            href="/#chairside"
-            className="px-3.5 py-2 text-sm font-medium text-[#5F696B] hover:text-[#18252B] hover:bg-[#ECE9E2]/60 rounded-lg transition-colors"
-          >
-            For Clinics
-          </a>
-          <a
-            href="/#security"
-            className="px-3.5 py-2 text-sm font-medium text-[#5F696B] hover:text-[#18252B] hover:bg-[#ECE9E2]/60 rounded-lg transition-colors"
-          >
-            Security
-          </a>
-          <a
-            href="/#system"
-            className="px-3.5 py-2 text-sm font-medium text-[#5F696B] hover:text-[#18252B] hover:bg-[#ECE9E2]/60 rounded-lg transition-colors"
-          >
-            About
-          </a>
-          <Link
-            href="/contact"
-            className="px-3.5 py-2 text-sm font-medium text-[#5F696B] hover:text-[#18252B] hover:bg-[#ECE9E2]/60 rounded-lg transition-colors"
-          >
-            Contact
-          </Link>
+          {links.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="px-3 py-2 text-sm font-medium text-[#5F696B] hover:text-[#18252B] hover:bg-[#ECE9E2]/60 rounded-lg transition-colors whitespace-nowrap"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
         {/* Action Button & Mobile Burger */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <Link
+            href={isAr ? "/" : "/ar"}
+            hrefLang={isAr ? "en" : "ar"}
+            className="hidden sm:inline-flex items-center h-9 px-3 rounded-lg border border-[#18252B]/12 bg-white/70 hover:bg-[#ECE9E2] text-[#18252B] text-xs font-semibold transition-colors"
+            style={{
+              fontFamily: isAr
+                ? "var(--font-sans), sans-serif"
+                : "var(--font-arabic-sans), var(--font-sans), sans-serif",
+            }}
+          >
+            {isAr ? "English" : "العربية"}
+          </Link>
           <Link
             href="/contact"
-            className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#2F6F6A] hover:bg-[#214F4B] text-white text-sm font-medium transition-colors shadow-sm"
+            className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#2F6F6A] hover:bg-[#214F4B] text-white text-sm font-medium transition-colors shadow-sm whitespace-nowrap"
           >
-            <span>Request a Demo</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>{isAr ? "اطلب عرضاً تجريبياً" : "Request a Demo"}</span>
+            <ArrowIcon className="w-3.5 h-3.5" />
           </Link>
 
           {/* Mobile menu trigger */}
           <button
             data-burger=""
             type="button"
-            aria-label="Menu"
+            aria-label={isAr ? "القائمة" : "Menu"}
             aria-expanded={menuOpen}
             onClick={onToggleMenu}
             className="flex md:hidden w-10 h-10 items-center justify-center rounded-lg border border-[#18252B]/12 bg-white/60 hover:bg-[#ECE9E2] text-[#18252B] transition-colors"

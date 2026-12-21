@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { El_Messiri, Instrument_Serif, Manrope, Readex_Pro } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -19,15 +19,34 @@ const manrope = Manrope({
   display: "swap",
 });
 
+const elMessiri = El_Messiri({
+  variable: "--font-arabic-serif",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const readexPro = Readex_Pro({
+  variable: "--font-arabic-sans",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const SITE_URL = "https://dreamdental.app";
+const OG_IMAGE = "/hero/dashboard-screen.jpg";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dreamdental.app"),
-  title: "Dream Dental — Clinic Management Software",
+  metadataBase: new URL(SITE_URL),
+  title: "Dream Dental — Clinic Management Software for Egypt & MENA",
   description:
-    "Dream Dental brings patients, appointments, treatments, imaging and finances into one connected workspace. Purpose-built for modern dental practices.",
+    "Hybrid local-server and cloud-database dental clinic management software built for Egypt and MENA. Unifies patients, appointments, FDI/Universal/Palmer charting, local X-rays, lab orders, finances, and Arabic/English RTL workflows.",
   keywords: [
-    "dental software",
-    "clinic management",
-    "dental EHR",
+    "dental clinic management software Egypt",
+    "dental software MENA",
+    "Arabic dental software RTL",
+    "hybrid dental clinic software",
+    "local server cloud database dental EHR",
     "dental charting",
     "odontogram",
     "FDI tooth notation",
@@ -35,19 +54,41 @@ export const metadata: Metadata = {
     "Universal numbering system",
     "primary tooth charting",
     "pediatric odontogram",
-    "x-ray viewer",
-    "dental clinic OS",
+    "dental x-ray viewer DICOM",
+    "dental lab order tracking",
+    "doctor commission dental software",
+    "encrypted Google Drive dental backup",
   ],
   alternates: {
     canonical: "/",
+    languages: {
+      en: "/",
+      ar: "/ar",
+      "x-default": "/",
+    },
   },
   openGraph: {
-    title: "Dream Dental — Clinic Management Software",
+    title: "Dream Dental — Clinic Management Software for Egypt & MENA",
     description:
-      "Everything your clinic does. One place to run it. Purpose-built dental clinic operating system.",
-    url: "https://dreamdental.app",
+      "Local clinic server with isolated cloud database, local X-ray storage, 3-system odontogram (FDI, Universal, Palmer), bilingual EN/AR RTL interface, and AES-256-GCM Google Drive backups.",
+    url: SITE_URL,
     siteName: "Dream Dental",
     type: "website",
+    images: [
+      {
+        url: OG_IMAGE,
+        width: 1200,
+        height: 675,
+        alt: "Dream Dental clinic management workspace",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dream Dental — Clinic Management Software for Egypt & MENA",
+    description:
+      "Hybrid local-server + cloud-DB dental clinic OS with FDI/Universal/Palmer charting, local X-rays, Arabic RTL, and encrypted Google Drive backups.",
+    images: [OG_IMAGE],
   },
   icons: {
     icon: [
@@ -55,17 +96,99 @@ export const metadata: Metadata = {
       { url: "/favicon.svg?v=3", type: "image/svg+xml" },
       { url: "/favicon.png?v=3", type: "image/png" },
     ],
-    apple: [
-      { url: "/apple-icon.png?v=3" },
-    ],
+    apple: [{ url: "/apple-icon.png?v=3" }],
   },
+};
+
+const structuredDataGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Dream Dental",
+      url: SITE_URL,
+      logo: `${SITE_URL}/dreamdental-logo.png`,
+      email: "hello@dreamdental.app",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Cairo",
+        addressCountry: "EG",
+      },
+      areaServed: [
+        { "@type": "Country", name: "Egypt" },
+        { "@type": "Place", name: "Middle East and North Africa" },
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        email: "hello@dreamdental.app",
+        contactType: "sales",
+        areaServed: ["EG", "MENA"],
+        availableLanguage: ["en", "ar"],
+      },
+      sameAs: ["https://instagram.com/dreamdental.exe"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Dream Dental",
+      url: SITE_URL,
+      inLanguage: ["en", "ar"],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software`,
+      name: "Dream Dental",
+      url: SITE_URL,
+      applicationCategory: "HealthApplication",
+      applicationSubCategory: "Dental Clinic Management Software",
+      operatingSystem:
+        "Windows (local clinic host server); Web browser on desktop, tablet, and mobile LAN clients",
+      softwareVersion: "1.2.1",
+      inLanguage: ["en", "ar"],
+      description:
+        "Hybrid local-server and cloud-database dental clinic management software built for Egypt and MENA practices. Unlike slow cloud-only multi-tenant SaaS or fragile desktop-only tools, Dream Dental runs locally on the clinic's main Windows PC over LAN (dreamdental.local) with zero per-device installs, stores structured records in an isolated per-clinic cloud database over TLS, keeps X-rays local, and backs up directly to the clinic's own Google Drive with client-side AES-256-GCM encryption.",
+      featureList: [
+        "Hybrid local Windows clinic server with zero-install LAN browser and QR code access (dreamdental.local)",
+        "Database-per-clinic isolation (55 relational tables, 100 REST API endpoints, no shared patient tables)",
+        "Local radiograph and DICOM storage (JPG, PNG, WEBP, DCM, PDF up to 50 MB) behind authenticated routes",
+        "All 3 global odontogram standards with pediatric counterparts: FDI (11–48 / 51–85), Universal (1–32 / A–T), and Palmer Quadrant (TR/TL/BL/BR 1–8 / A–E)",
+        "5-surface tooth mapping (M, D, O, B, L) and 12 default clinical condition states",
+        "Patient records, medical history, allergies, prescriptions, and family accounts",
+        "Multi-chair appointment scheduling with overlap conflict detection",
+        "Treatment plans, procedure bundles, and fixed or percentage discounting",
+        "External dental lab order tracking separating lab cost and patient fee",
+        "Inventory tracking with low-stock monitoring",
+        "Invoicing, multi-method split payments (cash, card, transfer, insurance, check), procedure-level doctor commissions, staff attendance, and payroll",
+        "Role-based access control with 5 default roles and 23 server-enforced permissions",
+        "Immutable timestamped audit logs",
+        "Clinic-owned Google Drive OAuth 2.0 + PKCE (drive.file scope) backups with client-side AES-256-GCM encryption and tamper-evident deletion ledger",
+        "Native bilingual English and Arabic interface with instant RTL layout mirroring (1,064 translation keys)",
+        "Offline mutation queue and 7-day signed offline license grace cache",
+      ],
+      screenshot: `${SITE_URL}${OG_IMAGE}`,
+      areaServed: [
+        { "@type": "Country", name: "Egypt" },
+        { "@type": "Place", name: "Middle East and North Africa" },
+      ],
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+        url: `${SITE_URL}/contact`,
+        description: "Custom hybrid clinic license — contact for pricing",
+      },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${manrope.variable} antialiased`}
+      className={`${instrumentSerif.variable} ${manrope.variable} ${elMessiri.variable} ${readexPro.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -81,16 +204,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "SoftwareApplication",
-              "name": "Dream Dental",
-              "url": "https://dreamdental.app",
-              "applicationCategory": "HealthCareApplication",
-              "operatingSystem": "Web",
-              "description":
-                "All-in-one dental clinic management software bringing patient profiles, appointments, multi-system dental charting (FDI, Palmer, Universal with primary counterparts), imaging, and finances into one workspace.",
-            }),
+            __html: JSON.stringify(structuredDataGraph),
           }}
         />
       </head>

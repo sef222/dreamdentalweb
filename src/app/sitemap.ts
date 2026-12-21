@@ -1,20 +1,191 @@
 import type { MetadataRoute } from "next";
 
 const BASE_URL = "https://dreamdental.app";
+const UPDATED_AT = "2026-12-21";
+const LEGAL_UPDATED_AT = "2026-12-11";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: BASE_URL,
-      lastModified: new Date(),
+      lastModified: UPDATED_AT,
       changeFrequency: "weekly",
       priority: 1,
+      alternates: {
+        languages: {
+          en: BASE_URL,
+          ar: `${BASE_URL}/ar`,
+          "x-default": BASE_URL,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/architecture`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/architecture`,
+          ar: `${BASE_URL}/ar/architecture`,
+          "x-default": `${BASE_URL}/architecture`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/dental-chart`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/dental-chart`,
+          ar: `${BASE_URL}/ar/dental-chart`,
+          "x-default": `${BASE_URL}/dental-chart`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/compare`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/compare`,
+          ar: `${BASE_URL}/ar/compare`,
+          "x-default": `${BASE_URL}/compare`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/security`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/security`,
+          ar: `${BASE_URL}/ar/security`,
+          "x-default": `${BASE_URL}/security`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/faq`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/faq`,
+          ar: `${BASE_URL}/ar/faq`,
+          "x-default": `${BASE_URL}/faq`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/guides/tooth-numbering-systems`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.85,
     },
     {
       url: `${BASE_URL}/contact`,
-      lastModified: new Date(),
+      lastModified: UPDATED_AT,
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/privacy`,
+      lastModified: LEGAL_UPDATED_AT,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
+      url: `${BASE_URL}/terms`,
+      lastModified: LEGAL_UPDATED_AT,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    // Arabic (MENA / Egypt) routes
+    {
+      url: `${BASE_URL}/ar`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "weekly",
+      priority: 0.95,
+      alternates: {
+        languages: {
+          en: BASE_URL,
+          ar: `${BASE_URL}/ar`,
+          "x-default": BASE_URL,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/architecture`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/architecture`,
+          ar: `${BASE_URL}/ar/architecture`,
+          "x-default": `${BASE_URL}/architecture`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/dental-chart`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/dental-chart`,
+          ar: `${BASE_URL}/ar/dental-chart`,
+          "x-default": `${BASE_URL}/dental-chart`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/compare`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/compare`,
+          ar: `${BASE_URL}/ar/compare`,
+          "x-default": `${BASE_URL}/compare`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/security`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/security`,
+          ar: `${BASE_URL}/ar/security`,
+          "x-default": `${BASE_URL}/security`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/faq`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/faq`,
+          ar: `${BASE_URL}/ar/faq`,
+          "x-default": `${BASE_URL}/faq`,
+        },
+      },
     },
   ];
 }

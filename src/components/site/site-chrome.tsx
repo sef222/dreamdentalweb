@@ -10,9 +10,13 @@ gsap.registerPlugin(useGSAP);
 
 type SiteChromeProps = {
   overlayHero?: boolean;
+  locale?: "en" | "ar";
 };
 
-export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
+export function SiteChrome({
+  overlayHero = false,
+  locale = "en",
+}: SiteChromeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuOpenRef = useRef(menuOpen);
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -197,11 +201,13 @@ export function SiteChrome({ overlayHero = false }: SiteChromeProps) {
         menuOpen={menuOpen}
         onToggleMenu={() => setMenu(!menuOpen)}
         overlayHero={overlayHero}
+        locale={locale}
       />
       <MobileDrawer
         rootRef={drawerRef}
         onClose={() => setMenu(false)}
         onNavigate={closeImmediate}
+        locale={locale}
       />
     </>
   );

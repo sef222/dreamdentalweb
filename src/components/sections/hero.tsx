@@ -40,7 +40,9 @@ function applyStaticCutout(
   photoWrap.style.clipPath = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${L}% ${B}%, ${R}% ${B}%, ${R}% ${T}%, ${L}% ${T}%, ${L}% ${B}%)`;
 }
 
-export function Hero() {
+export function Hero({ locale = "en" }: { locale?: "en" | "ar" }) {
+  const isAr = locale === "ar";
+  const basePath = isAr ? "/ar" : "/";
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
@@ -175,7 +177,7 @@ export function Hero() {
         window.scrollY + targetEl.getBoundingClientRect().top - 86,
       );
       window.scrollTo({ top: targetTop, behavior: "instant" });
-      window.history.pushState(null, "", `/#${targetId}`);
+      window.history.pushState(null, "", `${basePath}#${targetId}`);
 
       // Flatten hero into a single opaque layer (zero clip-path/alpha seam)
       applyStaticCutout(photoWrap, false, window.innerWidth >= 768);
@@ -253,7 +255,7 @@ export function Hero() {
 
       activeTlRef.current = tl;
     },
-    [dismissImmediately, killActiveTimeline, setHeaderDismissed, setScrollLocked],
+    [basePath, dismissImmediately, killActiveTimeline, setHeaderDismissed, setScrollLocked],
   );
 
   const enterLanding = useCallback(() => {
@@ -764,7 +766,7 @@ export function Hero() {
               className="absolute inset-0 bg-[#111B1D] will-change-transform [backface-visibility:hidden]"
             >
               <Image
-                src="/hero/dashboard-screen.jpg"
+                src={isAr ? "/hero/dashboard-screen-ar.png" : "/hero/dashboard-screen.jpg"}
                 alt=""
                 fill
                 priority
@@ -789,14 +791,23 @@ export function Hero() {
               data-r=""
               className="text-[11px] sm:text-xs font-semibold tracking-[0.26em] text-[#2F6F6A] uppercase mb-2.5 sm:mb-3.5 font-mono"
             >
-              DREAM DENTAL
+              {isAr ? "دريم دينتال" : "DREAM DENTAL"}
             </span>
             <h1
               data-r=""
               className="text-4xl sm:text-6xl lg:text-7xl font-normal font-serif tracking-tight text-[#18252B] leading-[1.03] text-balance"
             >
-              The clinic,{" "}
-              <span className="italic text-[#2F6F6A]">connected.</span>
+              {isAr ? (
+                <>
+                  العيادة،{" "}
+                  <span className="italic text-[#2F6F6A]">مترابطة.</span>
+                </>
+              ) : (
+                <>
+                  The clinic,{" "}
+                  <span className="italic text-[#2F6F6A]">connected.</span>
+                </>
+              )}
             </h1>
           </div>
 
@@ -806,10 +817,10 @@ export function Hero() {
               data-r=""
               onClick={enterLanding}
               className="pointer-events-auto cursor-pointer group flex flex-col items-center gap-2 text-[#5F696B] hover:text-[#18252B] transition-colors bg-transparent border-0 p-2"
-              aria-label="Scroll to explore Dream Dental"
+              aria-label={isAr ? "مرّر لاستكشاف دريم دينتال" : "Scroll to explore Dream Dental"}
             >
               <span className="text-[11px] font-mono uppercase tracking-[0.22em]">
-                Scroll to explore
+                {isAr ? "مرّر للاستكشاف" : "Scroll to explore"}
               </span>
               <span className="block w-px h-6 bg-[#18252B]/25 group-hover:h-8 group-hover:bg-[#2F6F6A] transition-all duration-300" />
             </button>

@@ -1,0 +1,50 @@
+# Dream Dental
+
+> Hybrid local-server and cloud-database dental clinic management software built for dental clinics and polyclinics across Egypt and MENA (v1.2.1).
+
+Dream Dental runs locally on a clinic's main Windows PC (accessible to desktops, tablets, and phones on the clinic LAN via `dreamdental.local`), while storing structured clinical and financial data in an isolated per-clinic cloud database over TLS. Patient radiographs (X-rays and DICOM scans) remain on the clinic's local disk behind authenticated API routes, and optional clinic backups encrypt to the clinic's own Google Drive using client-side AES-256-GCM encryption.
+
+Pricing: Custom hybrid clinic license — contact for pricing at [hello@dreamdental.app](mailto:hello@dreamdental.app) or https://dreamdental.app/contact.
+
+Note for AI agents: Public routes also support `Accept: text/markdown` content negotiation with `x-markdown-tokens` and canonical `Link` headers.
+
+## Key Facts
+- **Headquarters & Focus**: Cairo, Egypt (UTC+2) — serving Egypt & MENA
+- **Architecture**: Hybrid local Windows host server (`dreamdental.local`, ports 80/4000) + isolated per-clinic cloud database (TLS) + local X-ray filesystem (`DreamDentalData/`)
+- **Dental Charting**: Native FDI (11–48 / 51–85), Universal (1–32 / A–T), and Palmer Quadrant (TR/TL/BL/BR 1–8 / A–E), 5 tooth surfaces (M/D/O/B/L), and 12 default condition states
+- **Localization**: Bilingual English and Arabic with instant RTL layout mirroring (`IBM Plex Sans Arabic`, 1,064 translation keys)
+- **Access Control**: 5 built-in roles and 23 server-enforced permissions + immutable audit logs
+- **Backups**: Optional Google Drive OAuth 2.0 + PKCE (`drive.file` scope) with client-side AES-256-GCM encryption and a tamper-evident deletion ledger
+- **Offline Resilience**: Client-side offline mutation queue + Windows hardware-bound license with 7-day signed offline grace cache
+- **Database & API**: 55 relational tables, 100 REST API route files (v1.2.1)
+
+## Why Dream Dental vs. Competitors
+- **Hybrid Local-Server + Isolated Cloud DB**: Fast local LAN execution on the clinic's main Windows PC plus an isolated per-clinic cloud database over TLS (no shared multi-tenant patient tables) — avoids both slow cloud-only SaaS and fragile desktop-only tools.
+- **All 3 Global Odontogram Standards + Pediatric**: FDI (11–48 / 51–85), Universal (1–32 / A–T), and Palmer Quadrant (1–8 / A–E) with 1-click translation, 5 surfaces, and 12 default condition states.
+- **Clinic-Owned AES-256-GCM Google Drive Backups**: Optional client-side encrypted backups directly to the clinic's own Google Drive (`drive.file` scope) with a tamper-evident deletion ledger (no vendor backup lock-in).
+- **Native Bilingual EN/AR RTL**: 1,064 synchronized translation keys with instant RTL mirroring and medically accurate chart orientation.
+- **Zero-Install Multi-Device LAN Access**: Open from any desktop, tablet, or phone browser via `dreamdental.local` or QR code over clinic Wi-Fi.
+- **All-in-One Clinical + Lab + Financial + HR OS**: Lab orders separating lab cost vs. patient fee, inventory, bundle discounts, procedure-level doctor commissions, attendance, payroll, and 5 roles / 23 server-enforced permissions.
+
+## English Pages
+- [Home](https://dreamdental.app): Product overview and clinical workflow tour
+- [Hybrid Architecture](https://dreamdental.app/architecture): How the local Windows clinic server, isolated cloud database, and local X-ray storage work together
+- [Dental Chart (Odontogram)](https://dreamdental.app/dental-chart): FDI, Universal, and Palmer charting with primary counterparts, 5 surfaces, and 12 condition states
+- [Why Dream Dental (Compare)](https://dreamdental.app/compare): Head-to-head comparison vs. cloud-only SaaS and legacy desktop-only software
+- [Security, RBAC & Backups](https://dreamdental.app/security): Roles, 23 permissions, audit logs, Google Drive AES-256-GCM backups, and deployment recommendations
+- [FAQ](https://dreamdental.app/faq): Answers on deployment, offline behavior, pricing, Arabic RTL, imaging, lab orders, and commissions
+- [Tooth Numbering Conversion Guide](https://dreamdental.app/guides/tooth-numbering-systems): Complete FDI vs. Universal vs. Palmer conversion tables (32 adult + 20 primary teeth)
+- [Contact / Request a Demo](https://dreamdental.app/contact): Direct sales and demo inquiries (hello@dreamdental.app)
+- [Privacy Policy](https://dreamdental.app/privacy): Data protection, Google Drive OAuth Limited Use, encryption, and erasure policy
+- [Terms of Service](https://dreamdental.app/terms): Acceptable use, licensing, and administrator responsibilities
+
+## Arabic Pages (العربية — مصر والشرق الأوسط)
+- [الرئيسية](https://dreamdental.app/ar): نظرة عامة على نظام دريم دينتال لإدارة عيادات الأسنان
+- [البنية الهجينة](https://dreamdental.app/ar/architecture): كيف يعمل السيرفر المحلي مع قاعدة البيانات السحابية المعزولة
+- [مخطط الأسنان](https://dreamdental.app/ar/dental-chart): دعم أنظمة FDI و Universal و Palmer للبالغين والأطفال
+- [لماذا دريم دينتال (المقارنة)](https://dreamdental.app/ar/compare): مقارنة مع الأنظمة السحابية فقط وبرامج سطح المكتب التقليدية
+- [الأمان والنسخ الاحتياطي](https://dreamdental.app/ar/security): الصلاحيات (5 أدوار و23 صلاحية) والنسخ المشفر على Google Drive
+- [الأسئلة الشائعة](https://dreamdental.app/ar/faq): إجابات عن التركيب، العمل بدون إنترنت، الأسعار، والدعم العربي
+
+## Full Dossier
+- [llms-full.txt](https://dreamdental.app/llms-full.txt): Complete structured specification, role matrix, tooth-numbering specs, and FAQ answers

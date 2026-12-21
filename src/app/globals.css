@@ -126,6 +126,38 @@
   }
 }
 
+/* Arabic RTL typography — Readex Pro (UI sans) + El Messiri (editorial display) */
+[dir="rtl"],
+[dir="rtl"] body,
+[dir="rtl"] input,
+[dir="rtl"] select,
+[dir="rtl"] button,
+[dir="rtl"] textarea,
+[dir="rtl"] .font-sans,
+[dir="rtl"] .font-mono:not([dir="ltr"]) {
+  font-family: var(--font-arabic-sans), var(--font-sans), sans-serif !important;
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] .font-serif {
+  font-family: var(--font-arabic-serif), var(--font-arabic-sans), serif !important;
+  letter-spacing: 0 !important;
+  line-height: 1.24;
+}
+
+[dir="rtl"] .font-serif em,
+[dir="rtl"] .font-serif .italic {
+  font-style: normal;
+}
+
+[dir="rtl"] [class*="tracking-"]:not([dir="ltr"]) {
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] [dir="ltr"].font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
 ::selection {
   background: var(--primary);
   color: #fff;

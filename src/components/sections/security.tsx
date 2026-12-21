@@ -1,31 +1,72 @@
-export function Security() {
-  const securityPillars = [
-    {
-      label: "PATIENT RECORDS",
-      title: "Patient Records Governance",
-      description:
-        "Medical histories, anatomical tooth charts, and radiographic scans are stored in structured, protected clinical schemas designed for medical data consistency.",
-    },
-    {
-      label: "ACCESS MANAGEMENT",
-      title: "Role-Based Access Controls",
-      description:
-        "Define exact permission tiers for primary dentists, associate practitioners, dental assistants, receptionists, and accountants to safeguard sensitive clinic records.",
-    },
-    {
-      label: "ACTIVITY TRACKING",
-      title: "Immutable Audit Logs",
-      description:
-        "Every addition to a dental chart, alteration to an appointment status, or payment collected logs an immutable, timestamped user record.",
-    },
-    {
-      label: "STRUCTURED DATA",
-      title: "Resilient Structured Backups",
-      description:
-        "Automated continuous database backups and encrypted cloud persistence protect your clinic against local computer failures and data loss.",
-    },
-  ];
+const COPY = {
+  en: {
+    eyebrow: "DATA INTEGRITY & SECURITY",
+    titleTop: "Your clinic's information,",
+    titleAccent: "organised and protected.",
+    lead: "A medical clinic demands absolute dependability. Dream Dental keeps clinical charts, diagnostics, and financial records disciplined, secure, and auditable.",
+    pillars: [
+      {
+        label: "HYBRID ARCHITECTURE",
+        title: "Local Clinic Server + Cloud DB",
+        description:
+          "Dream Dental runs locally on your clinic's main Windows PC (accessible across clinic Wi-Fi at dreamdental.local) while structured clinical and financial records live in an isolated per-clinic cloud database over TLS. Radiographs remain locally on clinic storage behind authenticated routes.",
+      },
+      {
+        label: "ACCESS MANAGEMENT",
+        title: "Role-Based Access Controls",
+        description:
+          "Enforce server-side access tiers across 5 built-in roles (Administrator, Dentist, Dental Assistant, Receptionist, and Office Manager) and 23 granular permissions to protect sensitive patient and financial records.",
+      },
+      {
+        label: "ACTIVITY TRACKING",
+        title: "Immutable Audit Logs",
+        description:
+          "Every addition to a dental chart, alteration to an appointment status, payment collected, or administrative action logs an immutable, timestamped, user-attributed audit record.",
+      },
+      {
+        label: "ENCRYPTED BACKUPS",
+        title: "Google Drive AES-256-GCM Backups",
+        description:
+          "Optional backups sync directly to your clinic's own Google Drive (drive.file scope only) with client-side AES-256-GCM encryption, a tamper-evident deletion ledger, and optional passphrase key escrow.",
+      },
+    ],
+  },
+  ar: {
+    eyebrow: "سلامة وأمان البيانات",
+    titleTop: "معلومات عيادتك،",
+    titleAccent: "منظمة ومحمية.",
+    lead: "تتطلب العيادة الطبية موثوقية عالية. يحافظ دريم دينتال على مخططات الأسنان والأشعة والسجلات المالية منضبطة وآمنة وقابلة للتدقيق.",
+    pillars: [
+      {
+        label: "بنية هجينة",
+        title: "سيرفر محلي للعيادة + قاعدة سحابية معزولة",
+        description:
+          "يعمل السيرفر محلياً على جهاز Windows الرئيسي بالعيادة (عبر dreamdental.local) بينما تُحفظ البيانات المنظمة في قاعدة بيانات سحابية معزولة لكل عيادة عبر TLS، وتبقى الأشعة محلياً خلف مسارات محمية.",
+      },
+      {
+        label: "إدارة الصلاحيات",
+        title: "التحكم في الوصول حسب الدور",
+        description:
+          "تطبيق صلاحيات على مستوى السيرفر عبر 5 أدوار قياسية (المدير، الطبيب، المساعد، الاستقبال، مدير العيادة) و23 صلاحية دقيقة لحماية البيانات الحساسة.",
+      },
+      {
+        label: "تتبع النشاط",
+        title: "سجلات تدقيق غير قابلة للتعديل",
+        description:
+          "كل تعديل في مخطط الأسنان أو حالة المواعيد أو تحصيل المدفوعات يُسجّل تلقائياً بالوقت واسم المستخدم.",
+      },
+      {
+        label: "نسخ احتياطي مشفر",
+        title: "تشفير AES-256-GCM على Google Drive",
+        description:
+          "مزامنة اختيارية مباشرة إلى حساب Google Drive الخاص بالعيادة (صلاحية drive.file فقط) بتشفير من جهة العميل وسجل حذف محمي ضد التلاعب.",
+      },
+    ],
+  },
+} as const;
 
+export function Security({ locale = "en" }: { locale?: "en" | "ar" }) {
+  const c = COPY[locale];
   return (
     <section
       id="security"
@@ -36,23 +77,21 @@ export function Security() {
           data-r=""
           className="text-xs font-mono font-semibold tracking-[0.2em] text-[#5F696B] uppercase block mb-4"
         >
-          DATA INTEGRITY & SECURITY
+          {c.eyebrow}
         </span>
         <h2
           data-r=""
           className="text-4xl sm:text-6xl lg:text-7xl font-normal font-serif tracking-tight text-[#18252B] leading-[1.08] mb-6 text-balance"
         >
-          Your clinic&apos;s information,
+          {c.titleTop}
           <br />
-          <span className="italic text-[#2F6F6A]">
-            organised and protected.
-          </span>
+          <span className="italic text-[#2F6F6A]">{c.titleAccent}</span>
         </h2>
         <p
           data-r=""
           className="text-lg sm:text-xl text-[#5F696B] leading-relaxed max-w-2xl text-balance"
         >
-          A medical clinic demands absolute dependability. Dream Dental keeps clinical charts, diagnostics, and financial records disciplined, secure, and auditable.
+          {c.lead}
         </p>
       </div>
 
@@ -60,7 +99,7 @@ export function Security() {
         data-r=""
         className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12"
       >
-        {securityPillars.map((pillar, index) => (
+        {c.pillars.map((pillar, index) => (
           <div
             key={index}
             className="p-8 sm:p-10 rounded-2xl bg-white border border-[#18252B]/12 shadow-[0_24px_60px_rgba(24,37,43,0.04)] flex flex-col justify-between"
@@ -70,7 +109,7 @@ export function Security() {
                 <span className="text-[11px] font-mono font-bold tracking-widest text-[#2F6F6A] uppercase">
                   {pillar.label}
                 </span>
-                <span className="text-xs font-mono text-[#899193]">
+                <span className="text-xs font-mono text-[#899193]" dir="ltr">
                   0{index + 1}
                 </span>
               </div>
