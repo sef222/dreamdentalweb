@@ -80,8 +80,8 @@ const FOOTER_DATA = {
       {
         heading: "الشركة",
         links: [
-          { href: "/contact", label: "تواصل معنا / الأسعار" },
-          { href: "/contact", label: "اطلب عرضاً تجريبياً" },
+          { href: "/ar/contact", label: "تواصل معنا / الأسعار" },
+          { href: "/ar/contact", label: "اطلب عرضاً تجريبياً" },
           { href: "/privacy", label: "سياسة الخصوصية" },
           { href: "/terms", label: "شروط الاستخدام" },
         ],

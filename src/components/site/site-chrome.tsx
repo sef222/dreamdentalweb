@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { getAlternateHref } from "@/lib/i18n";
 import { SiteHeader } from "./site-header";
 import { MobileDrawer } from "./mobile-drawer";
 
@@ -18,6 +20,8 @@ export function SiteChrome({
   locale = "en",
 }: SiteChromeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const switchHref = getAlternateHref(pathname, locale === "ar" ? "en" : "ar");
   const menuOpenRef = useRef(menuOpen);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -202,12 +206,14 @@ export function SiteChrome({
         onToggleMenu={() => setMenu(!menuOpen)}
         overlayHero={overlayHero}
         locale={locale}
+        switchHref={switchHref}
       />
       <MobileDrawer
         rootRef={drawerRef}
         onClose={() => setMenu(false)}
         onNavigate={closeImmediate}
         locale={locale}
+        switchHref={switchHref}
       />
     </>
   );

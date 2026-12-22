@@ -9,6 +9,11 @@ export const metadata: Metadata = {
     "Have questions about deploying Dream Dental in your practice? Reach out through any of our direct clinical channels.",
   alternates: {
     canonical: "/contact",
+    languages: {
+      en: "/contact",
+      ar: "/ar/contact",
+      "x-default": "/contact",
+    },
   },
   openGraph: {
     title: "Contact — Dream Dental",

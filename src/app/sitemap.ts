@@ -95,6 +95,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: UPDATED_AT,
       changeFrequency: "monthly",
       priority: 0.8,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/contact`,
+          ar: `${BASE_URL}/ar/contact`,
+          "x-default": `${BASE_URL}/contact`,
+        },
+      },
     },
     {
       url: `${BASE_URL}/privacy`,
@@ -184,6 +191,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
           en: `${BASE_URL}/faq`,
           ar: `${BASE_URL}/ar/faq`,
           "x-default": `${BASE_URL}/faq`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/contact`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.75,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/contact`,
+          ar: `${BASE_URL}/ar/contact`,
+          "x-default": `${BASE_URL}/contact`,
         },
       },
     },

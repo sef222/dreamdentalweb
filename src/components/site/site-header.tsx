@@ -8,6 +8,7 @@ type SiteHeaderProps = {
   onRequestDemo?: () => void;
   overlayHero?: boolean;
   locale?: "en" | "ar";
+  switchHref?: string;
 };
 
 const NAV_LINKS = {
@@ -25,7 +26,7 @@ const NAV_LINKS = {
     { href: "/ar/compare", label: "لماذا نحن" },
     { href: "/ar/security", label: "الأمان" },
     { href: "/ar/faq", label: "الأسئلة الشائعة" },
-    { href: "/contact", label: "تواصل" },
+    { href: "/ar/contact", label: "تواصل" },
   ],
 } as const;
 
@@ -34,10 +35,12 @@ export function SiteHeader({
   onToggleMenu,
   overlayHero = false,
   locale = "en",
+  switchHref,
 }: SiteHeaderProps) {
   const isAr = locale === "ar";
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
   const links = NAV_LINKS[locale];
+  const langSwitchHref = switchHref ?? (isAr ? "/" : "/ar");
   return (
     <>
       {/* Subtle top progress indicator */}
@@ -100,7 +103,7 @@ export function SiteHeader({
         {/* Action Button & Mobile Burger */}
         <div className="flex items-center gap-2.5">
           <Link
-            href={isAr ? "/" : "/ar"}
+            href={langSwitchHref}
             hrefLang={isAr ? "en" : "ar"}
             className="hidden sm:inline-flex items-center h-9 px-3 rounded-lg border border-[#18252B]/12 bg-white/70 hover:bg-[#ECE9E2] text-[#18252B] text-xs font-semibold transition-colors"
             style={{
@@ -112,7 +115,7 @@ export function SiteHeader({
             {isAr ? "English" : "العربية"}
           </Link>
           <Link
-            href="/contact"
+            href={isAr ? "/ar/contact" : "/contact"}
             className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#2F6F6A] hover:bg-[#214F4B] text-white text-sm font-medium transition-colors shadow-sm whitespace-nowrap"
           >
             <span>{isAr ? "اطلب عرضاً تجريبياً" : "Request a Demo"}</span>

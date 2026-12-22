@@ -60,7 +60,7 @@ export function Cta({ locale = "en" }: { locale?: "en" | "ar" }) {
             className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
           >
             <Link
-              href="/contact"
+              href={locale === "ar" ? "/ar/contact" : "/contact"}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-13 px-9 rounded-xl bg-[#2F6F6A] hover:bg-[#214F4B] text-white text-base font-semibold transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <span>{c.button}</span>

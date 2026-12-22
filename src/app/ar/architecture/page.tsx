@@ -110,7 +110,7 @@ export default function ArabicArchitecturePage() {
           </p>
         </div>
         <Link
-          href="/contact"
+          href="/ar/contact"
           className="inline-flex items-center px-6 py-3 rounded-lg bg-[#2F6F6A] hover:bg-[#3D8C86] text-white text-sm font-semibold transition-colors whitespace-nowrap"
         >
           تواصل معنا للأسعار

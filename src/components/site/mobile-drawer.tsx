@@ -7,6 +7,7 @@ type MobileDrawerProps = {
   onRequestDemo?: () => void;
   rootRef: React.Ref<HTMLDivElement>;
   locale?: "en" | "ar";
+  switchHref?: string;
 };
 
 const DRAWER_ITEMS = {
@@ -104,7 +105,7 @@ const DRAWER_ITEMS = {
       number: "07",
     },
     {
-      href: "/contact",
+      href: "/ar/contact",
       title: "تواصل معنا",
       subtitle: "اطلب عرضاً تجريبياً أو تسعيراً مخصصاً لعيادتك",
       number: "08",
@@ -117,9 +118,13 @@ export function MobileDrawer({
   onNavigate,
   rootRef,
   locale = "en",
+  switchHref,
 }: MobileDrawerProps) {
   const isAr = locale === "ar";
-  const drawerItems = DRAWER_ITEMS[locale];
+  const langSwitchHref = switchHref ?? (isAr ? "/" : "/ar");
+  const drawerItems = DRAWER_ITEMS[locale].map((item) =>
+    item.href === (isAr ? "/" : "/ar") ? { ...item, href: langSwitchHref } : item,
+  );
   const handleNav = onNavigate ?? onClose;
   return (
     <div
@@ -363,7 +368,7 @@ export function MobileDrawer({
           }}
         >
           <Link
-            href="/contact"
+            href={isAr ? "/ar/contact" : "/contact"}
             onClick={handleNav}
             className="w-full py-3 rounded-lg bg-[#2F6F6A] text-white text-sm font-semibold text-center hover:bg-[#214F4B] transition-colors block"
           >
