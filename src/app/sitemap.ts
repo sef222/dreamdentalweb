@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 const BASE_URL = "https://dreamdental.app";
 const UPDATED_AT = "2026-12-21";
-const LEGAL_UPDATED_AT = "2026-12-11";
+const LEGAL_UPDATED_AT = "2026-12-22";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -108,12 +108,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: LEGAL_UPDATED_AT,
       changeFrequency: "yearly",
       priority: 0.4,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/privacy`,
+          ar: `${BASE_URL}/ar/privacy`,
+          "x-default": `${BASE_URL}/privacy`,
+        },
+      },
     },
     {
       url: `${BASE_URL}/terms`,
       lastModified: LEGAL_UPDATED_AT,
       changeFrequency: "yearly",
       priority: 0.4,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/terms`,
+          ar: `${BASE_URL}/ar/terms`,
+          "x-default": `${BASE_URL}/terms`,
+        },
+      },
     },
     // Arabic (MENA / Egypt) routes
     {
@@ -204,6 +218,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
           en: `${BASE_URL}/contact`,
           ar: `${BASE_URL}/ar/contact`,
           "x-default": `${BASE_URL}/contact`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/privacy`,
+      lastModified: LEGAL_UPDATED_AT,
+      changeFrequency: "yearly",
+      priority: 0.35,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/privacy`,
+          ar: `${BASE_URL}/ar/privacy`,
+          "x-default": `${BASE_URL}/privacy`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/terms`,
+      lastModified: LEGAL_UPDATED_AT,
+      changeFrequency: "yearly",
+      priority: 0.35,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/terms`,
+          ar: `${BASE_URL}/ar/terms`,
+          "x-default": `${BASE_URL}/terms`,
         },
       },
     },

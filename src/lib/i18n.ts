@@ -6,6 +6,8 @@ const LOCALIZED_ROUTES = [
   ["/security", "/ar/security"],
   ["/faq", "/ar/faq"],
   ["/contact", "/ar/contact"],
+  ["/privacy", "/ar/privacy"],
+  ["/terms", "/ar/terms"],
 ] as const;
 
 export function getAlternateHref(

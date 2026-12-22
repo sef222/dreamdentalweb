@@ -204,9 +204,9 @@ url: https://dreamdental.app/privacy
 
 # Dream Dental — Privacy Policy
 
-Effective Date: December 11, 2026 · Canonical URL: https://dreamdental.app/privacy
+Effective Date: December 22, 2026 · Canonical URL: https://dreamdental.app/privacy
 
-Each dental clinic runs its own primary DreamDental server on the clinic's main laptop and acts as the data controller for patient records, charts, financial records, and radiographs. Optional Google Drive backups use the least-privilege \`drive.file\` scope with client-side AES-256-GCM encryption and an independent tamper-evident deletion ledger.
+Each dental clinic runs Dream Dental locally on its Windows host PC (dreamdental.local) with an isolated per-clinic cloud PostgreSQL database (TLS) and local X-ray storage, acting as data controller for patient, clinical, and financial records. Optional Google Drive backups use the least-privilege \`drive.file\` scope with client-side AES-256-GCM encryption and an independent tamper-evident deletion ledger.
 
 Read the full legal text at [https://dreamdental.app/privacy](https://dreamdental.app/privacy).
 `;
@@ -219,9 +219,9 @@ url: https://dreamdental.app/terms
 
 # Dream Dental — Terms of Service
 
-Effective Date: December 11, 2026 · Canonical URL: https://dreamdental.app/terms
+Effective Date: December 22, 2026 · Canonical URL: https://dreamdental.app/terms
 
-These Terms govern use of Dream Dental and Dream Dental Backup, covering acceptable use, administrator responsibilities, Google Drive authorization, encryption keys, and liability.
+These Terms govern use of Dream Dental and Dream Dental Backup, covering hybrid licensing, acceptable use, administrator responsibilities, Google Drive authorization, encryption keys, X-ray locality, offline license grace, and liability.
 
 Read the full legal text at [https://dreamdental.app/terms](https://dreamdental.app/terms).
 `;
