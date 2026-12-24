@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { El_Messiri, Instrument_Serif, Manrope, Readex_Pro } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import "./globals.css";
+import "@/app/globals.css";
 
 const instrumentSerif = Instrument_Serif({
   variable: "--font-serif",
@@ -33,10 +33,19 @@ const readexPro = Readex_Pro({
   display: "swap",
 });
 
-const SITE_URL = "https://dreamdental.app";
+export const SITE_URL = "https://dreamdental.app";
 const OG_IMAGE = "/hero/dashboard-screen.jpg";
 
-export const metadata: Metadata = {
+export const sharedIcons: Metadata["icons"] = {
+  icon: [
+    { url: "/favicon.ico?v=3" },
+    { url: "/favicon.svg?v=3", type: "image/svg+xml" },
+    { url: "/favicon.png?v=3", type: "image/png" },
+  ],
+  apple: [{ url: "/apple-icon.png?v=3" }],
+};
+
+export const enRootMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Dream Dental — Clinic Management Software for Egypt & MENA",
   description:
@@ -90,14 +99,22 @@ export const metadata: Metadata = {
       "Hybrid local-server + cloud-DB dental clinic OS with FDI/Universal/Palmer charting, local X-rays, Arabic RTL, and encrypted Google Drive backups.",
     images: [OG_IMAGE],
   },
-  icons: {
-    icon: [
-      { url: "/favicon.ico?v=3" },
-      { url: "/favicon.svg?v=3", type: "image/svg+xml" },
-      { url: "/favicon.png?v=3", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-icon.png?v=3" }],
+  icons: sharedIcons,
+};
+
+export const arRootMetadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: "دريم دينتال — برنامج إدارة عيادات الأسنان في مصر والشرق الأوسط",
+  description:
+    "نظام إدارة عيادات الأسنان ببنية هجينة: سيرفر محلي داخل العيادة مع قاعدة بيانات سحابية معزولة، وتخزين محلي للأشعة، ومخطط أسنان FDI و Universal و Palmer، ودعم كامل للغة العربية RTL، ونسخ احتياطي مشفر على Google Drive.",
+  twitter: {
+    card: "summary_large_image",
+    title: "دريم دينتال — برنامج إدارة عيادات الأسنان في مصر والشرق الأوسط",
+    description:
+      "نظام إدارة عيادات الأسنان ببنية هجينة مع مخطط أسنان FDI و Universal و Palmer وتخزين محلي للأشعة ودعم كامل للعربية RTL.",
+    images: ["/hero/dashboard-screen-ar.png"],
   },
+  icons: sharedIcons,
 };
 
 const structuredDataGraph = {
@@ -184,10 +201,18 @@ const structuredDataGraph = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export function DocumentShell({
+  locale,
+  children,
+}: {
+  locale: "en" | "ar";
+  children: React.ReactNode;
+}) {
+  const isAr = locale === "ar";
   return (
     <html
-      lang="en"
+      lang={locale}
+      dir={isAr ? "rtl" : "ltr"}
       className={`${instrumentSerif.variable} ${manrope.variable} ${elMessiri.variable} ${readexPro.variable} antialiased`}
       suppressHydrationWarning
     >
@@ -209,7 +234,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body
-        className="min-h-screen bg-[#F6F4EF] text-[#18252B] font-sans selection:bg-[#2F6F6A] selection:text-white"
+        className={`min-h-screen bg-[#F6F4EF] text-[#18252B] font-sans selection:bg-[#2F6F6A] selection:text-white${
+          isAr ? " overflow-x-clip" : ""
+        }`}
+        style={
+          isAr
+            ? {
+                fontFamily:
+                  "var(--font-arabic-sans), var(--font-sans), sans-serif",
+              }
+            : undefined
+        }
         suppressHydrationWarning
       >
         {children}

@@ -45,6 +45,7 @@ Note for AI agents: Public routes also support `Accept: text/markdown` content n
 - [لماذا دريم دينتال (المقارنة)](https://dreamdental.app/ar/compare): مقارنة مع الأنظمة السحابية فقط وبرامج سطح المكتب التقليدية
 - [الأمان والنسخ الاحتياطي](https://dreamdental.app/ar/security): الصلاحيات (5 أدوار و23 صلاحية) والنسخ المشفر على Google Drive
 - [الأسئلة الشائعة](https://dreamdental.app/ar/faq): إجابات عن التركيب، العمل بدون إنترنت، الأسعار، والدعم العربي
+- [دليل ترقيم الأسنان](https://dreamdental.app/ar/guides/tooth-numbering-systems): جداول تحويل كاملة لأنظمة FDI و Universal و Palmer (32 سناً دائماً و20 سناً لبنياً)
 
 ## Full Dossier
 - [llms-full.txt](https://dreamdental.app/llms-full.txt): Complete structured specification, role matrix, tooth-numbering specs, and FAQ answers

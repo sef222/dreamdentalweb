@@ -5,6 +5,7 @@ const LOCALIZED_ROUTES = [
   ["/compare", "/ar/compare"],
   ["/security", "/ar/security"],
   ["/faq", "/ar/faq"],
+  ["/guides/tooth-numbering-systems", "/ar/guides/tooth-numbering-systems"],
   ["/contact", "/ar/contact"],
   ["/privacy", "/ar/privacy"],
   ["/terms", "/ar/terms"],

@@ -89,6 +89,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: UPDATED_AT,
       changeFrequency: "monthly",
       priority: 0.85,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/guides/tooth-numbering-systems`,
+          ar: `${BASE_URL}/ar/guides/tooth-numbering-systems`,
+          "x-default": `${BASE_URL}/guides/tooth-numbering-systems`,
+        },
+      },
     },
     {
       url: `${BASE_URL}/contact`,
@@ -205,6 +212,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
           en: `${BASE_URL}/faq`,
           ar: `${BASE_URL}/ar/faq`,
           "x-default": `${BASE_URL}/faq`,
+        },
+      },
+    },
+    {
+      url: `${BASE_URL}/ar/guides/tooth-numbering-systems`,
+      lastModified: UPDATED_AT,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      alternates: {
+        languages: {
+          en: `${BASE_URL}/guides/tooth-numbering-systems`,
+          ar: `${BASE_URL}/ar/guides/tooth-numbering-systems`,
+          "x-default": `${BASE_URL}/guides/tooth-numbering-systems`,
         },
       },
     },

@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     "Complete dental tooth numbering conversion tables comparing FDI (ISO 3950), Universal (ADA), and Palmer Quadrant notations for all 32 permanent (adult) and 20 primary (pediatric) teeth.",
   alternates: {
     canonical: "/guides/tooth-numbering-systems",
+    languages: {
+      en: "/guides/tooth-numbering-systems",
+      ar: "/ar/guides/tooth-numbering-systems",
+      "x-default": "/guides/tooth-numbering-systems",
+    },
   },
   openGraph: {
     title:

@@ -58,7 +58,7 @@ const FOOTER_DATA = {
         heading: "الوحدات السريرية",
         links: [
           { href: "/ar/dental-chart", label: "مخطط الأسنان التفاعلي" },
-          { href: "/guides/tooth-numbering-systems", label: "دليل ترقيم الأسنان (EN)" },
+          { href: "/ar/guides/tooth-numbering-systems", label: "دليل ترقيم الأسنان" },
           { href: "/ar#workflow", label: "سير عمل المريض" },
           { href: "/ar#appointments", label: "المواعيد والجدولة" },
           { href: "/ar#imaging", label: "الأشعة والتشخيص" },

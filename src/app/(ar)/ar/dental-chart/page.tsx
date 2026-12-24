@@ -109,10 +109,10 @@ export default function ArabicDentalChartPage() {
         <p className="text-sm text-[#5F696B] pt-2">
           لمراجعة جدول التحويل الكامل لكل الأسنان (32 دائماً و20 لبنياً)، راجع{" "}
           <Link
-            href="/guides/tooth-numbering-systems"
+            href="/ar/guides/tooth-numbering-systems"
             className="text-[#2F6F6A] font-semibold underline underline-offset-4"
           >
-            دليل مقارنة أنظمة ترقيم الأسنان (EN)
+            دليل مقارنة أنظمة ترقيم الأسنان
           </Link>
           .
         </p>

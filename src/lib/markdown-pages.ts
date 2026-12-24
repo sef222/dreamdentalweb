@@ -340,6 +340,33 @@ url: https://dreamdental.app/ar/compare
 | المرونة عند انقطاع الإنترنت | قائمة انتظار + سماح 7 أيام للترخيص | يتوقف فوراً | محلي دون سحابة |
 `;
 
+const AR_TOOTH_GUIDE_MARKDOWN = `---
+title: جدول تحويل أنظمة ترقيم الأسنان: FDI و Universal و Palmer | دريم دينتال
+description: جداول تحويل كاملة لجميع الأسنان الدائمة (32) واللبنية (20) بين أنظمة FDI و Universal و Palmer.
+url: https://dreamdental.app/ar/guides/tooth-numbering-systems
+---
+
+# جدول تحويل أنظمة ترقيم الأسنان: FDI و Universal و Palmer
+
+## الأسنان الدائمة (32 سناً للبالغين)
+| FDI | Universal | Palmer | الأسنان |
+| --- | --- | --- | --- |
+| 18–11 | #1–#8 | TR 8–1 | الفك العلوي الأيمن (ضرس العقل حتى القاطع المركزي) |
+| 21–28 | #9–#16 | TL 1–8 | الفك العلوي الأيسر (القاطع المركزي حتى ضرس العقل) |
+| 38–31 | #17–#24 | BL 8–1 | الفك السفلي الأيسر (ضرس العقل حتى القاطع المركزي) |
+| 41–48 | #25–#32 | BR 1–8 | الفك السفلي الأيمن (القاطع المركزي حتى ضرس العقل) |
+
+## الأسنان اللبنية (20 سناً للأطفال)
+| FDI | Universal | Palmer | الأسنان |
+| --- | --- | --- | --- |
+| 55–51 | #A–#E | TR E–A | الفك العلوي الأيمن (الرحى الثانية حتى القاطع المركزي) |
+| 61–65 | #F–#J | TL A–E | الفك العلوي الأيسر (القاطع المركزي حتى الرحى الثانية) |
+| 75–71 | #K–#O | BL E–A | الفك السفلي الأيسر (الرحى الثانية حتى القاطع المركزي) |
+| 81–85 | #P–#T | BR A–E | الفك السفلي الأيمن (القاطع المركزي حتى الرحى الثانية) |
+
+الجدول الكامل سنّاً بسن: [https://dreamdental.app/ar/guides/tooth-numbering-systems](https://dreamdental.app/ar/guides/tooth-numbering-systems)
+`;
+
 const MARKDOWN_BY_PATH: Record<string, string> = {
   "/": HOME_MARKDOWN,
   "/architecture": ARCHITECTURE_MARKDOWN,
@@ -357,6 +384,7 @@ const MARKDOWN_BY_PATH: Record<string, string> = {
   "/ar/compare": AR_COMPARE_MARKDOWN,
   "/ar/security": AR_SECURITY_MARKDOWN,
   "/ar/faq": AR_FAQ_MARKDOWN,
+  "/ar/guides/tooth-numbering-systems": AR_TOOTH_GUIDE_MARKDOWN,
 };
 
 export function getMarkdownForPath(pathname: string): string | null {
